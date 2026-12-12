@@ -1,0 +1,229 @@
+{
+ "about": "A fish on a plaque that stands on the box. Mouth = jaw. Limbs = the head turning out and the tail flapping.",
+ "model": {
+  "stand": "box",
+  "parts": [
+   {
+    "id": "plaque",
+    "parent": null,
+    "shape": "box",
+    "pos": [
+     0,
+     55,
+     -20
+    ],
+    "size": [
+     190,
+     110,
+     12
+    ],
+    "color": "#7a4f28",
+    "finish": "wood"
+   },
+   {
+    "id": "body",
+    "parent": "plaque",
+    "shape": "ellipsoid",
+    "pos": [
+     8,
+     0,
+     24
+    ],
+    "size": [
+     128,
+     56,
+     38
+    ],
+    "color": "#5f7f4a"
+   },
+   {
+    "id": "belly",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -11,
+     4
+    ],
+    "size": [
+     110,
+     32,
+     34
+    ],
+    "color": "#c9c7a0"
+   },
+   {
+    "id": "head",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     -44,
+     0,
+     0
+    ],
+    "size": [
+     56,
+     50,
+     36
+    ],
+    "color": "#5f7f4a",
+    "offset": [
+     -20,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "jaw",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     -24,
+     -9,
+     0
+    ],
+    "size": [
+     32,
+     11,
+     24
+    ],
+    "color": "#c9c7a0",
+    "offset": [
+     -10,
+     -4,
+     0
+    ]
+   },
+   {
+    "id": "eye",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     -24,
+     9,
+     16
+    ],
+    "size": [
+     11,
+     11,
+     6
+    ],
+    "color": "#e8d24a",
+    "finish": "shiny"
+   },
+   {
+    "id": "pupil",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     -24,
+     9,
+     18
+    ],
+    "size": [
+     6,
+     6,
+     4
+    ],
+    "color": "#1a1a1a",
+    "finish": "shiny"
+   },
+   {
+    "id": "tail",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     60,
+     0,
+     0
+    ],
+    "size": [
+     46,
+     62,
+     10
+    ],
+    "color": "#4a6a3a",
+    "offset": [
+     20,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "fin_top",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     25,
+     0
+    ],
+    "size": [
+     62,
+     24,
+     8
+    ],
+    "color": "#4a6a3a"
+   },
+   {
+    "id": "fin_side",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     -6,
+     -6,
+     19
+    ],
+    "size": [
+     34,
+     20,
+     6
+    ],
+    "color": "#4a6a3a",
+    "offset": [
+     6,
+     -6,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     -20
+    ]
+   }
+  ],
+  "joints": [
+   {
+    "part": "jaw",
+    "axis": "z",
+    "degrees": 25,
+    "drive": "voice"
+   },
+   {
+    "part": "head",
+    "axis": "y",
+    "degrees": 35,
+    "drive": "lift"
+   },
+   {
+    "part": "tail",
+    "axis": "y",
+    "degrees": -30,
+    "drive": "lift"
+   },
+   {
+    "part": "head",
+    "axis": "y",
+    "degrees": 20,
+    "drive": "listen"
+   },
+   {
+    "part": "tail",
+    "axis": "y",
+    "degrees": -5,
+    "drive": "idle",
+    "speed": 1.2
+   }
+  ]
+ }
+}

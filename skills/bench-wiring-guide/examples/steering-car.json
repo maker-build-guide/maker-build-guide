@@ -1,0 +1,512 @@
+{
+ "title": "Steering robot car: wiring guide",
+ "goal": "A robot car that steers with a servo like a real car: forward, curve left, curve right, back up.",
+ "power_label": "5V 3A USB power (Pi only)",
+ "parts": [
+  {
+   "name": "Raspberry Pi Zero 2 WH",
+   "why": "The brain. The \"H\" version has the header pins already soldered."
+  },
+  {
+   "name": "TB6612FNG motor driver board",
+   "why": "Lets the Pi's small signals switch the motors' bigger current, in both directions."
+  },
+  {
+   "name": "2 x TT gear motors with wheels (rear) and a servo-steering front axle kit",
+   "why": "The rear motors drive, the front wheels steer."
+  },
+  {
+   "name": "SG90 micro servo with a steering link",
+   "why": "Turns the front wheels."
+  },
+  {
+   "name": "4 x AA battery holder with switch",
+   "why": "Powers the motors on its own, so they never pull power from the Pi."
+  },
+  {
+   "name": "4 x AA batteries (alkaline)",
+   "why": "Go in the battery holder: the holder comes empty.",
+   "buy": false,
+   "note": "Any supermarket or hardware store: fresh alkaline AA batteries."
+  },
+  {
+   "name": "Half-size or full breadboard and jumper wires",
+   "why": "Test everything before it goes into the car."
+  },
+  {
+   "name": "5V 3A USB power supply",
+   "why": "Powers the Pi on the bench."
+  },
+  {
+   "name": "microSD card, 16 GB or more (A1 or faster)",
+   "why": "Holds the Pi's system and your code.",
+   "buy": "microSD card 32GB A1 class 10"
+  }
+ ],
+ "place": [
+  {
+   "id": "drv",
+   "type": "module",
+   "col": 12,
+   "label": "Motor driver",
+   "pins": [
+    "VM",
+    "VCC",
+    "GND",
+    "AO1",
+    "AO2",
+    "BO2",
+    "BO1",
+    "GND2",
+    "PWMA",
+    "AIN2",
+    "AIN1",
+    "STBY",
+    "BIN1",
+    "BIN2",
+    "PWMB",
+    "GND3"
+   ],
+   "roles": {
+    "VM": "power",
+    "VCC": "power",
+    "GND": "gnd",
+    "AO1": "load",
+    "AO2": "load",
+    "BO2": "load",
+    "BO1": "load",
+    "GND2": "free",
+    "PWMA": "signal",
+    "AIN2": "signal",
+    "AIN1": "signal",
+    "STBY": "signal",
+    "BIN1": "signal",
+    "BIN2": "signal",
+    "PWMB": "signal",
+    "GND3": "free"
+   },
+   "max_v": {
+    "VCC": 3.6,
+    "VM": 13.5
+   },
+   "color": "red",
+   "ma": 5,
+   "rows": 2,
+   "row_gap": 0.5
+  },
+  {
+   "id": "batt",
+   "type": "device",
+   "label": "AA battery pack (6V)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "source:6",
+    "-": "gnd"
+   },
+   "shape": "battery",
+   "size": [
+    56,
+    16,
+    30
+   ],
+   "max_a": 2.5
+  },
+  {
+   "id": "ml",
+   "type": "device",
+   "label": "Left motor",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 1000,
+   "size": [
+    64,
+    22,
+    22
+   ]
+  },
+  {
+   "id": "mr",
+   "type": "device",
+   "label": "Right motor",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 1000,
+   "size": [
+    64,
+    22,
+    22
+   ]
+  },
+  {
+   "id": "steer",
+   "type": "servo",
+   "label": "Steering servo"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Ground to the bottom rail",
+   "color": "black",
+   "text": "Pi pin 9 (GND) to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "pi": 9
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "3.3V to the top rail",
+   "color": "orange",
+   "text": "Pi pin 1 (3.3V) to the top power rail. It feeds the driver's logic side.",
+   "wires": [
+    {
+     "from": {
+      "pi": 1
+     },
+     "to": {
+      "rail": "3.3V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver logic power",
+   "color": "orange",
+   "text": "Top 3.3V rail to driver VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver ground",
+   "color": "black",
+   "text": "Driver GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver switched on",
+   "color": "orange",
+   "text": "Top 3.3V rail to driver STBY. This keeps the driver awake.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "STBY"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor direction A",
+   "color": "yellow",
+   "text": "Pi pin 11 (GPIO17) to driver AIN1.",
+   "wires": [
+    {
+     "from": {
+      "pi": 11
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor direction B",
+   "color": "yellow",
+   "text": "Pi pin 13 (GPIO27) to driver AIN2.",
+   "wires": [
+    {
+     "from": {
+      "pi": 13
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor speed",
+   "color": "green",
+   "text": "Pi pin 32 (GPIO12) to driver PWMA. This pin sets the left motor's speed.",
+   "wires": [
+    {
+     "from": {
+      "pi": 32
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMA"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor direction A",
+   "color": "blue",
+   "text": "Pi pin 15 (GPIO22) to driver BIN1.",
+   "wires": [
+    {
+     "from": {
+      "pi": 15
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor direction B",
+   "color": "blue",
+   "text": "Pi pin 16 (GPIO23) to driver BIN2.",
+   "wires": [
+    {
+     "from": {
+      "pi": 16
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor speed",
+   "color": "green",
+   "text": "Pi pin 33 (GPIO13) to driver PWMB.",
+   "wires": [
+    {
+     "from": {
+      "pi": 33
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMB"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor",
+   "color": "white",
+   "text": "Driver AO1 to the left motor's red wire, AO2 to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO1"
+     },
+     "to": {
+      "part": "ml",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO2"
+     },
+     "to": {
+      "part": "ml",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor",
+   "color": "white",
+   "text": "Driver BO1 to the right motor's red wire, BO2 to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO1"
+     },
+     "to": {
+      "part": "mr",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO2"
+     },
+     "to": {
+      "part": "mr",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Battery ground joins the Pi's",
+   "color": "black",
+   "text": "Battery pack black wire to the bottom ground rail. The Pi and the battery must share ground or the motors won't respond.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "-"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "5V to the bottom rail",
+   "color": "red",
+   "text": "Pi pin 2 (5V) to the bottom 5V rail. It feeds the steering servo.",
+   "wires": [
+    {
+     "from": {
+      "pi": 2
+     },
+     "to": {
+      "rail": "5V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Steering servo power",
+   "color": "red",
+   "text": "Steering servo red wire to the bottom 5V rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "steer",
+      "pin": "5V"
+     },
+     "to": {
+      "rail": "5V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Steering servo ground",
+   "color": "black",
+   "text": "Steering servo brown wire to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "steer",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Steering servo signal",
+   "color": "orange",
+   "text": "Pi pin 18 (GPIO24) to the steering servo's orange wire.",
+   "wires": [
+    {
+     "from": {
+      "pi": 18
+     },
+     "to": {
+      "part": "steer",
+      "pin": "signal"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Motor power (last)",
+   "color": "red",
+   "text": "With the battery switch OFF, battery pack red wire to driver VM. Never connect it to the 5V or 3.3V rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "+"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VM"
+     }
+    }
+   ]
+  }
+ ],
+ "extra_checks": [
+  {
+   "status": "watch",
+   "text": "Lift the car so the wheels spin freely the first time you run the code."
+  },
+  {
+   "status": "watch",
+   "text": "If a wheel turns the wrong way, swap that motor's two wires at the driver."
+  }
+ ],
+ "code_intro": "Drives forward, curves left, curves right, then backs up and stops.",
+ "install": [
+  "sudo apt install -y python3-gpiozero"
+ ],
+ "code_file": "drive.py",
+ "code": "from gpiozero import Motor, AngularServo\nfrom time import sleep\n\nleft = Motor(forward=17, backward=27, enable=12)\nright = Motor(forward=22, backward=23, enable=13)\nsteer = AngularServo(24, min_angle=-30, max_angle=30)\n\ndef drive(speed, angle, seconds):\n    steer.angle = angle\n    if speed >= 0:\n        left.forward(speed); right.forward(speed)\n    else:\n        left.backward(-speed); right.backward(-speed)\n    sleep(seconds)\n\ndrive(0.6, 0, 1.4)\ndrive(0.5, 28, 2.2)\ndrive(0.5, -28, 2.2)\ndrive(-0.45, 0, 1.4)\nleft.stop(); right.stop(); steer.angle = 0\n",
+ "code_note": "If it steers the wrong way, swap the sign of the angles. If a wheel spins backward, swap that motor's two wires."
+}

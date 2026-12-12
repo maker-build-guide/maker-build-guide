@@ -1,0 +1,141 @@
+<style>
+/* Full-screen view: the 3D view takes about three quarters, the step text and its buttons the rest */
+.fsbtn{position:absolute;right:12px;bottom:12px;z-index:4;width:40px;height:40px;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;background:rgba(18,22,28,.72);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.fsbtn svg{width:22px;height:22px}
+.fsbtn:focus-visible,.fsctl button:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
+.fsov{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg,#f4f6fb);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.fsov #stage{flex:1 1 auto;height:auto!important;min-height:50%!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+.fsov .fspanel{flex:0 1 auto;max-height:42%;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--surface,#fff);border-top:1px solid var(--line,#e3e7ef);overflow:hidden}
+.fsov .fspanel .stepcard{flex:0 1 auto;min-height:0;height:auto!important;max-height:none!important;margin:0!important;padding:4px 2px!important;box-shadow:none!important;background:transparent!important;overflow-y:auto}
+.fsov .fspanel #ghostnote{font-size:12.5px!important;line-height:1.35!important;padding:6px 10px!important;margin:6px 0 2px!important}
+@media (orientation:landscape){
+  /* Like a video player: the 3D fills the screen, one slim see-through strip holds the step title and the buttons. Tap the title for the step text. */
+  .fsov{display:block;background:#0e1116}
+  .fsov #stage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important}
+  .fsov .fspanel{position:absolute;z-index:6;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));
+    max-height:48%;min-height:0;min-width:0;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:5px 6px 5px 12px;
+    border:0!important;border-radius:14px;background:rgba(14,18,26,.68);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff}
+  .fsov .fspanel .stepcard{flex:1 1 140px;order:0;padding:0!important;color:#fff!important;cursor:pointer;overflow:hidden}
+  .fsov .fspanel .stepcard>*{display:none!important}
+  .fsov .fspanel .stepcard>h2{display:block!important;margin:0!important;font-size:14px!important;line-height:1.3!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff!important}
+  .fsov .fspanel .stepcard>h2::after{content:"  \25B4";opacity:.7;font-size:11px}
+  .fsov.fsexp .fspanel .stepcard{flex-basis:100%;order:-1;max-height:calc(48vh - 60px)!important;overflow-y:auto!important}
+  .fsov.fsexp .fsctl{margin-left:auto}
+  .fsov.fsexp .fspanel .stepcard>:not([hidden]):not(:empty){display:block!important;color:#fff!important;margin:2px 0 6px!important}
+  .fsov.fsexp .fspanel .stepcard>h2{white-space:normal}
+  .fsov.fsexp .fspanel .stepcard>h2::after{content:"  \25BE"}
+  .fsov .fsctl{order:1;flex:0 0 auto}
+  .fsov .fsctl button{min-height:40px;padding:0 13px;font-size:13px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+  .fsov .fsctl button.main{background:linear-gradient(135deg,#4f46e5,#0e7490);border:0}
+  .fsov .fsctl button.ic{flex:0 0 42px;min-width:42px}
+  .fsov .fshint{display:none}
+  .fsov #stage .hint,.fsov #stage .fsbtn{display:none!important}
+  .fsov #stage>button[aria-label^="Re-centre"]{bottom:66px!important;right:12px!important}
+}
+.fsctl{display:flex;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+.fsov .stepcard h2{font-size:18px!important;line-height:1.25!important}.fsov .stepcard p{font-size:15px!important;line-height:1.45!important}
+.fsctl button.ic{flex:0 0 46px;min-width:46px;padding:0;font-size:17px}
+.fsctl button{flex:1 1 auto;min-height:46px;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line,#e3e7ef);border-radius:12px;white-space:nowrap;background:var(--surface,#fff);color:var(--ink,#0f172a);
+  font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer;padding:0 10px}
+.fsctl button.main{background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;border:0}
+.fsctl button:disabled{opacity:.45}
+.fshint{font-size:12px;color:var(--muted,#5b6475);margin:0}
+.fshint:empty{display:none}
+body.fsopen{overflow:hidden}
+body.fsopen .bar{display:none!important}
+body.fsopen .sheet{z-index:60}
+.fsov .sheet{position:absolute;z-index:60}
+.fsov .pmov{position:absolute;z-index:80}
+</style>
+<script>
+{
+  // Adds a full-screen button to the 3D view. Works on every page that has #stage and a .stepcard.
+  const stage = document.getElementById('stage'), card = document.querySelector('.stepcard');
+  // Landscape full screen: tap the step title in the strip to open or close the step text
+  if(card) card.addEventListener('click', function(e){ const o = document.querySelector('.fsov'); if(o && window.innerWidth > window.innerHeight && !e.target.closest('button,a,input,textarea')) o.classList.toggle('fsexp'); });
+  if(stage && card){
+    const ICON_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    const ICON_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'fsbtn'; btn.innerHTML = ICON_IN; btn.setAttribute('aria-label', 'Full screen');
+    stage.appendChild(btn);
+    const touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    let ov = null, stageHome = null, cardHome = null, want = null, live = null, moved = [];
+    const $ = id => document.getElementById(id);
+    function resize(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} }
+    function orientNow(){ return (window.innerWidth >= window.innerHeight) ? 'landscape' : 'portrait'; }
+    function hint(t){ if(ov) ov.querySelector('.fshint').textContent = t || ''; }
+    function lock(o){
+      want = o; updateSwitch();
+      try{
+        if(screen.orientation && screen.orientation.lock){
+          screen.orientation.lock(o).then(() => hint(''), () => hint(orientNow() === o ? '' : 'Turn your phone to ' + o + ' (screen rotation must be on).'));
+          return;
+        }
+      }catch(e){}
+      hint(orientNow() === o ? '' : 'Turn your phone to ' + o + ' (screen rotation must be on).');
+    }
+    function updateSwitch(){
+      if(!ov) return; const sw = ov.querySelector('[data-fs=orient]'); if(!sw) return; const cur = want || orientNow();
+      sw.title = cur === 'landscape' ? 'Back to portrait' : 'Turn sideways';
+      sw.setAttribute('aria-label', 'Switch to ' + (cur === 'landscape' ? 'portrait' : 'landscape'));
+    }
+    function mirror(){
+      // copy the page's own button labels and states onto the panel buttons
+      if(!ov) return;
+      [['prev','prev'],['next','next'],['play', $('tour') ? 'tour' : 'play']].forEach(([k, id]) => {
+        const src = $(id), b = ov.querySelector('[data-fs=' + k + ']'); if(!b) return;
+        if(!src || (k === 'play' && stage.contains(src))){ b.hidden = true; return; }   // the 3D view already shows its own Watch button
+        b.hidden = src.hidden; b.disabled = src.disabled; b.textContent = src.textContent.trim() || b.textContent;
+      });
+    }
+    function open(){
+      if(ov) return; moved = [];
+      stageHome = document.createComment('stage'); stage.parentNode.insertBefore(stageHome, stage);
+      cardHome = document.createComment('card'); card.parentNode.insertBefore(cardHome, card);
+      ov = document.createElement('div'); ov.className = 'fsov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Full-screen view');
+      const panel = document.createElement('div'); panel.className = 'fspanel';
+      panel.innerHTML = '<div class="fsctl"><button type="button" data-fs="prev">Back</button><button type="button" data-fs="play">Play</button><button type="button" data-fs="next" class="main">Next</button>' +
+        '<button type="button" data-fs="ask">Ask</button><button type="button" data-fs="exit" class="ic" aria-label="Exit full screen" title="Exit full screen">&#x2715;</button></div><p class="fshint" aria-live="polite"></p>';
+      ov.appendChild(stage); panel.insertBefore(card, panel.firstChild); ov.appendChild(panel);
+      // Only the full-screen view is shown in full screen, so the Ask sheet and the photo-marking screen move into it while it is open
+      moved = [].slice.call(document.querySelectorAll('.sheet, .pmov')).map(n => { const h = document.createComment('fs'); n.parentNode.insertBefore(h, n); ov.appendChild(n); return [n, h]; });
+      document.body.appendChild(ov); document.body.classList.add('fsopen'); try{ if(window.parent !== window) window.parent.postMessage({mbg: 'fs', on: true}, '*'); }catch(e){}
+      btn.innerHTML = ICON_OUT; btn.setAttribute('aria-label', 'Exit full screen');
+      panel.addEventListener('click', ev => {
+        const b = ev.target.closest('[data-fs]'); if(!b) return; const k = b.getAttribute('data-fs');
+        if(k === 'exit') return close();
+        if(k === 'orient') return lock((want || orientNow()) === 'landscape' ? 'portrait' : 'landscape');
+        if(k === 'ask'){ const h = document.querySelector('[data-help]'); if(h) h.click(); return; }
+        const id = k === 'play' ? ($('tour') ? 'tour' : 'play') : k; const src = $(id); if(src && !src.disabled) src.click();
+        setTimeout(mirror, 30);
+      });
+      live = setInterval(mirror, 400); mirror();
+      const go = () => { resize(); setTimeout(resize, 250); };
+      try{
+        // No browser full screen: it makes Chrome show a notice over the buttons. The view fills the page instead (the hub hides its header).
+        if(touch && orientNow() === 'portrait') hint('Tip: turn your phone sideways for a bigger view.'); go();
+      }catch(e){ go(); }
+      updateSwitch();
+    }
+    function close(){
+      if(!ov) return;
+      clearInterval(live); live = null; want = null;
+      try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+      try{ const fe = document.fullscreenElement || document.webkitFullscreenElement; if(fe){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); } }catch(e){}
+      stageHome.parentNode.insertBefore(stage, stageHome); stageHome.remove();
+      cardHome.parentNode.insertBefore(card, cardHome); cardHome.remove();
+      moved.forEach(([n, h]) => { if(h.parentNode){ h.parentNode.insertBefore(n, h); h.remove(); } }); moved = [];
+      ov.remove(); ov = null; document.body.classList.remove('fsopen'); try{ if(window.parent !== window) window.parent.postMessage({mbg: 'fs', on: false}, '*'); }catch(e){}
+      btn.innerHTML = ICON_IN; btn.setAttribute('aria-label', 'Full screen');
+      resize(); setTimeout(resize, 250); btn.focus();
+    }
+    btn.addEventListener('click', () => ov ? close() : open());
+    document.addEventListener('fullscreenchange', () => { if(ov && !document.fullscreenElement) close(); });
+    document.addEventListener('webkitfullscreenchange', () => { if(ov && !document.webkitFullscreenElement) close(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov && !document.querySelector('.sheet:not([hidden])')) close(); });
+    window.addEventListener('resize', () => { if(ov){ updateSwitch(); if(want && orientNow() === want) hint(''); } });
+  }
+}
+</script>

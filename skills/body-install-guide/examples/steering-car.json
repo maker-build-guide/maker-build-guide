@@ -1,0 +1,294 @@
+{
+ "title": "Steering robot car: install guide",
+ "goal": "A robot car that steers with a servo like a real car: forward, curve left, curve right, back up.",
+ "body": {
+  "name": "servo-steering robot car chassis (front axle kit and two rear TT motors)",
+  "cavity_mm": [
+   140,
+   220,
+   75
+  ],
+  "measured": false,
+  "wheel_mm": 65,
+  "caster": false,
+  "why": "Front wheels on steering pivots, two driven rear wheels.",
+  "shell": true
+ },
+ "circuit_file": "../../bench-wiring-guide/examples/steering-car.json",
+ "placement": {
+  "steer": {
+   "at": [
+    0,
+    21.5,
+    -70
+   ],
+   "name": "front axle",
+   "note": "Screw the steering servo in its bracket at the front, behind the axle, and hook its horn to the tie rod with the short link so both front wheels turn together. Centre it (code angle 0) before you fix the link."
+  },
+  "batt": {
+   "at": [
+    0,
+    21.5,
+    -5
+   ],
+   "name": "middle of the floor",
+   "note": "Stick the battery pack in the middle of the floor with strong hook-and-loop tape, switch toward the side."
+  }
+ },
+ "motion": [
+  "Both rear motors drive together: forward or backward.",
+  "The steering servo pushes the tie rod, which turns both front wheels on their pivots.",
+  "It curves in an arc instead of turning on the spot."
+ ],
+ "model": {
+  "stand": "ground",
+  "parts": [
+   {
+    "id": "body",
+    "shape": "box",
+    "size": [
+     140,
+     4,
+     220
+    ],
+    "pos": [
+     0,
+     20,
+     0
+    ],
+    "color": "#1d2026",
+    "finish": "smooth"
+   },
+   {
+    "id": "shell",
+    "shape": "box",
+    "size": [
+     130,
+     50,
+     210
+    ],
+    "pos": [
+     0,
+     28,
+     -5
+    ],
+    "color": "#2f6fd0",
+    "finish": "shiny",
+    "parent": "body"
+   },
+   {
+    "id": "cabin",
+    "shape": "box",
+    "size": [
+     90,
+     22,
+     80
+    ],
+    "pos": [
+     0,
+     36,
+     -10
+    ],
+    "color": "#26303c",
+    "finish": "shiny",
+    "parent": "shell"
+   },
+   {
+    "id": "servo",
+    "shape": "box",
+    "size": [
+     23,
+     12,
+     23
+    ],
+    "pos": [
+     0,
+     8,
+     64
+    ],
+    "color": "#1d5fd6",
+    "finish": "shiny",
+    "parent": "body"
+   },
+   {
+    "id": "tierod",
+    "shape": "box",
+    "size": [
+     148,
+     3,
+     3
+    ],
+    "pos": [
+     0,
+     12.5,
+     76
+    ],
+    "color": "#c9ced4",
+    "finish": "metal",
+    "parent": "body"
+   },
+   {
+    "id": "wheel_r",
+    "shape": "cylinder",
+    "size": [
+     65,
+     24,
+     65
+    ],
+    "pos": [
+     -79,
+     12.5,
+     -93
+    ],
+    "color": "#16171a",
+    "finish": "rubber",
+    "parent": "body",
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   },
+   {
+    "id": "wheel_l",
+    "shape": "cylinder",
+    "size": [
+     65,
+     24,
+     65
+    ],
+    "pos": [
+     79,
+     12.5,
+     -93
+    ],
+    "color": "#16171a",
+    "finish": "rubber",
+    "parent": "body",
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   },
+   {
+    "id": "pivot_r",
+    "shape": "box",
+    "size": [
+     8,
+     10,
+     8
+    ],
+    "pos": [
+     -74,
+     12.5,
+     80
+    ],
+    "color": "#c9ced4",
+    "finish": "metal",
+    "parent": "body"
+   },
+   {
+    "id": "pivot_l",
+    "shape": "box",
+    "size": [
+     8,
+     10,
+     8
+    ],
+    "pos": [
+     74,
+     12.5,
+     80
+    ],
+    "color": "#c9ced4",
+    "finish": "metal",
+    "parent": "body"
+   },
+   {
+    "id": "fwheel_r",
+    "shape": "cylinder",
+    "size": [
+     65,
+     24,
+     65
+    ],
+    "pos": [
+     -12,
+     0,
+     0
+    ],
+    "color": "#16171a",
+    "finish": "rubber",
+    "parent": "pivot_r",
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   },
+   {
+    "id": "fwheel_l",
+    "shape": "cylinder",
+    "size": [
+     65,
+     24,
+     65
+    ],
+    "pos": [
+     12,
+     0,
+     0
+    ],
+    "color": "#16171a",
+    "finish": "rubber",
+    "parent": "pivot_l",
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   }
+  ],
+  "joints": [
+   {
+    "id": "steer_r",
+    "part": "pivot_r",
+    "type": "hinge",
+    "axis": "y",
+    "role": "steer"
+   },
+   {
+    "id": "steer_l",
+    "part": "pivot_l",
+    "type": "hinge",
+    "axis": "y",
+    "role": "steer"
+   },
+   {
+    "part": "wheel_r",
+    "type": "spin",
+    "axis": "x",
+    "role": "wheel"
+   },
+   {
+    "part": "wheel_l",
+    "type": "spin",
+    "axis": "x",
+    "role": "wheel"
+   },
+   {
+    "part": "fwheel_r",
+    "type": "spin",
+    "axis": "x",
+    "role": "wheel"
+   },
+   {
+    "part": "fwheel_l",
+    "type": "spin",
+    "axis": "x",
+    "role": "wheel"
+   }
+  ]
+ }
+}

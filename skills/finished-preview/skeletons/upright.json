@@ -1,0 +1,368 @@
+{
+ "about": "A sitting upright animal such as a bear, monkey or doll. Mouth = jaw. Limbs = arms.",
+ "model": {
+  "stand": "box",
+  "parts": [
+   {
+    "id": "body",
+    "parent": null,
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     58,
+     -22
+    ],
+    "size": [
+     96,
+     110,
+     84
+    ],
+    "color": "#a06a35"
+   },
+   {
+    "id": "belly",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -6,
+     30
+    ],
+    "size": [
+     60,
+     70,
+     30
+    ],
+    "color": "#d9b98a"
+   },
+   {
+    "id": "head",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     58,
+     4
+    ],
+    "size": [
+     84,
+     76,
+     78
+    ],
+    "color": "#a06a35",
+    "offset": [
+     0,
+     34,
+     0
+    ]
+   },
+   {
+    "id": "muzzle",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     24,
+     34
+    ],
+    "size": [
+     40,
+     30,
+     26
+    ],
+    "color": "#d9b98a"
+   },
+   {
+    "id": "nose",
+    "parent": "muzzle",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     6,
+     12
+    ],
+    "size": [
+     12,
+     9,
+     8
+    ],
+    "color": "#1a1a1a",
+    "finish": "shiny"
+   },
+   {
+    "id": "jaw",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     14,
+     30
+    ],
+    "size": [
+     30,
+     10,
+     22
+    ],
+    "color": "#d9b98a",
+    "offset": [
+     0,
+     -4,
+     6
+    ]
+   },
+   {
+    "id": "ear_l",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     -34,
+     64,
+     0
+    ],
+    "size": [
+     28,
+     28,
+     14
+    ],
+    "color": "#a06a35"
+   },
+   {
+    "id": "ear_r",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     34,
+     64,
+     0
+    ],
+    "size": [
+     28,
+     28,
+     14
+    ],
+    "color": "#a06a35"
+   },
+   {
+    "id": "ear_inner_l",
+    "parent": "ear_l",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     0,
+     5
+    ],
+    "size": [
+     16,
+     16,
+     8
+    ],
+    "color": "#d9b98a"
+   },
+   {
+    "id": "ear_inner_r",
+    "parent": "ear_r",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     0,
+     5
+    ],
+    "size": [
+     16,
+     16,
+     8
+    ],
+    "color": "#d9b98a"
+   },
+   {
+    "id": "eye_l",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     -16,
+     42,
+     36
+    ],
+    "size": [
+     8,
+     8,
+     5
+    ],
+    "color": "#1a1a1a",
+    "finish": "shiny"
+   },
+   {
+    "id": "eye_r",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     16,
+     42,
+     36
+    ],
+    "size": [
+     8,
+     8,
+     5
+    ],
+    "color": "#1a1a1a",
+    "finish": "shiny"
+   },
+   {
+    "id": "arm_l",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     -46,
+     30,
+     6
+    ],
+    "size": [
+     30,
+     70,
+     32
+    ],
+    "color": "#a06a35",
+    "offset": [
+     -6,
+     -28,
+     8
+    ]
+   },
+   {
+    "id": "arm_r",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     46,
+     30,
+     6
+    ],
+    "size": [
+     30,
+     70,
+     32
+    ],
+    "color": "#a06a35",
+    "offset": [
+     6,
+     -28,
+     8
+    ]
+   },
+   {
+    "id": "leg_l",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     -28,
+     -44,
+     30
+    ],
+    "size": [
+     36,
+     34,
+     70
+    ],
+    "color": "#a06a35",
+    "offset": [
+     0,
+     0,
+     24
+    ]
+   },
+   {
+    "id": "leg_r",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     28,
+     -44,
+     30
+    ],
+    "size": [
+     36,
+     34,
+     70
+    ],
+    "color": "#a06a35",
+    "offset": [
+     0,
+     0,
+     24
+    ]
+   },
+   {
+    "id": "foot_pad_l",
+    "parent": "leg_l",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     0,
+     56
+    ],
+    "size": [
+     28,
+     28,
+     10
+    ],
+    "color": "#d9b98a"
+   },
+   {
+    "id": "foot_pad_r",
+    "parent": "leg_r",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     0,
+     56
+    ],
+    "size": [
+     28,
+     28,
+     10
+    ],
+    "color": "#d9b98a"
+   }
+  ],
+  "joints": [
+   {
+    "part": "jaw",
+    "axis": "x",
+    "degrees": 28,
+    "drive": "voice"
+   },
+   {
+    "part": "head",
+    "axis": "x",
+    "degrees": -5,
+    "drive": "voice"
+   },
+   {
+    "part": "arm_l",
+    "axis": "z",
+    "degrees": -50,
+    "drive": "lift"
+   },
+   {
+    "part": "arm_r",
+    "axis": "z",
+    "degrees": 50,
+    "drive": "lift"
+   },
+   {
+    "part": "head",
+    "axis": "y",
+    "degrees": 14,
+    "drive": "idle",
+    "speed": 0.5
+   },
+   {
+    "part": "head",
+    "axis": "z",
+    "degrees": 10,
+    "drive": "listen"
+   }
+  ]
+ }
+}

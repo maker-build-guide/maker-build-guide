@@ -1,0 +1,192 @@
+{
+ "checked": "December 2026",
+ "region": "us",
+ "how_to_use": "Starting points only. Re-open each page before using it in a build: price and stock change. Use it only if the page still confirms the details; otherwise search as usual.",
+ "items": {
+  "pico-w": {
+   "match": "pico ?2? ?w",
+   "name": "Raspberry Pi Pico W / Pico 2 W",
+   "options": [
+    {
+     "title": "Raspberry Pi Pico 2 W with Headers",
+     "shop": "SparkFun",
+     "specs": "RP2350 board with Wi-Fi and Bluetooth, header pins already soldered (DEV-28830)",
+     "price": "$8.80",
+     "url": "https://www.sparkfun.com/raspberry-pi-pico-2-w-with-headers.html",
+     "seen": "December 2026",
+     "note": "Board only: add a micro-USB data cable."
+    }
+   ]
+  },
+  "arduino-uno-r4": {
+   "match": "uno r4",
+   "name": "Arduino UNO R4 WiFi",
+   "options": [
+    {
+     "title": "Arduino UNO R4 WiFi",
+     "shop": "Arduino Store (US)",
+     "specs": "ABX00087, USB-C socket",
+     "price": "$27.50",
+     "url": "https://store-usa.arduino.cc/products/uno-r4-wifi",
+     "seen": "December 2026",
+     "note": "The page does not mention a cable: add a USB-C data cable."
+    }
+   ]
+  },
+  "xiao-esp32c3": {
+   "match": "xiao.*c3",
+   "name": "Seeed Studio XIAO ESP32C3",
+   "options": [
+    {
+     "title": "Seeed Studio XIAO ESP32-C3 (Pre-Soldered)",
+     "shop": "Seeed Studio",
+     "specs": "Header pins already soldered, aerial in the box",
+     "price": "$5.90",
+     "url": "https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C3-Pre-Soldered-p-6331.html",
+     "seen": "December 2026",
+     "note": "Pick \"Pre-Soldered\". The page does not state stock; shipping is added at checkout."
+    }
+   ]
+  },
+  "tof": {
+   "match": "vl53l0x|time[- ]of[- ]flight|laser distance",
+   "name": "Laser distance sensor (VL53L0X)",
+   "options": [
+    {
+     "title": "Adafruit VL53L0X Time of Flight Distance Sensor - ~30 to 1000mm",
+     "shop": "Adafruit",
+     "specs": "3 to 5V power and logic, I2C",
+     "price": "$14.95",
+     "url": "https://www.adafruit.com/product/3317",
+     "seen": "December 2026",
+     "note": "The page does not say the header pins come soldered: expect to solder the pin strip."
+    }
+   ]
+  },
+  "airsense": {
+   "match": "bme280|air sensor",
+   "name": "Air sensor (BME280)",
+   "options": [
+    {
+     "title": "Adafruit BME280 I2C or SPI Temperature Humidity Pressure Sensor - STEMMA QT",
+     "shop": "Adafruit",
+     "specs": "Works with 3V or 5V boards, I2C or SPI",
+     "price": "$14.95",
+     "url": "https://www.adafruit.com/products/2652",
+     "seen": "December 2026",
+     "note": "The page does not say the header pins come soldered: expect to solder the pin strip."
+    }
+   ]
+  },
+  "ds18b20": {
+   "match": "ds18b20|temperature probe",
+   "name": "Waterproof temperature probe (DS18B20)",
+   "options": [
+    {
+     "title": "Temperature Sensor - Waterproof (DS18B20)",
+     "shop": "SparkFun",
+     "specs": "SEN-11050, 3.0 to 5.5V, red = power, black = ground, white = data",
+     "price": "$10.95",
+     "url": "https://www.sparkfun.com/temperature-sensor-waterproof-ds18b20.html",
+     "seen": "December 2026",
+     "note": "The page does not say a 4.7k resistor is included: add one."
+    }
+   ]
+  },
+  "lora": {
+   "match": "lora|rfm95",
+   "name": "LoRa radio (RFM95W, 915 MHz)",
+   "options": [
+    {
+     "title": "Adafruit RFM95W LoRa Radio Transceiver Breakout - 868 or 915 MHz - RadioFruit",
+     "shop": "Adafruit",
+     "specs": "3 to 5V power and logic, SPI",
+     "price": "$19.95",
+     "url": "https://www.adafruit.com/products/3072",
+     "seen": "December 2026",
+     "note": "Needs soldering: the header pins, and a wire aerial (no aerial in the box)."
+    }
+   ]
+  },
+  "epaper": {
+   "match": "e-?paper|e-?ink",
+   "name": "E-paper screen, 2.9 inch",
+   "options": [
+    {
+     "title": "296x128, 2.9inch E-Ink display module",
+     "shop": "Waveshare",
+     "specs": "SKU 12956, 3.3V or 5V, pins VCC GND DIN CLK CS DC RST BUSY, 8-pin cable in the box",
+     "price": "$21.99",
+     "url": "https://www.waveshare.com/2.9inch-e-paper-module.htm",
+     "seen": "December 2026",
+     "note": "The page does not state stock."
+    }
+   ]
+  },
+  "tft": {
+   "match": "ili9341|\\btft\\b|touch ?screen",
+   "name": "Colour touchscreen, 2.8 inch (ILI9341)",
+   "options": [
+    {
+     "title": "2.8\" TFT LCD with Touchscreen Breakout Board w/MicroSD Socket - ILI9341",
+     "shop": "Adafruit",
+     "specs": "3 to 5V, SPI, resistive touch",
+     "price": "$29.95",
+     "url": "https://www.adafruit.com/product/1770",
+     "seen": "October 2026",
+     "note": "Header strip comes in the bag and may need soldering."
+    }
+   ]
+  },
+  "joystick": {
+   "match": "joystick|thumbstick",
+   "name": "Thumb joystick",
+   "options": [
+    {
+     "title": "Analog 2-axis Thumb Joystick with Select Button + Breakout Board",
+     "shop": "Adafruit",
+     "specs": "Two analogue outputs and a push switch, 5-pin header",
+     "price": "$5.95",
+     "url": "https://www.adafruit.com/product/512",
+     "seen": "December 2026",
+     "note": "Needs soldering: the joystick onto its small board."
+    }
+   ]
+  },
+  "encoder": {
+   "match": "rotary|encoder|knob",
+   "name": "Rotary knob (encoder)",
+   "options": [
+    {
+     "title": "Rotary Encoder + Extras",
+     "shop": "Adafruit",
+     "specs": "24 clicks per turn, push switch, knob included, 5 pins",
+     "price": "$4.50",
+     "url": "https://www.adafruit.com/product/377",
+     "seen": "December 2026",
+     "note": "Bend or cut the two side tabs so it sits in the breadboard."
+    }
+   ]
+  },
+  "mmwave": {
+   "match": "ld2410|radar|presence",
+   "name": "Presence radar (LD2410C)",
+   "options": [
+    {
+     "title": "SENS-LD2410C 24GHz Human Presence Sensor LD2410C FMCW Wave Radar Induction Module",
+     "shop": "ABRA Electronics",
+     "specs": "5V supply, 3.3V serial level, comes with header",
+     "price": "US$12.51",
+     "url": "https://abra-electronics.com/sensors/sensors-proximity-en/sens-ld2410c-24ghz-human-presence-sensor-ld2410c-fmcw-wave-radar-induction-module-body-heartbeat-detection.html",
+     "seen": "December 2026",
+     "note": "The page does not name the pins or say the header is soldered: check the board is marked OUT TX RX GND VCC."
+    }
+   ]
+  }
+ },
+ "not_listed": {
+  "esp32-s3": "No checked listing yet. Adafruit's ESP32-S3-DevKitC-1 (product 5312) was marked \"No longer stocked\" when checked. A Waveshare look-alike was left out because its page does not confirm 22 pins per row. Search for \"ESP32-S3-DevKitC-1 N8R8\" and check: Espressif brand, 22 pins on each long side, header pins soldered.",
+  "mmwave": "Tayda (US) and The Pi Hut (UK) listings were sold out when checked.",
+  "ds18b20": "Adafruit product 381 was out of stock when checked."
+ }
+}

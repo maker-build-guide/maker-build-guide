@@ -1,0 +1,512 @@
+{
+ "title": "Talking parrot: wiring guide",
+ "goal": "a parrot toy that listens when I press a button, then talks back and moves its beak",
+ "power_label": "5V 3A USB power",
+ "parts": [
+  {
+   "name": "Raspberry Pi Zero 2 WH",
+   "why": "The brain. The \"H\" version has the header pins already soldered."
+  },
+  {
+   "name": "INMP441 I2S microphone",
+   "why": "Hears you. Runs on 3.3V."
+  },
+  {
+   "name": "MAX98357A I2S amplifier",
+   "why": "Drives the speaker from the Pi's digital audio."
+  },
+  {
+   "name": "Speaker, 4 ohm 3W",
+   "why": "The parrot's voice."
+  },
+  {
+   "name": "SG90 micro servo",
+   "why": "Opens and closes the beak."
+  },
+  {
+   "name": "Push button",
+   "why": "Press to make it listen."
+  },
+  {
+   "name": "LED and 330 ohm resistor",
+   "why": "Lights while it is listening."
+  },
+  {
+   "name": "Full-size breadboard (830 holes)",
+   "why": "Holds the parts so nothing needs soldering."
+  },
+  {
+   "name": "Jumper wires (male-to-male and female-to-male)",
+   "why": "No soldering if the mic and amp are bought with pins attached."
+  },
+  {
+   "name": "5V 3A USB power supply for the Pi",
+   "why": "Powers the Pi, the amplifier and the servo.",
+   "buy": "Raspberry Pi 5V 3A micro USB power supply"
+  },
+  {
+   "name": "microSD card, 16 GB or more (A1 or faster)",
+   "why": "Holds the Pi's system and your code.",
+   "buy": "microSD card 32GB A1 class 10"
+  }
+ ],
+ "place": [
+  {
+   "id": "amp",
+   "type": "max98357a",
+   "col": 14
+  },
+  {
+   "id": "mic",
+   "type": "inmp441",
+   "col": 29
+  },
+  {
+   "id": "btn",
+   "type": "button",
+   "col": 42
+  },
+  {
+   "id": "led",
+   "type": "led",
+   "col": 52,
+   "color": "red"
+  },
+  {
+   "id": "beak",
+   "type": "servo",
+   "label": "Servo (beak)"
+  },
+  {
+   "id": "spk",
+   "type": "speaker"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Ground to the top rail",
+   "color": "black",
+   "text": "Pi pin 6 (GND) to the top ground rail.",
+   "wires": [
+    {
+     "from": {
+      "pi": 6
+     },
+     "to": {
+      "rail": "GND",
+      "side": "top"
+     }
+    }
+   ]
+  },
+  {
+   "title": "3.3V to the top rail",
+   "color": "orange",
+   "text": "Pi pin 1 (3.3V) to the top power rail. This rail feeds the microphone.",
+   "wires": [
+    {
+     "from": {
+      "pi": 1
+     },
+     "to": {
+      "rail": "3.3V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "5V to the bottom rail",
+   "color": "red",
+   "text": "Pi pin 2 (5V) to the bottom power rail. This rail feeds the amplifier and servo.",
+   "wires": [
+    {
+     "from": {
+      "pi": 2
+     },
+     "to": {
+      "rail": "5V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Ground to the bottom rail",
+   "color": "black",
+   "text": "Pi pin 9 (GND) to the bottom ground rail, so both ground rails are joined through the Pi.",
+   "wires": [
+    {
+     "from": {
+      "pi": 9
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Amplifier power",
+   "color": "red",
+   "text": "Amplifier VIN to the 5V rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "amp",
+      "pin": "VIN"
+     },
+     "to": {
+      "rail": "5V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Amplifier ground",
+   "color": "black",
+   "text": "Amplifier GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "amp",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Audio bit clock",
+   "color": "yellow",
+   "text": "Pi pin 12 (GPIO18) to amplifier BCLK.",
+   "wires": [
+    {
+     "from": {
+      "pi": 12
+     },
+     "to": {
+      "part": "amp",
+      "pin": "BCLK"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Audio word clock",
+   "color": "green",
+   "text": "Pi pin 35 (GPIO19) to amplifier LRC.",
+   "wires": [
+    {
+     "from": {
+      "pi": 35
+     },
+     "to": {
+      "part": "amp",
+      "pin": "LRC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Audio data out",
+   "color": "blue",
+   "text": "Pi pin 40 (GPIO21) to amplifier DIN.",
+   "wires": [
+    {
+     "from": {
+      "pi": 40
+     },
+     "to": {
+      "part": "amp",
+      "pin": "DIN"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Speaker",
+   "color": "grey",
+   "text": "The speaker's two wires go into the amplifier's screw terminal. Either way round works.",
+   "labels": [
+    "Speaker",
+    "Amp terminal"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "spk",
+      "pin": "+"
+     },
+     "to": {
+      "part": "amp",
+      "pin": "SPK+"
+     }
+    },
+    {
+     "from": {
+      "part": "spk",
+      "pin": "-"
+     },
+     "to": {
+      "part": "amp",
+      "pin": "SPK-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Microphone power",
+   "color": "orange",
+   "text": "Microphone VDD to the 3.3V rail. Do not use 5V here.",
+   "wires": [
+    {
+     "from": {
+      "part": "mic",
+      "pin": "VDD"
+     },
+     "to": {
+      "rail": "3.3V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Microphone ground",
+   "color": "black",
+   "text": "Microphone GND to the top ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "mic",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Microphone channel select",
+   "color": "black",
+   "text": "Microphone L/R to the bottom ground rail. This sets it to the left channel.",
+   "wires": [
+    {
+     "from": {
+      "part": "mic",
+      "pin": "LR"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Share the bit clock",
+   "color": "yellow",
+   "text": "From the amplifier's BCLK row to microphone SCK. Both parts use the same clock.",
+   "labels": [
+    "Amp BCLK row",
+    "Mic SCK"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "amp",
+      "pin": "BCLK"
+     },
+     "to": {
+      "part": "mic",
+      "pin": "SCK"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Share the word clock",
+   "color": "green",
+   "text": "From the amplifier's LRC row to microphone WS.",
+   "labels": [
+    "Amp LRC row",
+    "Mic WS"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "amp",
+      "pin": "LRC"
+     },
+     "to": {
+      "part": "mic",
+      "pin": "WS"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Audio data in",
+   "color": "grey",
+   "text": "Pi pin 38 (GPIO20) to microphone SD.",
+   "wires": [
+    {
+     "from": {
+      "pi": 38
+     },
+     "to": {
+      "part": "mic",
+      "pin": "SD"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Servo power",
+   "color": "red",
+   "text": "The servo's middle wire (red) to the 5V rail.",
+   "labels": [
+    "Servo middle (red)",
+    "5V rail"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "beak",
+      "pin": "5V"
+     },
+     "to": {
+      "rail": "5V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Servo ground",
+   "color": "black",
+   "text": "The servo's darkest wire (brown or black) to the bottom ground rail.",
+   "labels": [
+    "Servo dark (GND)",
+    "Ground rail"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "beak",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Servo signal",
+   "color": "orange",
+   "text": "Pi pin 33 (GPIO13) to the servo's lightest wire (orange, white or yellow): the signal.",
+   "labels": [
+    "Pin 33 · GPIO13",
+    "Servo signal"
+   ],
+   "wires": [
+    {
+     "from": {
+      "pi": 33
+     },
+     "to": {
+      "part": "beak",
+      "pin": "signal"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Button signal",
+   "color": "purple",
+   "text": "Pi pin 11 (GPIO17) to one leg of the button.",
+   "wires": [
+    {
+     "from": {
+      "pi": 11
+     },
+     "to": {
+      "part": "btn",
+      "pin": "A"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Button ground",
+   "color": "black",
+   "text": "The button's other leg to the top ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "btn",
+      "pin": "B"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  },
+  {
+   "title": "LED signal",
+   "color": "teal",
+   "text": "Pi pin 13 (GPIO27) to the free end of the 330 ohm resistor. The resistor's other end shares a row with the LED's long leg.",
+   "labels": [
+    "Pin 13 · GPIO27",
+    "Resistor"
+   ],
+   "wires": [
+    {
+     "from": {
+      "pi": 13
+     },
+     "to": {
+      "part": "led",
+      "pin": "IN"
+     }
+    }
+   ]
+  },
+  {
+   "title": "LED ground",
+   "color": "black",
+   "text": "The LED's short leg to the top ground rail.",
+   "labels": [
+    "LED short leg",
+    "Ground rail"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "led",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  }
+ ],
+ "extra_checks": [
+  {
+   "status": "pass",
+   "text": "The button connects to ground and uses the Pi's built-in pull-up, so no extra resistor is needed."
+  }
+ ],
+ "code_intro": "This first version behaves like a real parrot: press the button, it listens for 4 seconds, then repeats what it heard while flapping its beak.",
+ "config": [
+  "dtoverlay=googlevoicehat-soundcard"
+ ],
+ "code_file": "parrot.py",
+ "code": "from gpiozero import Button, LED, AngularServo\nfrom signal import pause\nimport subprocess, threading, time\n\nbutton = Button(17)\nled = LED(27)\nbeak = AngularServo(13, min_angle=0, max_angle=60)\nbeak.angle = 0\nCLIP = \"/tmp/heard.wav\"\n\ndef flap(stop):\n    while not stop.is_set():\n        beak.angle = 35\n        time.sleep(0.15)\n        beak.angle = 5\n        time.sleep(0.15)\n\ndef listen_and_repeat():\n    led.on()\n    subprocess.run([\"arecord\", \"-D\", \"plughw:0\", \"-f\", \"S16_LE\",\n                    \"-r\", \"16000\", \"-c\", \"1\", \"-d\", \"4\", CLIP])\n    led.off()\n    stop = threading.Event()\n    t = threading.Thread(target=flap, args=(stop,))\n    t.start()\n    subprocess.run([\"aplay\", \"-D\", \"plughw:0\", CLIP])\n    stop.set()\n    t.join()\n    beak.angle = 0\n\nbutton.when_pressed = listen_and_repeat\npause()",
+ "code_note": "If recording fails, the sound card may not be number 0. Run arecord -l and change plughw:0 to match."
+}

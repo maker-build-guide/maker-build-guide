@@ -1,0 +1,35 @@
+{
+ "title": "UNO R4 WiFi obstacle car: install guide",
+ "goal": "A two-wheel robot car that drives around on its own and turns away before it hits anything.",
+ "body": {
+  "name": "Large 2WD robot car chassis (about 24 x 15 cm)",
+  "cavity_mm": [
+   150,
+   235,
+   95
+  ],
+  "measured": false,
+  "wheel_mm": 65,
+  "why": "Floor plate, two TT motors with 65 mm wheels and a caster. The Uno R4 sits beside the breadboard, so it needs a longer plate than the small kits.",
+  "shell": true,
+  "shell_name": "clip-on car shell",
+  "color": "#d8362e",
+  "buy": "2WD robot car chassis kit 24cm acrylic TT motors",
+  "check": "The plate must be at least 23 cm long and 15 cm wide: the breadboard and the Uno R4 lie side by side on it."
+ },
+ "circuit_file": "../../bench-wiring-guide/examples/uno-r4-obstacle-car.json",
+ "motion": [
+  "Two gear motors drive the rear wheels. Both forward: it drives straight. One forward and one back: it turns on the spot.",
+  "The distance sensor looks forward from the front edge of the deck; when something is closer than 20 cm the car backs up and turns right.",
+  "A ball caster at the front lets it turn freely."
+ ],
+ "extra_checks": [
+  {
+   "status": "watch",
+   "text": "Point the distance sensor straight ahead, clear of the shell, or it sees the car itself."
+  }
+ ],
+ "panel": {
+  "sonar": "front"
+ }
+}

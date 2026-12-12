@@ -1,0 +1,13 @@
+{
+  "name": "maker-build-guide",
+  "owner": {
+    "name": "Maker Build Guide"
+  },
+  "plugins": [
+    {
+      "name": "maker-build-guide",
+      "source": "./",
+      "description": "Describe a small electronics build and get the circuit, 3D build guide, code steps, preview and printable parts in one page."
+    }
+  ]
+}

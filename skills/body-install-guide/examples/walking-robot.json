@@ -1,0 +1,474 @@
+{
+ "title": "Four-legged walking robot: install guide",
+ "goal": "A four-legged robot that walks forward and turns.",
+ "body": {
+  "name": "walking robot body: printed or acrylic box 130 x 180 x 40 mm with 4 hip brackets",
+  "cavity_mm": [
+   130,
+   180,
+   38
+  ],
+  "measured": false,
+  "word": "body",
+  "floor_y": 62,
+  "deck_y": 106,
+  "deck_on_top": true,
+  "why": "Holds the battery inside and carries the deck on its back.",
+  "deck_note": "Screw four short standoffs to the top of the body and fix the deck plate on them, with the servo leads coming up through the slot.",
+  "base_note": "Set the body on a box so the legs can hang freely, front away from you.",
+  "first_run": "Hold the robot just above the table and run the code: check each leg swings the same way. Then set it down on a non-slip mat and run it again."
+ },
+ "circuit_file": "../../bench-wiring-guide/examples/walking-robot.json",
+ "placement": {
+  "hip_fl": {
+   "at": [
+    -46,
+    65,
+    -70
+   ],
+   "ry": 180,
+   "rz": -90,
+   "outside": true,
+   "name": "front left hip",
+   "note": "Screw the servo into the front left hip bracket so its shaft is the hip joint, then press the thigh onto its horn pointing straight down (servo at 90 degrees)."
+  },
+  "knee_fl": {
+   "at": [
+    -62,
+    30,
+    -70
+   ],
+   "ry": 180,
+   "rz": -90,
+   "outside": true,
+   "name": "front left knee",
+   "note": "Screw the knee servo to the bottom of the front left thigh so its shaft is the knee, then press the lower leg onto its horn pointing straight down."
+  },
+  "hip_fr": {
+   "at": [
+    46,
+    65,
+    -70
+   ],
+   "rz": -90,
+   "outside": true,
+   "name": "front right hip",
+   "note": "Screw the servo into the front right hip bracket so its shaft is the hip joint, then press the thigh onto its horn pointing straight down (servo at 90 degrees)."
+  },
+  "knee_fr": {
+   "at": [
+    62,
+    30,
+    -70
+   ],
+   "rz": -90,
+   "outside": true,
+   "name": "front right knee",
+   "note": "Screw the knee servo to the bottom of the front right thigh so its shaft is the knee, then press the lower leg onto its horn pointing straight down."
+  },
+  "hip_bl": {
+   "at": [
+    -46,
+    65,
+    70
+   ],
+   "ry": 180,
+   "rz": -90,
+   "outside": true,
+   "name": "back left hip",
+   "note": "Screw the servo into the back left hip bracket so its shaft is the hip joint, then press the thigh onto its horn pointing straight down (servo at 90 degrees)."
+  },
+  "knee_bl": {
+   "at": [
+    -62,
+    30,
+    70
+   ],
+   "ry": 180,
+   "rz": -90,
+   "outside": true,
+   "name": "back left knee",
+   "note": "Screw the knee servo to the bottom of the back left thigh so its shaft is the knee, then press the lower leg onto its horn pointing straight down."
+  },
+  "hip_br": {
+   "at": [
+    46,
+    65,
+    70
+   ],
+   "rz": -90,
+   "outside": true,
+   "name": "back right hip",
+   "note": "Screw the servo into the back right hip bracket so its shaft is the hip joint, then press the thigh onto its horn pointing straight down (servo at 90 degrees)."
+  },
+  "knee_br": {
+   "at": [
+    62,
+    30,
+    70
+   ],
+   "rz": -90,
+   "outside": true,
+   "name": "back right knee",
+   "note": "Screw the knee servo to the bottom of the back right thigh so its shaft is the knee, then press the lower leg onto its horn pointing straight down."
+  },
+  "batt": {
+   "at": [
+    0,
+    62,
+    -5
+   ],
+   "name": "inside the body",
+   "note": "Strap the battery pack in the middle of the body floor with hook-and-loop, its plug toward the back so you can reach it."
+  },
+  "ubec": {
+   "at": [
+    0,
+    62,
+    40
+   ],
+   "name": "inside the body",
+   "note": "Stick the UBEC behind the battery and run its output lead up to the deck."
+  }
+ },
+ "motion": [
+  "Each leg has a hip servo (swings it forward and back) and a knee servo (lifts the foot).",
+  "It trots: front-left and back-right move together, then the other pair.",
+  "To turn, the legs on one side take longer steps."
+ ],
+ "model": {
+  "stand": "ground",
+  "parts": [
+   {
+    "id": "body",
+    "shape": "box",
+    "size": [
+     130,
+     40,
+     180
+    ],
+    "pos": [
+     0,
+     82,
+     0
+    ],
+    "color": "#e8eaee",
+    "finish": "smooth"
+   },
+   {
+    "id": "deck",
+    "shape": "box",
+    "size": [
+     118,
+     8,
+     150
+    ],
+    "pos": [
+     0,
+     24,
+     -5
+    ],
+    "color": "#1f7a45",
+    "finish": "smooth",
+    "parent": "body"
+   },
+   {
+    "id": "head",
+    "shape": "box",
+    "size": [
+     70,
+     44,
+     50
+    ],
+    "pos": [
+     0,
+     14,
+     108
+    ],
+    "color": "#e8eaee",
+    "finish": "smooth",
+    "parent": "body"
+   },
+   {
+    "id": "eye_r",
+    "shape": "ellipsoid",
+    "size": [
+     12,
+     12,
+     6
+    ],
+    "pos": [
+     -16,
+     6,
+     25
+    ],
+    "color": "#2b8cff",
+    "finish": "shiny",
+    "parent": "head"
+   },
+   {
+    "id": "eye_l",
+    "shape": "ellipsoid",
+    "size": [
+     12,
+     12,
+     6
+    ],
+    "pos": [
+     16,
+     6,
+     25
+    ],
+    "color": "#2b8cff",
+    "finish": "shiny",
+    "parent": "head"
+   },
+   {
+    "id": "upper_f_r",
+    "shape": "box",
+    "size": [
+     14,
+     35,
+     16
+    ],
+    "pos": [
+     -72,
+     -12,
+     70
+    ],
+    "color": "#3a3f47",
+    "finish": "smooth",
+    "parent": "body",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "lower_f_r",
+    "shape": "box",
+    "size": [
+     12,
+     35,
+     14
+    ],
+    "pos": [
+     0,
+     -35,
+     0
+    ],
+    "color": "#f2a81c",
+    "finish": "smooth",
+    "parent": "upper_f_r",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "upper_f_l",
+    "shape": "box",
+    "size": [
+     14,
+     35,
+     16
+    ],
+    "pos": [
+     72,
+     -12,
+     70
+    ],
+    "color": "#3a3f47",
+    "finish": "smooth",
+    "parent": "body",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "lower_f_l",
+    "shape": "box",
+    "size": [
+     12,
+     35,
+     14
+    ],
+    "pos": [
+     0,
+     -35,
+     0
+    ],
+    "color": "#f2a81c",
+    "finish": "smooth",
+    "parent": "upper_f_l",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "upper_b_r",
+    "shape": "box",
+    "size": [
+     14,
+     35,
+     16
+    ],
+    "pos": [
+     -72,
+     -12,
+     -70
+    ],
+    "color": "#3a3f47",
+    "finish": "smooth",
+    "parent": "body",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "lower_b_r",
+    "shape": "box",
+    "size": [
+     12,
+     35,
+     14
+    ],
+    "pos": [
+     0,
+     -35,
+     0
+    ],
+    "color": "#f2a81c",
+    "finish": "smooth",
+    "parent": "upper_b_r",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "upper_b_l",
+    "shape": "box",
+    "size": [
+     14,
+     35,
+     16
+    ],
+    "pos": [
+     72,
+     -12,
+     -70
+    ],
+    "color": "#3a3f47",
+    "finish": "smooth",
+    "parent": "body",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "lower_b_l",
+    "shape": "box",
+    "size": [
+     12,
+     35,
+     14
+    ],
+    "pos": [
+     0,
+     -35,
+     0
+    ],
+    "color": "#f2a81c",
+    "finish": "smooth",
+    "parent": "upper_b_l",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   }
+  ],
+  "joints": [
+   {
+    "id": "hip_fr",
+    "part": "upper_f_r",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "fr",
+    "role": "hip"
+   },
+   {
+    "id": "knee_fr",
+    "part": "lower_f_r",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "fr",
+    "role": "knee",
+    "sign": -1
+   },
+   {
+    "id": "hip_fl",
+    "part": "upper_f_l",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "fl",
+    "role": "hip"
+   },
+   {
+    "id": "knee_fl",
+    "part": "lower_f_l",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "fl",
+    "role": "knee",
+    "sign": -1
+   },
+   {
+    "id": "hip_br",
+    "part": "upper_b_r",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "br",
+    "role": "hip"
+   },
+   {
+    "id": "knee_br",
+    "part": "lower_b_r",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "br",
+    "role": "knee",
+    "sign": -1
+   },
+   {
+    "id": "hip_bl",
+    "part": "upper_b_l",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "bl",
+    "role": "hip"
+   },
+   {
+    "id": "knee_bl",
+    "part": "lower_b_l",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "bl",
+    "role": "knee",
+    "sign": -1
+   }
+  ]
+ }
+}

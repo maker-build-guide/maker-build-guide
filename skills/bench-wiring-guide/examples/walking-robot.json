@@ -1,0 +1,609 @@
+{
+ "title": "Four-legged walking robot: wiring guide",
+ "goal": "A four-legged robot that walks forward and turns.",
+ "power_label": "Small USB power bank (Pi only)",
+ "parts": [
+  {
+   "name": "Raspberry Pi Zero 2 WH",
+   "why": "The brain."
+  },
+  {
+   "name": "PCA9685 16-channel servo driver",
+   "why": "Drives all 8 leg servos smoothly from two Pi pins."
+  },
+  {
+   "name": "8 x MG90S metal-gear micro servos",
+   "why": "Hip and knee for each leg. Metal gears survive walking loads better than SG90s."
+  },
+  {
+   "name": "2S 7.4V battery pack with built-in protection, and its charger",
+   "why": "Powers the servos. Use a ready-made protected pack, never bare cells."
+  },
+  {
+   "name": "6V 5A UBEC",
+   "why": "Turns the battery's 7.4V into the 6V the servos need."
+  },
+  {
+   "name": "Half-size breadboard and jumper wires",
+   "why": "Rides on the robot's back."
+  },
+  {
+   "name": "microSD card, 16 GB or more (A1 or faster)",
+   "why": "Holds the Pi's system and your code.",
+   "buy": "microSD card 32GB A1 class 10"
+  }
+ ],
+ "place": [
+  {
+   "id": "pca",
+   "type": "module",
+   "col": 12,
+   "label": "Servo driver",
+   "pins": [
+    "GND",
+    "OE",
+    "SCL",
+    "SDA",
+    "VCC",
+    "V+",
+    "CH0",
+    "CH1",
+    "CH2",
+    "CH3",
+    "CH4",
+    "CH5",
+    "CH6",
+    "CH7"
+   ],
+   "roles": {
+    "GND": "gnd",
+    "OE": "free",
+    "SCL": "signal",
+    "SDA": "signal",
+    "VCC": "power",
+    "V+": "power",
+    "CH0": "load",
+    "CH1": "load",
+    "CH2": "load",
+    "CH3": "load",
+    "CH4": "load",
+    "CH5": "load",
+    "CH6": "load",
+    "CH7": "load"
+   },
+   "max_v": {
+    "VCC": 3.6,
+    "V+": 6.0
+   },
+   "color": "blue",
+   "ma": 10
+  },
+  {
+   "id": "batt",
+   "type": "device",
+   "label": "2S battery pack (7.4V)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "source:7.4",
+    "-": "gnd"
+   },
+   "shape": "battery",
+   "size": [
+    70,
+    20,
+    36
+   ],
+   "max_a": 10
+  },
+  {
+   "id": "ubec",
+   "type": "device",
+   "label": "6V UBEC",
+   "pins": [
+    "IN+",
+    "IN-",
+    "OUT+",
+    "OUT-"
+   ],
+   "roles": {
+    "IN+": "power",
+    "IN-": "gnd",
+    "OUT+": "source:6",
+    "OUT-": "gnd"
+   },
+   "joined": [
+    [
+     "IN-",
+     "OUT-"
+    ]
+   ],
+   "max_v": {
+    "IN+": 12
+   },
+   "size": [
+    30,
+    10,
+    20
+   ],
+   "max_a": 5,
+   "color": "black"
+  },
+  {
+   "id": "hip_fl",
+   "type": "device",
+   "label": "Front left hip servo",
+   "pins": [
+    "plug"
+   ],
+   "roles": {
+    "plug": "load"
+   },
+   "shape": "servo",
+   "size": [
+    32,
+    30,
+    14
+   ],
+   "from": "ubec",
+   "ma": 450
+  },
+  {
+   "id": "knee_fl",
+   "type": "device",
+   "label": "Front left knee servo",
+   "pins": [
+    "plug"
+   ],
+   "roles": {
+    "plug": "load"
+   },
+   "shape": "servo",
+   "size": [
+    32,
+    30,
+    14
+   ],
+   "from": "ubec",
+   "ma": 450
+  },
+  {
+   "id": "hip_fr",
+   "type": "device",
+   "label": "Front right hip servo",
+   "pins": [
+    "plug"
+   ],
+   "roles": {
+    "plug": "load"
+   },
+   "shape": "servo",
+   "size": [
+    32,
+    30,
+    14
+   ],
+   "from": "ubec",
+   "ma": 450
+  },
+  {
+   "id": "knee_fr",
+   "type": "device",
+   "label": "Front right knee servo",
+   "pins": [
+    "plug"
+   ],
+   "roles": {
+    "plug": "load"
+   },
+   "shape": "servo",
+   "size": [
+    32,
+    30,
+    14
+   ],
+   "from": "ubec",
+   "ma": 450
+  },
+  {
+   "id": "hip_bl",
+   "type": "device",
+   "label": "Back left hip servo",
+   "pins": [
+    "plug"
+   ],
+   "roles": {
+    "plug": "load"
+   },
+   "shape": "servo",
+   "size": [
+    32,
+    30,
+    14
+   ],
+   "from": "ubec",
+   "ma": 450
+  },
+  {
+   "id": "knee_bl",
+   "type": "device",
+   "label": "Back left knee servo",
+   "pins": [
+    "plug"
+   ],
+   "roles": {
+    "plug": "load"
+   },
+   "shape": "servo",
+   "size": [
+    32,
+    30,
+    14
+   ],
+   "from": "ubec",
+   "ma": 450
+  },
+  {
+   "id": "hip_br",
+   "type": "device",
+   "label": "Back right hip servo",
+   "pins": [
+    "plug"
+   ],
+   "roles": {
+    "plug": "load"
+   },
+   "shape": "servo",
+   "size": [
+    32,
+    30,
+    14
+   ],
+   "from": "ubec",
+   "ma": 450
+  },
+  {
+   "id": "knee_br",
+   "type": "device",
+   "label": "Back right knee servo",
+   "pins": [
+    "plug"
+   ],
+   "roles": {
+    "plug": "load"
+   },
+   "shape": "servo",
+   "size": [
+    32,
+    30,
+    14
+   ],
+   "from": "ubec",
+   "ma": 450
+  }
+ ],
+ "steps": [
+  {
+   "title": "Ground to the bottom rail",
+   "color": "black",
+   "text": "Pi pin 9 (GND) to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "pi": 9
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "3.3V to the top rail",
+   "color": "orange",
+   "text": "Pi pin 1 (3.3V) to the top power rail.",
+   "wires": [
+    {
+     "from": {
+      "pi": 1
+     },
+     "to": {
+      "rail": "3.3V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Servo driver logic power",
+   "color": "orange",
+   "text": "Top 3.3V rail to servo driver VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Servo driver ground",
+   "color": "black",
+   "text": "Servo driver GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "pca",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Servo driver data",
+   "color": "blue",
+   "text": "Pi pin 3 (GPIO2, SDA) to servo driver SDA.",
+   "wires": [
+    {
+     "from": {
+      "pi": 3
+     },
+     "to": {
+      "part": "pca",
+      "pin": "SDA"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Servo driver clock",
+   "color": "yellow",
+   "text": "Pi pin 5 (GPIO3, SCL) to servo driver SCL.",
+   "wires": [
+    {
+     "from": {
+      "pi": 5
+     },
+     "to": {
+      "part": "pca",
+      "pin": "SCL"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Front left hip servo",
+   "color": "orange",
+   "text": "Plug the front left hip servo onto channel 0 of the servo driver, brown wire toward the GND edge.",
+   "wires": [
+    {
+     "from": {
+      "part": "hip_fl",
+      "pin": "plug"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "CH0"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Front left knee servo",
+   "color": "orange",
+   "text": "Plug the front left knee servo onto channel 1 of the servo driver, brown wire toward the GND edge.",
+   "wires": [
+    {
+     "from": {
+      "part": "knee_fl",
+      "pin": "plug"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "CH1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Front right hip servo",
+   "color": "orange",
+   "text": "Plug the front right hip servo onto channel 2 of the servo driver, brown wire toward the GND edge.",
+   "wires": [
+    {
+     "from": {
+      "part": "hip_fr",
+      "pin": "plug"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "CH2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Front right knee servo",
+   "color": "orange",
+   "text": "Plug the front right knee servo onto channel 3 of the servo driver, brown wire toward the GND edge.",
+   "wires": [
+    {
+     "from": {
+      "part": "knee_fr",
+      "pin": "plug"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "CH3"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Back left hip servo",
+   "color": "orange",
+   "text": "Plug the back left hip servo onto channel 4 of the servo driver, brown wire toward the GND edge.",
+   "wires": [
+    {
+     "from": {
+      "part": "hip_bl",
+      "pin": "plug"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "CH4"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Back left knee servo",
+   "color": "orange",
+   "text": "Plug the back left knee servo onto channel 5 of the servo driver, brown wire toward the GND edge.",
+   "wires": [
+    {
+     "from": {
+      "part": "knee_bl",
+      "pin": "plug"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "CH5"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Back right hip servo",
+   "color": "orange",
+   "text": "Plug the back right hip servo onto channel 6 of the servo driver, brown wire toward the GND edge.",
+   "wires": [
+    {
+     "from": {
+      "part": "hip_br",
+      "pin": "plug"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "CH6"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Back right knee servo",
+   "color": "orange",
+   "text": "Plug the back right knee servo onto channel 7 of the servo driver, brown wire toward the GND edge.",
+   "wires": [
+    {
+     "from": {
+      "part": "knee_br",
+      "pin": "plug"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "CH7"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Servo power from the UBEC",
+   "color": "red",
+   "text": "UBEC OUT+ (red) to the servo driver V+ terminal.",
+   "wires": [
+    {
+     "from": {
+      "part": "ubec",
+      "pin": "OUT+"
+     },
+     "to": {
+      "part": "pca",
+      "pin": "V+"
+     }
+    }
+   ]
+  },
+  {
+   "title": "UBEC ground joins the Pi's",
+   "color": "black",
+   "text": "UBEC OUT- (black) to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "ubec",
+      "pin": "OUT-"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Battery ground",
+   "color": "black",
+   "text": "Battery pack black wire to UBEC IN-.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "-"
+     },
+     "to": {
+      "part": "ubec",
+      "pin": "IN-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Battery power (last)",
+   "color": "red",
+   "text": "With the battery unplugged, battery red wire to UBEC IN+. Never to the Pi or the breadboard rails.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "+"
+     },
+     "to": {
+      "part": "ubec",
+      "pin": "IN+"
+     }
+    }
+   ]
+  }
+ ],
+ "extra_checks": [
+  {
+   "status": "watch",
+   "text": "Hold the robot off the table for the first run so the legs can move freely."
+  },
+  {
+   "status": "watch",
+   "text": "Centre every servo (90 degrees) before you fix the legs on, or the legs will point the wrong way."
+  }
+ ],
+ "code_intro": "Centres all legs, then trots forward for a few steps, turns left and stops.",
+ "config": [
+  "dtparam=i2c_arm=on"
+ ],
+ "install": [
+  "pip install adafruit-circuitpython-servokit"
+ ],
+ "code_file": "walk.py",
+ "code": "from adafruit_servokit import ServoKit\nimport math, time\n\nkit = ServoKit(channels=16)\n# channel numbers: hip, knee for front-left, front-right, back-left, back-right\nLEGS = {'fl': (0, 1), 'fr': (2, 3), 'bl': (4, 5), 'br': (6, 7)}\nPHASE = {'fl': 0, 'br': 0, 'fr': math.pi, 'bl': math.pi}   # trot: diagonal legs together\n\n# the right-side servos are mounted mirror-image, so the same move needs the opposite angle there\nSIDE = {'fl': 1, 'bl': 1, 'fr': -1, 'br': -1}\n\ndef pose(t, stride=20, lift=40, turn=0):\n    for leg, (hip, knee) in LEGS.items():\n        p = t + PHASE[leg]\n        extra = turn if leg in ('fr', 'br') else -turn\n        kit.servo[hip].angle = 90 + SIDE[leg] * (stride + extra) * math.sin(p)\n        kit.servo[knee].angle = 90 - SIDE[leg] * lift * max(0, math.sin(p + math.pi / 2))\n\ndef walk(seconds, turn=0):\n    t0 = time.time()\n    while time.time() - t0 < seconds:\n        pose((time.time() - t0) * 2 * math.pi * 1.6, turn=turn)\n        time.sleep(0.02)\n\nfor ch in range(8):\n    kit.servo[ch].angle = 90\ntime.sleep(1)\nwalk(4)\nwalk(2.6, turn=8)\nfor ch in range(8):\n    kit.servo[ch].angle = 90\n",
+ "code_note": "If a leg steps backward while the others step forward, or its knee pushes down instead of lifting, check that its servos are mounted as the 3D view shows, shafts pointing out from the body. SIDE sets which way each leg's servos turn: change that leg's 1 or -1 if it was mounted the other way round."
+}

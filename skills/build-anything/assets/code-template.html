@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code: __TITLE__</title>
+<meta name="claude:search" content="A step-by-step guide that puts a maker build's code on its board, for beginners and for people who have done it before.">
+<style>
+/* VOICE calm and exact, like a good assembly manual. IDEA one step card at a time, each with its own commands and a check. PICTURE the step card. COLOUR white, indigo accent, green for checks. TYPE Inter. LAYOUT one column, sticky Back and Next. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0f1115);--surface:light-dark(#ffffff,#181b22);--ink:light-dark(#151821,#e8eaf0);--muted:light-dark(#5b6272,#9aa3b5);--line:light-dark(#e3e7ef,#2a2f3a);--acc:#4f46e5;--ok:#16a34a;--warn:#b45309;--code:light-dark(#f3f4f8,#11141a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 120px}
+h1{font-size:20px;line-height:1.2;margin:2px 0 4px;text-wrap:balance}
+.intro{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.seg b{font-size:13px;margin-right:2px;min-width:5.6em}
+.seg button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13.5px/1 inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.phone{margin:2px 0 6px;font-size:13px;color:var(--warn)}
+.prog{margin:12px 0 8px}
+.prog .lab{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4f46e5,#0e7490);border-radius:9px;transition:width .25s}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 2px 14px rgba(15,23,42,.05)}
+.kick{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--acc);text-transform:uppercase}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.25}
+.card p{margin:0 0 8px}
+.cmd{margin:8px 0 10px}
+.cmd .row{display:flex;gap:8px;align-items:stretch}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;overflow:auto}
+.cmd pre{flex:1}
+.copy{flex:0 0 auto;min-height:44px;min-width:76px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13.5px/1 inherit;cursor:pointer}
+.copy.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.codebox{margin:10px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.codebox .head{display:flex;align-items:center;gap:8px;padding:8px 10px;background:color-mix(in srgb,var(--acc) 7%,var(--surface))}
+.codebox .head span{flex:1;font-size:13px;font-weight:600}
+.codebox .head .copy{background:var(--acc);border-color:var(--acc);color:#fff;min-width:110px}
+.codebox .head .copy.done{background:var(--ok);border-color:var(--ok)}
+.codebox pre{border:0;border-radius:0;max-height:220px;white-space:pre;word-break:normal;overflow:auto;-webkit-overflow-scrolling:touch}
+.codebox.all pre{max-height:none}
+.codebox .more{width:100%;min-height:40px;border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--acc);font:600 13px/1 inherit;cursor:pointer}
+.see{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 11%,transparent);font-size:14.5px}
+.see b{color:var(--ok)}
+.note{margin:8px 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 10%,transparent);font-size:14.5px}
+ul.libs{margin:6px 0 4px;padding:0;list-style:none}
+ul.libs li{margin:6px 0}
+.edits{margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.edits div{display:flex;gap:10px;padding:7px 10px;border-top:1px solid var(--line);font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.edits div:first-child{border-top:0}.edits i{font-style:normal;color:var(--muted);min-width:2.5em;text-align:right}
+details.stuck{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+details.stuck>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:var(--warn)}
+details.stuck ul{margin:4px 0 8px;padding-left:20px}details.stuck li{margin:6px 0}
+.ask{margin-top:8px;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.ask label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.ask textarea{width:100%;min-height:76px;font:16px/1.4 inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
+.ask .arow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ask .arow button,.ask .arow label.file{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px/1 inherit;cursor:pointer;display:inline-flex;align-items:center}
+.ask .arow .send{background:var(--acc);border-color:var(--acc);color:#fff}
+.ask .ans{margin-top:10px;white-space:pre-wrap;font-size:15px}
+.ask .off{font-size:13.5px;color:var(--muted)}
+.nav{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:5}
+.nav .in{max-width:760px;margin:0 auto;display:flex;gap:8px}
+.nav button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px/1 inherit;cursor:pointer;padding:0 16px}
+.nav .next{flex:1;background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;border:0}
+.nav button:disabled{opacity:.4}
+.list h3{margin:18px 0 6px;font-size:15px;color:var(--acc)}
+.list .item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.list .item h4{margin:0 0 4px;font-size:15.5px}
+.list .item p{margin:0 0 6px;font-size:14.5px}
+.donecard{text-align:center;padding:22px 16px}
+.dec{margin:8px 0;padding:10px 12px;border-radius:12px;background:light-dark(#ecfdf5,#0f2e1c);border:1px solid light-dark(#a7f3d0,#14532d);font-size:14px}.dec p{margin:0 0 6px}.dec .small{font-size:12.5px;color:var(--muted);margin:0}
+.topcopy{display:flex;gap:8px;align-items:center;margin:0 0 10px}.topcopy button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;font:600 14px/1 inherit;cursor:pointer}.topcopy span{font-size:12.5px;color:var(--muted)}
+.donecard h2{color:var(--ok)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (orientation:landscape) and (max-height:540px){.wrap{padding-bottom:96px}.nav{padding-top:6px;padding-bottom:6px}.nav button{min-height:42px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="h1">Put the code on your board</h1>
+  <p class="intro" id="intro"></p>
+  <div class="seg" id="modeseg" role="group" aria-label="How familiar are you?"></div>
+  <div class="seg" id="osseg" role="group" aria-label="Your computer"></div>
+  <p class="phone" id="phone" hidden>Do the code steps on a computer. Keep this page open on your phone to follow along, or open it on the computer too.</p>
+  <div class="prog" id="prog"><div class="lab"><span id="plab"></span><span id="pnum"></span></div><div class="bar"><i id="pbar"></i></div></div>
+  <div id="view"></div>
+</div>
+<div class="nav" id="nav"><div class="in"><button type="button" id="back">Back</button><button type="button" class="next" id="next">Done, next</button></div></div>
+<script id="spec" type="application/json">__SPEC__</script>
+<script>
+{
+  let SPEC = {}; try{ SPEC = JSON.parse(document.getElementById('spec').textContent) || {}; }catch(e){}
+  const $ = id => document.getElementById(id);
+  function mk(tag, cls, text, parent){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; if(parent) parent.appendChild(e); return e; }
+
+  // ---------- The board ----------
+  const BID = SPEC.board || 'pi-zero-2w';
+  const PICO = BID === 'pico-w', PI = !PICO && /^pi/.test(BID), NANO = BID === 'arduino-nano', R4 = BID === 'arduino-uno-r4', UNO = BID === 'arduino-uno' || R4, S3 = BID === 'esp32-s3', XIAO = BID === 'xiao-esp32c3', ESP = BID === 'esp32-devkit' || S3 || XIAO;
+  const BNAME = SPEC.board_name ? String(SPEC.board_name) : PI ? 'Raspberry Pi Zero 2 W' : NANO ? 'Arduino Nano' : R4 ? 'Arduino UNO R4 WiFi' : UNO ? 'Arduino Uno' : S3 ? 'ESP32-S3 DevKitC-1' : XIAO ? 'Seeed Studio XIAO ESP32C3' : ESP ? 'ESP32 DevKit V1' : PICO ? 'Raspberry Pi Pico W or Pico 2 W' : 'board';
+  const SHORT = PI ? 'Pi' : NANO ? 'Nano' : R4 ? 'Uno R4' : UNO ? 'Uno' : S3 ? 'ESP32-S3' : XIAO ? 'XIAO' : ESP ? 'ESP32' : PICO ? 'Pico' : 'board';
+  const CABLE = NANO ? 'mini-USB' : (R4 || S3 || XIAO) ? 'USB-C' : UNO ? 'USB-B (the square printer kind)' : 'micro-USB';
+  const CODE = String(SPEC.code || ''), FILE = SPEC.code_file || (PI ? 'main.py' : 'sketch.ino');
+  const SKETCH = FILE.replace(/\.ino$/, '');
+  const LINES = CODE ? CODE.split('\n').length : 0;
+  const INSTALL = Array.isArray(SPEC.install) ? SPEC.install.map(String) : [];
+  const CONFIG = Array.isArray(SPEC.config) ? SPEC.config.map(String) : [];
+  const BAUD = (/Serial\.begin\(\s*(\d+)\s*\)/.exec(CODE) || [])[1] || '';
+  const MOVES = /motor|servo|pump|wheel/i.test(JSON.stringify(SPEC.parts || '') + CODE);
+  // Arduino libraries: a "libraries" list, or the names quoted after install / yes to in the install lines
+  let LIBS = Array.isArray(SPEC.libraries) ? SPEC.libraries.map(String) : [];
+  if(!LIBS.length && !PI){ INSTALL.forEach(l => { if(!/library/i.test(l)) return; let m, re = /(?:install|yes to)\s+"([^"]+)"/gi; while((m = re.exec(l))) if(LIBS.indexOf(m[1]) < 0) LIBS.push(m[1]); }); }
+  // Arduino install lines that are neither the board set-up nor a library: shown as extra notes
+  const EXTRA = PI ? [] : INSTALL.filter(l => !/^\s*(Boards Manager|Tools\s*>|Library Manager)/i.test(l) && !/library|boards? ?manager|board package|additional boards|package_\w+_index|earlephilhower|espressif\.github/i.test(l));
+  // Tools > lines other than the board and port (PSRAM, USB CDC, partition scheme...): shown in the board step
+  const TOOLS = PI ? [] : INSTALL.filter(l => /Tools\s*>/i.test(l) && !/^\s*Tools\s*>\s*(Board|Port)\b/i.test(l.replace(/\s+/g, ' ')));
+  // Pi install lines: commands get their own copy box, anything else is a note
+  const ISCMD = l => /^\s*(sudo|pip3?|python3?|apt(-get)?|curl|wget|git|cd|mkdir|echo|raspi-config|arecord|aplay|amixer|systemctl|chmod|ln|cp|mv)\b/.test(l);
+  // Lines in the code the person must change before uploading
+  const EDITS = [];
+  CODE.split('\n').forEach((l, i) => { if(/^\s*(#\s*include|import|from\s+\S+\s+import|\/\/|#(?!define))/.test(l) || !/["']/.test(l) || /\b(Serial|print|println|printf|tft|display|lcd)\.?\w*\s*\(/.test(l) && !/=/.test(l)) return;   // only lines holding text in quotes, never includes or imports
+    if((/YOUR[_ -]|CHANGE[_ ]?ME/.test(l) || /your[_-][a-z]|["'][^"']*<[^>]*(wifi|ssid|password|key|name)[^>]*>[^"']*["']|(ssid|password|pass|api_?key|token|wifi_?name|wifi_?pass)\w*\s*(\[\s*\])?\s*=\s*["'][^"']*["']/i.test(l)) && EDITS.length < 8) EDITS.push([i + 1, l.trim()]); });
+  const EDITNOTES = Array.isArray(SPEC.edits) ? SPEC.edits.map(String) : [];
+  const WORKS = SPEC.works_when || SPEC.code_intro || '';
+
+  // ---------- The person's computer, the mode, and where they are: kept per build ----------
+  const ua = navigator.userAgent || '', PHONE = /Android|iPhone|iPad|iPod/i.test(ua);
+  const OSD = /Windows/i.test(ua) ? 'win' : (/Mac OS X|Macintosh/i.test(ua) && !PHONE) ? 'mac' : (/Linux/i.test(ua) && !PHONE) ? 'linux' : 'win';
+  const KEY = 'mbg:code:' + (SPEC.title || document.title);
+  let ST = {}; try{ ST = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){}
+  let mode = ST.mode || 'new', os = ST.os || OSD, at = +ST.at || 0;
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify({mode, os, at})); }catch(e){} }
+  const O = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[os] || v.win) : v;
+  const TERM = {win: 'PowerShell', mac: 'Terminal', linux: 'Terminal'};
+
+  // ---------- What the build has: decides power wording, safety notes and extra steps ----------
+  const PARTTXT = (Array.isArray(SPEC.parts) ? SPEC.parts.join(' ') : '') + ' ' + (SPEC.title || '');
+  const PARTLIST = Array.isArray(SPEC.parts) ? SPEC.parts.map(String) : [];
+  const HASBATT = PARTLIST.some(n => /batter|\bAA\b|18650|li-?po|li-?ion|9 ?V\b/i.test(n) && !/coin|cr ?20\d\d|cr ?1220|button cell|rtc|ds3231|ds1307|clock/i.test(n)),
+    BANK = /power bank|usb (power|supply|adapter|charger)|5 ?v (usb|adapter|supply)|wall adapter|usb wall|phone charger|usb charger/i.test(PARTTXT);
+  const PUMP = /pump/i.test(PARTTXT + CODE), WHEELS = (Array.isArray(SPEC.mods) && SPEC.mods.some(m => m.id === 'wheels')) || /wheel|\bcar\b|rover|chassis|tt motor|gear ?motor|drive motor/i.test(PARTTXT), SERVOS = /servo/i.test(PARTTXT + CODE);
+  const RXTX = !PI && !ESP && !PICO && !R4 && /HC-?0[56]|bluetooth|gps|neo-?6m|dfplayer|mp3 module/i.test(PARTTXT) && !/SoftwareSerial|AltSoftSerial|Serial[123]\b/.test(CODE);   // a module on D0 and D1 blocks uploads
+  const NOWIRE = !!SPEC.code_only;
+  const OFFTXT = (SPEC.upload_power && !/^\s*(none|nothing|no)\b/i.test(String(SPEC.upload_power))) ? String(SPEC.upload_power) : (SPEC.upload_power != null && SPEC.upload_power !== '') ? '' : !MOVES ? '' : HASBATT ? 'switch the build’s battery OFF' : 'unplug the power for the motors, pump or servos';
+  const PASTE = {win: 'right-click (or Ctrl+V)', mac: 'Command+V', linux: 'Ctrl+Shift+V'};
+  const NANOPASTE = {win: 'right-click inside the window', mac: 'press Command+V', linux: 'press Ctrl+Shift+V'};
+  const SAVEKEYS = () => os === 'mac' ? 'control+O, then return, then control+X (the control key, not Command)' : 'Ctrl+O, then Enter, then Ctrl+X';
+  const STOPKEY = () => os === 'mac' ? 'control+C' : 'Ctrl+C';
+  const I2C = CONFIG.some(l => /i2c/i.test(l)) || /i2c|servokit|smbus|board\.SCL/i.test(CODE);
+  const AUDIO = CONFIG.some(l => /max98357|hifiberry|googlevoicehat|i2s|audio/i.test(l)) || /aplay|arecord|plughw/i.test(CODE);
+  const CARDLINES = []; CODE.split('\n').forEach((l, i) => { if(/plughw:\d|hw:\d/.test(l)) CARDLINES.push([i + 1, l.trim()]); });
+  // Files the code reads from the Pi's home folder (sounds and the like) that the person must copy over
+  const FILES = []; { const re = /["'](?:~|\/home\/[\w.-]+)\/([\w.-]+\.(?:wav|mp3|ogg|json|txt|csv|png|jpg))["']/g; let m; while((m = re.exec(CODE))) if(FILES.indexOf(m[1]) < 0 && !/key|token|secret|password|cred/i.test(m[1])) FILES.push(m[1]); }   // a key file is made on the Pi by its own step, never copied
+  // Pi install lines: start with an apt update; pip installs need pip and, on current Raspberry Pi OS, --break-system-packages
+  function piInstall(){ const out = ['sudo apt update']; let pip = false;
+    INSTALL.filter(ISCMD).forEach(c => { let x = c.trim();
+      if(/^(sudo\s+)?pip3?\s+install\b/.test(x)){ pip = true; if(!/--break-system-packages/.test(x)) x = x.replace(/^(sudo\s+)?(pip3?\s+install)\b/, '$2 --break-system-packages'); }
+      if(/^sudo\s+apt(-get)?\s+install\b/.test(x) && !/\s-y\b/.test(x)) x = x.replace(/install\b/, 'install -y');
+      if(x !== 'sudo apt update' && out.indexOf(x) < 0) out.push(x); });
+    if(pip) out.splice(1, 0, 'sudo apt install -y python3-pip python3-dev build-essential');
+    if(I2C && /adafruit|board|busio/i.test(CODE) && !out.some(c => /blinka/i.test(c))) out.push('pip install --break-system-packages adafruit-blinka');
+    return out; }
+
+  // ---------- The steps. Each: part, title, text, cmds [[label, command]], code, libs, edits, see, fixes [[text, command?]] ----------
+  function steps(){
+    // Feature modules (Bluetooth, water, servos, sensors...) and the build's own custom steps: what to do once the code is on
+    const P4 = 'Set up and use';
+    function addModules(phase){
+      const letters = []; { const re = /(?:case\s*|==\s*)'(.)'/g; let m; while((m = re.exec(CODE))) if(letters.indexOf(m[1]) < 0) letters.push(m[1]); }
+      const sent = letters.length ? 'This build\u2019s commands are single characters: ' + letters.join(', ') + '. The description at the top of this page says what each one does.' : 'The description at the top of this page lists the commands this build understands.';
+      const KIND = PI ? 'pi' : PICO ? 'pico' : ESP ? 'esp32' : 'arduino', HAY = PARTTXT + ' ' + CODE;
+      const ok = c => { try { return new RegExp(c, 'i').test(HAY); } catch(e){ return true; } };
+      const fill = t => String(t == null ? '' : t).replace(/\{WIRETAB\}/g, SPEC.wiretab || 'Wiring').replace(/press \{RESET\}/g, PICO ? 'unplug the Pico’s USB cable and plug it back in' : 'press {RESET}').replace(/\{RESET\}/g, XIAO ? 'the tiny R button on the XIAO' : PICO ? 'the Pico’s USB cable (unplug it and plug it back in)' : ESP ? 'the EN button on the board' : NANO || UNO ? 'the RESET button on the board' : 'the reset button').replace(/\{MONITOR\}/g, PI ? 'the command window' : 'the Serial Monitor (the magnifier icon, ' + (BAUD ? BAUD + ' baud' : 'at the speed the code sets') + ')').replace(/\{LETTERS_SENT\}/g, sent).replace(/\{BAUD\}/g, BAUD ? BAUD + ' baud' : 'the speed the code sets (often 9600 or 115200 baud)').replace(/\{BOARD\}/g, SHORT);
+      const add = (st, tag) => { if(!st || !st.title || !st.text) return; if((st.when || 'after') !== phase) return; if(st.if && !ok(st.if)) return; if(st.ifnot && ok(st.ifnot)) return; if(Array.isArray(st.boards) && st.boards.indexOf(KIND) < 0) return; S.push({part: phase === 'after' ? P4 : (phase === 'before_code' ? P2 : P3), title: fill(st.title), text: fill(st.text), cmds: Array.isArray(st.cmds) ? st.cmds.map(c => Array.isArray(c) ? [fill(c[0]), String(c[1] || '')] : ['', String(c)]) : undefined,
+        see: st.see ? fill(st.see) : undefined, fixes: (Array.isArray(st.fixes) ? st.fixes : []).filter(x => !(x && typeof x === 'object' && !Array.isArray(x)) || ok(x.if || '.')).map(x => (x && typeof x === 'object' && !Array.isArray(x)) ? [fill(x.t)] : Array.isArray(x) ? [fill(x[0])].concat(x.slice(1)) : [fill(x)]).concat([['Something else: describe it below, or send a photo.']])}); };
+      (Array.isArray(SPEC.mods) ? SPEC.mods : []).forEach(m => (m.steps || []).forEach(st => add(st, m.id)));
+      (Array.isArray(SPEC.use_steps) ? SPEC.use_steps : []).forEach(st => add(st, 'custom'));
+    }
+    const S = [], P1 = PI ? 'Set up the Pi (once)' : 'Get your computer ready (once)', P2 = 'Put your build’s code on the ' + SHORT, P3 = 'Try it';
+    const USER = 'pi';   // the example username in commands; every step says to use your own
+    // Optional, before the parts arrive: the same code in the free online simulator, with the parts it has
+    const WK = SPEC.wokwi && SPEC.wokwi.diagram ? SPEC.wokwi : null;
+    if(WK && CODE && !PI) S.push({part: P1, title: 'Optional: try the code in a free simulator first', text: 'You can run this build’s code in Wokwi, a free online simulator, before the parts arrive (it works on a phone too, but a computer is easier). '
+        + '1. Open ' + WK.url + ' in a new browser tab. 2. Click the diagram.json tab above the code, select everything in it and delete it, then paste the first box below. 3. Click the sketch.ino tab, delete everything and paste the code (Copy code below). '
+        + (LIBS.length ? '4. Click the Library Manager tab (the books icon), click +, and add each library in the list below. ' : '') + 'Then press the green Play button.'
+        + (WK.left_out && WK.left_out.length ? ' The simulator has no ' + WK.left_out.join(', ') + ': they are left out, so the code runs but they do nothing there.' : '')
+        + ((WK.notes || []).length ? ' ' + WK.notes.join(' ') : '')
+        + ' If some parts are off screen, zoom out with the mouse wheel (or pinch).'
+        + (/WiFi\.begin/.test(CODE) && WK.board !== 'wokwi-pi-pico' ? ' For Wi-Fi inside the simulator, change the Wi-Fi name in the simulator copy to Wokwi-GUEST with an empty password; keep your own in the real one.' : ''),
+      cmds: [['Simulator address', WK.url], ['diagram.json', JSON.stringify(WK.diagram, null, 2)]].concat(LIBS.length ? [['Libraries', LIBS.join('\n')]] : []), code: true,
+      see: 'The board and the parts on screen; when you press Play the code runs. Click a part (a button, a sensor) while it runs to change what it senses.',
+      fixes: [['A red error about a library: add it in the Library Manager tab, exactly as named in the list.'], ['The simulator is only a guide: real parts, wires and power can behave differently, so the real build still needs the steps in this guide.']]});
+    if(NOWIRE && PARTLIST.length) S.push({part: P1, title: 'What you need', text: 'Nothing to wire for this build: only these. ' + PARTLIST.join('; ') + '.', see: 'Everything in the list on the table.', fixes: []});
+    if(PI){
+      S.push({part: P1, title: 'Install Raspberry Pi Imager', text: 'On your computer, open raspberrypi.com/software, download Raspberry Pi Imager for ' + {win: 'Windows', mac: 'macOS', linux: 'your Linux'}[os] + ', install it and open it. Put the microSD card into the computer (use a card reader if the computer has no slot).',
+        see: 'Imager open, asking you to choose a device: a list of Raspberry Pi models.',
+        fixes: [['Your Imager has buttons named Choose Device, Choose OS and Choose Storage instead: it is an older version. Download the current one from the same page, or follow the same choices on those buttons.']]});
+      S.push({part: P1, title: 'Choose the Pi, the system and the card', text: 'Device: click Raspberry Pi Zero 2 W, then Next. OS: click Raspberry Pi OS (other), then Raspberry Pi OS Lite (64-bit), then Next. Storage: click your microSD card (the one with the card’s size, such as 32 GB), then Next.',
+        see: 'The customisation part of Imager, starting with the hostname.',
+        fixes: [['Never pick your computer’s own drive as the storage. If you are not sure which one is the card, take it out and see which one disappears.']]});
+      S.push({part: P1, title: 'Name the Pi, add Wi-Fi, turn on SSH', text: 'Hostname: type buildpi, Next. Localisation: pick the capital city of your country and your time zone, Next. User: choose a username and a password and write both down, Next. Wi-Fi: type your Wi-Fi name and password exactly (the Pi Zero 2 W only joins 2.4 GHz Wi-Fi), Next. Remote access: turn on Enable SSH and choose password authentication, Next. Raspberry Pi Connect: leave it off, Next.' + (I2C ? ' If you see Interfaces & Features, turn on I2C there.' : '') + ' Then click Write, then I understand, erase and write. Writing and then checking the card take several minutes: let both finish.' + (os === 'win' ? ' If Windows asks "Do you want to allow this app to make changes?", click Yes.' : os === 'mac' ? ' Your Mac may ask for its password.' : ''),
+        see: 'A message that the card is done. Click Finish and take the card out.',
+        fixes: [['Your router shows two Wi-Fi names, one ending in 5G or 5GHz? Use the other one.'], ['Older Imager: these choices are under Edit Settings, with SSH on its Services tab.'], ['Writing failed: try again, or try another card.']]});
+      S.push({part: P1, title: 'Start the Pi', text: 'Put the card into the Pi and plug its power into the PWR IN socket (of the two small sockets on the same edge, the one nearer the corner). The first start is slow and may restart once by itself: wait 3 to 5 minutes.',
+        see: 'The green light on the Pi flickers, then stays mostly on.', fixes: [['No light at all: check the power supply, and that it is in the PWR IN socket (nearer the corner), not the USB one.']]});
+      S.push({part: P1, title: 'Open a command window on your computer', text: {win: 'Press the Windows key, type PowerShell and click Windows PowerShell. In this window you paste with a right-click (or Ctrl+V).', mac: 'Press Command and Space, type Terminal and press Return. In this window you paste with Command+V.', linux: 'Open the Terminal app (Ctrl+Alt+T on most systems). In this window you paste with Ctrl+Shift+V.'},
+        see: 'A window with a blinking cursor where you can type.', fixes: []});
+      S.push({part: P1, title: 'Connect to the Pi', text: 'Copy this command and paste it into the window with ' + PASTE[os] + '. If your username is not ' + USER + ', use the Left arrow key to move back, delete ' + USER + ' and type yours. Press Enter. If it asks "Are you sure you want to continue connecting", type yes and press Enter. Then type your Pi password and press Enter: nothing shows while you type, that is normal.',
+        cmds: [['', 'ssh ' + USER + '@buildpi.local']], see: 'A line that starts with your username and buildpi and ends in $. The $ means the Pi is waiting for you: you never type the $ yourself. From now on, commands go into this window.',
+        fixes: [['"Could not resolve hostname": wait a few more minutes and try again. Check the computer is on the same Wi-Fi as the Pi.'], ['Still not found: open your router’s app or page, find buildpi in its device list and use its number instead, such as ssh ' + USER + '@192.168.1.50.'], ['"Permission denied": the username or password is not the one you chose. Check for typos.'], ['"REMOTE HOST IDENTIFICATION HAS CHANGED" (after writing the card again): run this, then connect again:', 'ssh-keygen -R buildpi.local'], ['Later, if the window closes or the Pi restarts: open the window again and run this same command.']]});
+      S.push({part: P1, title: 'Check Python is ready', text: 'Paste this and press Enter:', cmds: [['', 'python3 --version']],
+        see: 'Python 3 and a version number, for example Python 3.13.5.', fixes: []});
+      if(CONFIG.length || I2C){
+        const cm = [];
+        if(I2C) cm.push(['Turn on I2C (for the servo board, screen or sensors):', 'sudo raspi-config nonint do_i2c 0']);
+        const rest = CONFIG.filter(l => !/^\s*dtparam=i2c_arm=on\s*$/i.test(l));
+        if(rest.length) cm.push(['Open the Pi’s settings file:', 'sudo nano /boot/firmware/config.txt'], ['Then go to the very bottom with the Down arrow key, ' + NANOPASTE[os] + ' to paste ' + (rest.length > 1 ? 'these lines' : 'this line') + ', and press ' + SAVEKEYS() + ' to save and close:', rest.join('\n')]);
+        cm.push(['Restart the Pi:', 'sudo reboot']);
+        S.push({part: P2, title: 'Turn on the hardware the build uses', text: 'Run these one at a time. After the restart, wait one minute and connect again with the same ssh command as before.', cmds: cm,
+          see: 'The connection closes when the Pi restarts. After you connect again, the $ line is back.', fixes: [['The settings file looks empty: you may have an older system. Close it with ' + (os === 'mac' ? 'control+X' : 'Ctrl+X') + ' and use sudo nano /boot/config.txt instead.']]});
+        const chk = []; if(I2C) chk.push(['', 'ls /dev/i2c*']); if(AUDIO) chk.push(['', 'aplay -l']);
+        if(chk.length) S.push({part: P2, title: 'Check the hardware is on', text: 'Run ' + (chk.length > 1 ? 'these' : 'this') + ':', cmds: chk,
+          see: (I2C ? '/dev/i2c-1 in the answer to the first command. ' : '') + (AUDIO ? 'Your speaker or amplifier in the list of sound cards (for example MAX98357A). ' : ''),
+          fixes: [['/dev/i2c-1 is missing: run sudo raspi-config nonint do_i2c 0 again, then sudo reboot.'], ['The sound card is missing: check the line you added to the settings file has no typo, then restart again.']]});
+      }
+      const pc = piInstall(), pn = INSTALL.filter(l => !ISCMD(l));
+      if(INSTALL.length || pc.length > 1){
+        S.push({part: P2, title: 'Install the software the code needs', text: 'Run these one at a time: copy, paste into the window, press Enter, and wait until the $ line comes back before the next one. Some take a few minutes.' + (pn.length ? ' Also: ' + pn.join(' ') : ''),
+          cmds: pc.map((c, i) => [(i + 1) + '.', c]), see: 'The $ line comes back after each one. Yellow warnings are fine; red error lines are not.',
+          fixes: [['It asks "Do you want to continue? [Y/n]": type y and press Enter.']].concat(pc.some(c => /pip/.test(c)) ? [['"externally-managed-environment": the pip command is missing --break-system-packages. Copy the command from here again.'], ['"Failed building wheel" or "command gcc failed": run this, then the pip command again:', 'sudo apt install -y build-essential python3-dev']] : []).concat([['"Could not resolve" or "Temporary failure": the Pi lost its internet connection. Wait a minute and run the command again.']])});
+      }
+      addModules('before_code');
+      S.push({part: P2, title: 'Put the code on the Pi', text: 'Run the first command: a text editor opens inside the window. Click Copy code below, then ' + NANOPASTE[os] + ' to paste it. Press ' + SAVEKEYS() + ' to save and close.',
+        cmds: [['Open the editor:', 'nano ' + FILE]], code: true, see: 'The $ line again. Running ls shows ' + FILE + '.',
+        fixes: (os === 'win' ? [['Windows warns that you are pasting text with multiple lines: click Paste anyway.']] : []).concat([['Only part of the code arrived: open the file again, hold ' + (os === 'mac' ? 'control+K' : 'Ctrl+K') + ' until it is empty, and paste again.']])});
+      if(EDITS.length || EDITNOTES.length) S.push(editStep(P2, 'nano -l ' + FILE));
+      if(AUDIO && CARDLINES.length) S.push({part: P2, title: 'Match the speaker and microphone numbers', text: 'The Pi numbers its sound cards, and the numbers differ from Pi to Pi. Run the two commands and note the card number on the line with your speaker or amplifier, and on the line with your microphone. Then open the code again with the last command (the -l makes line numbers show on the left), use the arrow keys to reach the lines below, and change the numbers (plughw:1 means card 1). Save with ' + SAVEKEYS() + '.',
+        cmds: [['Speakers:', 'aplay -l'], ['Microphones:', 'arecord -l'], ['Open the code with line numbers:', 'nano -l ' + FILE]], edits: CARDLINES,
+        see: 'In the code, the numbers match the card numbers the two commands showed.', fixes: [['A device is not listed: check its wiring or USB plug, then restart the Pi with sudo reboot.']]});
+      FILES.forEach(fn => S.push({part: P2, title: 'Copy ' + fn + ' to the Pi', text: 'The code plays or reads the file ' + fn + ' from your home folder on the Pi. Put the file in your computer’s Downloads folder. Then open a second command window on your computer (not the one connected to the Pi), paste this command, change ' + USER + ' to your username, and press Enter. Type your Pi password when asked.',
+        cmds: [['', {win: 'scp $HOME\\Downloads\\' + fn + ' ' + USER + '@buildpi.local:~/', mac: 'scp ~/Downloads/' + fn + ' ' + USER + '@buildpi.local:~/', linux: 'scp ~/Downloads/' + fn + ' ' + USER + '@buildpi.local:~/'}[os]]],
+        see: fn + ' 100% in that window. On the Pi, ls shows ' + fn + '.', fixes: (/arecord/.test(CODE) && /\.wav$/i.test(fn) ? [['No sound file yet? Record one on the Pi with the build’s microphone instead (use your microphone’s card number in place of 1), make the sound for 2 seconds, then skip this copy:', 'arecord -D plughw:1 -f S16_LE -r 16000 -c 1 -d 2 ~/' + fn]] : []).concat([['"No such file": the file is not in Downloads, or its name is different. Rename it to exactly ' + fn + '.'], ['WAV files work best: 16-bit, mono. Most phone recorder apps can save as WAV.']])}));
+      addModules('before_try');
+      S.push({part: P3, title: 'Run it', text: (MOVES && HASBATT ? 'Switch the battery ON. ' : '') + (WHEELS && MOVES ? 'Hold it up or put it on a box so the wheels spin in the air, or put it on the floor with space around it. ' : SERVOS ? 'Keep fingers clear of moving parts. ' : '') + 'Start your build with this command. Press ' + STOPKEY() + ' to stop it.', cmds: [['', 'python3 ' + FILE]],
+        see: WORKS ? 'Your build working: ' + WORKS : 'Your build starts, and the messages from the code appear.',
+        fixes: (SPEC.code_note ? [[SPEC.code_note]] : []).concat([['"ModuleNotFoundError": a software install was skipped or failed. Go back to the install step and run its commands again.'], ['"Permission denied" on GPIO, I2C or sound: run this, then type exit, connect again and run the build again:', 'sudo usermod -aG gpio,i2c,spi,audio $USER'], ['"SyntaxError" or "IndentationError": the code changed while pasting. Put the code on the Pi again.'], ['The window closed or the Pi restarted: connect again with the ssh command, then run the build again.']]).concat(I2C ? [['"No I2C device at address" (such as 0x40): the board on I2C is not seen. Switch off, check its SDA, SCL, power and GND wires, then check it shows up here:', 'sudo i2cdetect -y 1']] : []).concat([['"GPIO busy": a copy started by itself is already running. Stop it first:', 'pkill -f ' + FILE]])});
+      addModules('after');
+      S.push({part: P4, title: 'Make it start by itself (optional)', text: 'To have the build start whenever the Pi gets power, with no computer, run the first command once (only once: check with the second). Then restart to test it.' + (MOVES ? ' After this the build runs every time the Pi gets power' + (WHEELS ? ': keep the wheels lifted, or its motor power off, until you want it to drive.' : ': keep fingers clear when you power it.') : ''),
+        cmds: [['Add it, once:', '(crontab -l 2>/dev/null; echo "@reboot sleep 20 && cd $HOME && python3 ' + FILE + ' >> run.log 2>&1") | crontab -'], ['Check (one line):', 'crontab -l'], ['Restart to test:', 'sudo reboot']],
+        see: 'About a minute after the restart, the build starts by itself. Anything it prints goes into run.log.',
+        fixes: [['To stop it starting by itself: run crontab -e, delete the line with ' + FILE + ', then save with ' + SAVEKEYS() + '.'], ['It does not start: connect again and run cat run.log to see the error.']]});
+      S.push({part: P4, title: 'Switch it off safely', text: 'Before you pull the Pi’s power, shut it down so the card is not damaged:', cmds: [['', 'sudo shutdown now']],
+        see: 'After about 20 seconds the green light goes off. Now it is safe to unplug.', fixes: []});
+      return S;
+    }
+    // ---------- Arduino Nano, Uno and ESP32 ----------
+    S.push({part: P1, title: 'Install the Arduino app', text: {win: 'Open arduino.cc/en/software. Under Arduino IDE 2 (not Legacy IDE, not App Lab) choose Windows and click Download. Run the installer with the normal choices. When Windows asks about USB drivers or the firewall, click Install or Allow.', mac: 'Open arduino.cc/en/software. Under Arduino IDE 2 (not Legacy IDE, not App Lab) choose macOS for your Mac (Apple Silicon or Intel) and click Download. Open the file and drag Arduino IDE into Applications, then open it from Applications.', linux: 'Open arduino.cc/en/software. Under Arduino IDE 2 (not Legacy IDE) choose Linux AppImage and click Download. Right-click the file, choose Properties, and turn on Executable as Program (on older systems: Permissions, Allow executing file as program). Then double-click it.'},
+      see: 'The Arduino IDE window with a new sketch: two blocks named setup and loop.',
+      fixes: [{win: ['Windows says "Windows protected your PC": click More info, then Run anyway. Only do this for the file from arduino.cc.'], mac: ['"Arduino IDE cannot be opened": right-click it in Applications, choose Open, then Open again.'], linux: ['The AppImage does not start: install this (on Ubuntu 24.04 and newer the package is called libfuse2t64), then try again:', 'sudo apt install -y libfuse2']}[os]]});
+    if(ESP){
+      S.push({part: P1, title: 'Add ESP32 support to the app', text: {win: 'In the Arduino app click File, then Preferences.', mac: 'In the menu bar at the very top of the screen, next to the Apple logo, click Arduino IDE, then Settings (or press Command and comma).', linux: 'In the Arduino app click File, then Preferences.'}[os] + ' Find "Additional boards manager URLs" (scroll down in that window if you do not see it), paste the address below into it, and click OK.',
+        cmds: [['', 'https://espressif.github.io/arduino-esp32/package_esp32_index.json']], see: 'The window closes. The app may download a list for a few seconds.',
+        fixes: [['There is already an address in the box: click the small icon beside it and put this one on a new line.']]});
+      S.push({part: P1, title: 'Install the ESP32 boards', text: 'Click the second icon on the left side (Boards Manager). Type esp32 in the search box. Under "esp32 by Espressif Systems" click Install. It downloads a lot: wait until it finishes.',
+        see: 'INSTALLED under esp32 by Espressif Systems.', fixes: [['It stops with a download error: check the internet connection and click Install again.'], ['Do not pick "Arduino ESP32 Boards": that is a different set.']]});
+    }
+    if(R4) S.push({part: P1, title: 'Install the UNO R4 boards', text: 'Click the second icon on the left side (Boards Manager). Type UNO R4 in the search box. Under "Arduino UNO R4 Boards" click Install and wait until it finishes.',
+      see: 'INSTALLED under Arduino UNO R4 Boards.', fixes: [['It stops with a download error: check the internet connection and click Install again.']]});
+    if(PICO){
+      S.push({part: P1, title: 'Add Pico support to the app', text: {win: 'In the Arduino app click File, then Preferences.', mac: 'In the menu bar at the very top of the screen, next to the Apple logo, click Arduino IDE, then Settings (or press Command and comma).', linux: 'In the Arduino app click File, then Preferences.'}[os] + ' Find "Additional boards manager URLs" (scroll down in that window if you do not see it), paste the address below into it, and click OK.',
+        cmds: [['', 'https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json']], see: 'The window closes. The app may download a list for a few seconds.',
+        fixes: [['There is already an address in the box: click the small icon beside it and put this one on a new line.']]});
+      S.push({part: P1, title: 'Install the Pico boards', text: 'Click the second icon on the left side (Boards Manager). Type pico in the search box. Under "Raspberry Pi Pico/RP2040/RP2350" by Earle F. Philhower click Install. It downloads a lot: wait until it finishes.',
+        see: 'INSTALLED under Raspberry Pi Pico/RP2040/RP2350.', fixes: [['It stops with a download error: check the internet connection and click Install again.'], ['Do not pick "Arduino Mbed OS RP2040 Boards": that is a different set, and this build’s code is not written for it.']]});
+    }
+    S.push({part: P1, title: 'Plug in the ' + SHORT, text: (PICO ? 'Find the small white button on the Pico marked BOOTSEL. For this first time, hold it down while you push the cable into the Pico, then let go. ' : '') + 'Connect the ' + SHORT + ' to the computer with a USB data cable (' + CABLE + ' at the board end).' + (S3 ? ' If the board has two USB-C sockets, use the one marked UART or COM.' : '') + (os === 'mac' ? ' Most Macs only have USB-C sockets: use a USB-C to ' + ((R4 || S3 || XIAO) ? 'USB-C' : UNO ? 'USB-B' : NANO ? 'mini-USB' : 'micro-USB') + ' data cable, or an adapter.' : '') + ' The cable powers the ' + SHORT + ' by itself for now.' + (NOWIRE ? '' : ' You can do this part before wiring anything.') + (BANK ? ' If the ' + SHORT + '’s USB cable is plugged into a power bank or USB supply, take it out of there and plug that end into the computer.' : '') + (OFFTXT ? ' If your build is already wired, ' + OFFTXT + ' first, and keep it off until the last step.' : '') + ' Phone charging cables often have no data wires: if the next step shows no port, try another cable.',
+      see: PICO ? 'The computer shows a new drive named RPI-RP2 or RP2350. (No light comes on yet: that is normal.)' : 'A light on the ' + SHORT + ' turns on.', fixes: PICO ? [['No new drive: unplug it, hold BOOTSEL again, and plug it back in while still holding. If it still does not show, try another cable: many only charge.']] : [['No light: try another USB socket or cable.']]});
+    const NATIVE = R4 || XIAO;   // USB handled by the board's own chip: no CH340/CP2102 driver, shows up as a modem port
+    const bname = S3 ? 'ESP32S3 Dev Module' : XIAO ? 'XIAO_ESP32C3' : ESP ? 'DOIT ESP32 DEVKIT V1' : 'Arduino ' + (NANO ? 'Nano' : R4 ? 'UNO R4 WiFi' : 'Uno');
+    if(PICO) S.push({part: P1, title: 'Choose the board and its port', text: 'At the top of the Arduino app click the box that says Select Board, then Select other board and port. In BOARDS type pico and click Raspberry Pi Pico 2W or Raspberry Pi Pico W, whichever name is printed on your board. In PORTS click UF2 Board. Click OK.',
+      see: 'The Pico’s name shown at the top.',
+      fixes: [['No UF2 Board in the list: the Pico is not in its upload mode. Unplug it, hold BOOTSEL, plug it in while still holding, and look again.'], ['The Pico boards are not in the list: go back and install them (the previous two steps).']]});
+    else S.push({part: P1, title: 'Choose the board and its port', text: 'At the top of the Arduino app click the box that says Select Board, then Select other board and port. In BOARDS type ' + (S3 ? 'ESP32S3' : XIAO ? 'XIAO' : ESP ? 'DOIT' : NANO ? 'Nano' : R4 ? 'UNO R4' : 'Uno') + ' and click ' + bname + '. In PORTS click the one that appeared when you plugged in ' + (NATIVE ? {win: '(COM and a number, such as COM4).', mac: '(such as /dev/cu.usbmodem1101).', linux: '(such as /dev/ttyACM0).'} : {win: '(COM and a number, such as COM3).', mac: '(such as /dev/cu.usbserial-0001 or /dev/cu.usbserial-110).', linux: '(such as /dev/ttyUSB0 or /dev/ttyACM0).'})[os] + ' Click OK.' + (XIAO ? ' Then click Tools, USB CDC On Boot, and choose Enabled: without it the XIAO sends nothing to the Serial Monitor.' : '') + (TOOLS.length ? ' Also set: ' + TOOLS.join(' ') : ''),
+      see: bname + ' shown at the top, with a small USB symbol.',
+      fixes: [['No port in the list: try another cable (data, not charge-only) and another USB socket.']].concat(os === 'win' ? [['Check whether Windows sees the board: right-click the Start button, click Device Manager, open Ports (COM & LPT). ' + (NATIVE ? 'A line such as USB Serial Device (COM5) is your board: use that COM number. Nothing there means a cable problem.' : 'A line such as USB-SERIAL CH340 (COM5) is your board: use that COM number. Nothing there means a cable or driver problem.')]] : [])
+        .concat(NATIVE ? [['This board needs no extra driver. Still no port: try another cable (many only charge)' + (XIAO ? ', or hold the tiny B button while you plug it in.' : ', or press the reset button twice quickly.')]] : [[{win: 'Still no port: look at the small chip near the USB socket (on some boards it is on the underside). If it says CH340, install the CH340 driver from WCH (wch-ic.com, file CH341SER.EXE). If it says CP2102, install the CP210x driver from Silicon Labs. Then unplug and plug in again.', mac: 'Still no port: recent macOS has drivers for both CH340 and CP2102 built in, so normally nothing is installed. If a message asks to allow the accessory to connect, click Allow. Only if no port ever appears, install the CP210x driver from Silicon Labs (for CP2102) and allow it in System Settings, Privacy & Security.', linux: 'Still no port: Linux has the drivers built in. Run this, then log out and back in:'}[os], os === 'linux' ? 'sudo usermod -a -G dialout $USER' : '']])
+        .concat(os === 'linux' ? [['The port appears and then disappears a second later (common with CH340 boards on Ubuntu): a braille-display program takes it. Remove it, then unplug and plug in again:', 'sudo apt remove -y brltty']] : [])
+        .concat([['Two ports: unplug the ' + SHORT + ', see which one disappears, and plug it back in. That one is the board.']])});
+    if(NANO) S.push({part: P1, title: 'Pick the Nano’s chip setting', text: 'Click Tools, then Processor. Most low-cost copies of the Nano (with a CH340 chip) need ATmega328P (Old Bootloader): click that. A genuine Arduino Nano (with the Arduino logo) uses ATmega328P. Not sure? Choose Old Bootloader: the test in the next step shows if it is right.',
+      see: 'A tick next to the processor you chose.', fixes: [['No Processor item under Tools: the board is not set to Arduino Nano yet. Go back one step.']]});
+    if(XIAO || SPEC.board_name) S.push({part: P1, title: 'Test upload: make it say hello', text: 'Before your build’s code, check that the computer and the ' + SHORT + ' can talk (' + (XIAO ? 'the XIAO ESP32C3 has no light the code can blink' : 'the light pin of this board is used by something else, so a blink test would show nothing') + '). Click File, then New Sketch. In the new window click inside the text, select everything and delete it, then copy the short sketch below and paste it. Click the round button with the right-pointing arrow at the top left (Upload) and wait: the first upload takes a minute or two. Then click the magnifier icon at the top right (Serial Monitor) and choose 115200 baud at the bottom of that panel.',
+      cmds: [['', 'void setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  Serial.println("hello");\n  delay(500);\n}']],
+      see: '"Done uploading" at the bottom, then hello appearing twice a second in the Serial Monitor. Your computer is ready.',
+      fixes: (XIAO ? [['Done uploading but nothing in the Serial Monitor: click Tools, USB CDC On Boot, choose Enabled, and upload again.'], ['No port, or the upload fails: hold the tiny button marked B while you plug the cable in, let go, choose the port again and upload.']] : [['Nothing in the Serial Monitor: press the board’s reset button (EN or RST) once.'], ['"Failed to connect": click Upload again and hold the BOOT button while it says Connecting.']]).concat([ ['"Port busy" or "Access is denied": close any other Serial Monitor window, then upload again.']])});
+    else S.push({part: P1, title: 'Test upload: make a light blink fast', text: 'Before your build’s code, check that the computer and the ' + SHORT + ' can talk. Click File, then Examples, then 01.Basics, then Blink: a new window opens with the Blink sketch. In it, change both numbers 1000 to 200 (in the two lines delay(1000)). Then click the round button with the right-pointing arrow at the top left (Upload), next to the tick, and wait. The first upload takes a minute or two.' + ((ESP && !XIAO) ? ' When "Connecting...." appears at the bottom, press and hold the BOOT button on the ESP32 until the percentage starts, then let go.' : PICO ? ' When it finishes, the Pico restarts and shows up as a normal port. Before every later upload, click the board name at the top and pick that port ' + {win: '(COM and a number).', mac: '(such as /dev/cu.usbmodem1101).', linux: '(such as /dev/ttyACM0).'}[os] : ''),
+      see: '"Done uploading" at the bottom, and a small light on the ' + SHORT + ' blinking fast, about five times a second. Many new boards already blink slowly when you get them: the fast blink proves your upload worked. Your computer is ready.',
+      fixes: (NANO ? [['"not in sync", "programmer is not responding", or "Uploading..." for more than a minute: the processor setting is wrong. Click Tools, Processor, choose the other ATmega328P option, and click Upload again.']] : [])
+        .concat(ESP ? [['"Failed to connect to ESP32" (with "No serial data received", "Wrong boot mode detected" or "Timed out waiting for packet header"): click Upload again and hold the BOOT button while it says Connecting.'], ['Still failing: hold BOOT, press and let go of EN, let go of BOOT, then click Upload.']] : [])
+        .concat(XIAO ? [['It says "Done uploading" but no light blinks: the XIAO ESP32C3 has no light your code can switch. "Done uploading" is enough: carry on.'], ['No port shows, or the upload fails: hold the tiny button marked B while you plug the cable in, then let go and upload again.']] : [])
+        .concat(S3 ? [['It says "Done uploading" but no light blinks: some ESP32-S3 boards have only a colour light that this test does not drive. "Done uploading" is enough: carry on.']] : [])
+        .concat(PICO ? [['The upload fails, or no port shows: unplug the Pico, hold BOOTSEL, plug it in while still holding, choose UF2 Board as the port, and click Upload again. This always works, even after a bad sketch.']] : [])
+        .concat([['"Port busy" or "Access is denied": close any Serial Monitor window and other apps using the board, then upload again.']])
+        .concat(os === 'linux' ? [['"Permission denied" on /dev/ttyUSB0 or /dev/ttyACM0: run this, then log out and back in:', 'sudo usermod -a -G dialout $USER']] : [])
+        .concat([['Wrong board or port: go back one or two steps and check them.']])});
+    if(LIBS.length || EXTRA.filter(n => !/BOOTSEL|first upload/i.test(n)).length){
+      S.push({part: P2, title: LIBS.length ? 'Install the libraries the code needs' : 'Before the upload', text: LIBS.length ? 'Click the books icon on the left side (Library Manager). For each name below: copy it, paste it into the search box, and click Install on the result with exactly that name. If it asks to install other libraries too, click Install All.' : '',
+        libs: LIBS, notes: LIBS.length ? EXTRA : EXTRA.filter(n => !/BOOTSEL|first upload/i.test(n)), see: LIBS.length ? 'INSTALLED under each of them.' : '', fixes: [['The exact name is not in the list: check the spelling, or search for its first word only.']]});
+    }
+    addModules('before_code');
+    const TESTNAME = (XIAO || SPEC.board_name) ? 'Close the test sketch window' : 'Close the Blink window';
+    S.push({part: P2, title: 'Open your build’s code', text: {win: (TESTNAME) + ' (if it asks to save changes, click Don’t Save). Click File, then New Sketch: a new window opens. Click inside its text, press Ctrl+A, then Delete. Click Copy code below, click back in the sketch and press Ctrl+V. Press Ctrl+S, type ' + SKETCH + ' and click Save (it goes into Documents, Arduino).', mac: (TESTNAME) + ' (if it asks to save changes, click Don’t Save). Click File, then New Sketch: a new window opens. Click inside its text, press Command+A, then Delete. Click Copy code below, click back in the sketch and press Command+V. Press Command+S, type ' + SKETCH + ' and click Save (it goes into Documents, Arduino).', linux: (TESTNAME) + ' (if it asks to save changes, click Don’t Save). Click File, then New Sketch: a new window opens. Click inside its text, press Ctrl+A, then Delete. Click Copy code below, click back in the sketch and press Ctrl+V. Press Ctrl+S, type ' + SKETCH + ' and click Save (it goes into your Arduino folder).'},
+      code: true, see: 'Your code in the window (' + LINES + ' lines), and a tab named ' + SKETCH + '.ino.', fixes: [['The pasted code is cut short or mixed with the old text: select everything again, delete, and paste again.']]});
+    if(EDITS.length || EDITNOTES.length) S.push(editStep(P2, ''));
+    S.push({part: P2, title: 'Check the code, then upload it', text: 'Click the round button with the tick at the top left (Verify) and wait. When it says "Done compiling", ' + (OFFTXT ? 'make sure you ' + OFFTXT + ' (the USB cable stays in), then ' : '') + 'click the round button with the arrow next to it (Upload).' + (RXTX ? ' Before uploading, unplug the module\u2019s wires from D0 (RX0) and D1 (TX1): it blocks the upload. Plug them back in afterwards.' : '') + ((ESP && !XIAO) ? ' Hold BOOT when it says Connecting, as in the test.' : ''),
+      see: '"Done compiling", then "Done uploading" at the bottom.',
+      fixes: [[(LIBS.length ? '"No such file or directory" with a .h name: a library is missing. Go back to the libraries step.' : '"No such file or directory" with a .h name: this code needs no extra libraries, so the code was not pasted completely. Paste it again.')], ['"was not declared in this scope" or many red errors: the code was not pasted completely. Paste it again.'], ['Upload errors: the same fixes as in the test upload step. Check the board and port at the top: they may have changed back.']]});
+    const nPre = S.length;
+    addModules('before_try');
+    const CHECKS = S.length > nPre;
+    if(CHECKS && !NOWIRE) S.splice(nPre, 0, {part: P3, title: 'Wire it and switch it on', text: 'If the build is not wired yet, unplug the USB cable and wire it as the Build guide shows, then plug the USB cable back into the computer so you can watch the Serial Monitor. ' + (HASBATT || OFFTXT ? 'Switch on the other power (' + (HASBATT ? 'the battery' : 'the supply for the motors, pump or servos') + ') only when a check below asks for it.' : ''),
+      see: 'The board’s power light on, and nothing hot or smelling.', fixes: [['Something gets hot or smells: unplug everything at once and check the power and ground wires against the ' + (SPEC.wiretab || 'Wiring') + ' tab.']]});
+    S.push({part: P3, title: NOWIRE ? 'Try it' : (CHECKS ? 'Try the whole build' : 'Wire it and try it'), text: (NOWIRE || CHECKS ? '' : 'If the build is not wired yet, unplug the USB cable and wire it as the Build guide shows. ') + (NOWIRE ? '' : 'Before switching on, tick the safety check on the Build guide’s last step. ') + (SPEC.run_power ? String(SPEC.run_power) : 'Unplug the USB cable from the computer' + (BANK ? ' and plug it into the power bank or USB supply the Build guide uses' : ' and power the ' + SHORT + (NOWIRE ? ' from a USB charger or power bank' : ' the way the Build guide shows')) + ', then switch on or plug in the rest of the power' + (HASBATT ? ' (the battery)' : '') + '.') + (PUMP ? ' Put the pump in water and aim its tube into the pot or a sink before switching on.' : '') + (WHEELS && MOVES ? ' First hold it up so the wheels spin in the air and check they turn forward; then put it on the floor.' : '') + (SERVOS ? ' Keep fingers clear of moving parts.' : '') + (WORKS ? ' What it should do: ' + WORKS : ''),
+      see: WORKS ? 'Your build doing that.' : 'Your build doing what the Build guide describes.',
+      fixes: [['Nothing happens: check every power switch is on and every supply is plugged in' + (HASBATT ? ', the batteries are charged' : '') + ', and the ground (GND) wires are in place.']].concat(/power ?bank/i.test(PARTTXT) ? [['The board’s light goes off after a few seconds: many power banks switch themselves off when little power is drawn. Press its button again, or use one with an always-on or low-current mode.']] : []).concat(WHEELS && MOVES ? [['A wheel turns the wrong way: switch off and swap that motor’s two wires.']] : []).concat(SPEC.code_note ? [[SPEC.code_note]] : []).concat([['It does something else: describe it below, or use the Build guide’s Ask box, which can check photos of your wiring.']])});
+    if(BAUD) S.push({part: P3, title: 'See what the board is doing (optional)', text: 'With the USB cable plugged in, click the magnifier icon at the top right (Serial Monitor). At the bottom of that panel, choose ' + BAUD + ' baud.',
+      see: 'Messages from your build scrolling past, such as readings or what it is doing.', fixes: [['Strange symbols: the speed at the bottom is not ' + BAUD + '. Change it.'], ['Nothing at all: ' + (PICO ? 'unplug the Pico’s USB cable and plug it back in (it has no reset button), then open the Serial Monitor again.' : 'press the reset button on the ' + SHORT + ' once (' + (ESP ? 'EN or RST' : 'RESET') + ').')]]});
+    (Array.isArray(SPEC.tune) ? SPEC.tune.map(String) : []).forEach((t, i) => S.push({part: P3, title: i ? 'Fine-tune it (' + (i + 1) + ')' : 'Fine-tune it', text: t, see: 'The build behaving the way you want.', fixes: [['After changing a number in the code, click Upload again (' + (OFFTXT ? OFFTXT + ' during the upload' : 'the USB cable must be in') + ').']]}));
+    addModules('after');
+    return S;
+  }
+  function editStep(part, openCmd){
+    const wifi = EDITS.some(e => /wifi|wi-fi|ssid|pass/i.test(e[1]));
+    return {part, title: 'Put your own details in the code', text: 'Some lines need your own details before the code runs.' + (EDITNOTES.length ? ' ' + EDITNOTES.join(' ') : '') + (EDITS.length ? ' Find ' + (EDITS.length > 1 ? 'these lines' : 'this line') + ' in the code and replace only the words between the quotes with yours. Keep the quotes.' : '')
+      + (wifi ? ' Wi-Fi names and passwords must match exactly, capital letters too, and ' + (PI ? 'the Pi' : 'the ' + SHORT) + ' only joins 2.4 GHz Wi-Fi (if your router has a name ending in 5G, use the other one).' : '') + (openCmd ? ' To edit on the Pi, open the file again with the command below, use the arrow keys to reach the line, and save with ' + SAVEKEYS() + '.' : ''),
+      cmds: openCmd ? [['', openCmd]] : [], edits: EDITS, see: 'Your own details in those lines, still between the quotes.', fixes: [['Your password contains a " or a \\ : put a \\ in front of each of them inside the quotes.']]};
+  }
+
+  // ---------- Copy buttons ----------
+  function copyText(t, b){ const done = () => { const o = b.textContent; b.textContent = 'Copied'; b.classList.add('done'); setTimeout(() => { b.textContent = o; b.classList.remove('done'); }, 1500); };
+    try{ navigator.clipboard.writeText(t).then(done, () => fallback()); }catch(e){ fallback(); }
+    function fallback(){ const ta = mk('textarea', '', null, document.body); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.select(); try{ document.execCommand('copy'); done(); }catch(e){} ta.remove(); } }
+  function cmdBox(parent, label, c){ const w = mk('div', 'cmd', null, parent); if(label) mk('p', '', label, w); const r = mk('div', 'row', null, w); mk('pre', '', c, r); const b = mk('button', 'copy', 'Copy', r); b.type = 'button'; b.addEventListener('click', () => copyText(c, b)); }
+  function codeBox(parent){ const w = mk('div', 'codebox', null, parent), h = mk('div', 'head', null, w); mk('span', '', FILE + ' · ' + LINES + ' lines', h);
+    const b = mk('button', 'copy', 'Copy code', h); b.type = 'button'; b.addEventListener('click', () => copyText(CODE, b)); mk('pre', '', CODE, w);
+    if(LINES > 10){ const m = mk('button', 'more', 'Show all ' + LINES + ' lines', w); m.type = 'button'; m.addEventListener('click', () => { const all = w.classList.toggle('all'); m.textContent = all ? 'Show less' : 'Show all ' + LINES + ' lines'; }); } }
+
+  // ---------- Ask Claude about a step (borrows the outer page's ability when inside the tabs) ----------
+  function capHosts(){ const h = []; try{ if(window.claude && typeof window.claude.use === 'function') h.push(window.claude); }catch(e){} try{ if(window.parent !== window && window.parent.claude && typeof window.parent.claude.use === 'function') h.push(window.parent.claude); }catch(e){} return h; }
+  function realmify(v, P){ if(v === null || typeof v !== 'object') return v; try{ if(v instanceof Blob) return new P.Blob([v], {type: v.type}); }catch(e){ return v; }
+    if(Array.isArray(v)){ const a = new P.Array(); v.forEach(x => a.push(realmify(x, P))); return a; } const o = new P.Object(); Object.keys(v).forEach(k => { o[k] = realmify(v[k], P); }); return o; }
+  function adapt(ns, P){ const wrap = (fn, self) => function(){ const args = []; for(let i = 0; i < arguments.length; i++) args.push(realmify(arguments[i], P)); return fn.apply(self, args); };
+    const out = typeof ns === 'function' ? wrap(ns, null) : {}; for(const k in ns){ try{ out[k] = typeof ns[k] === 'function' ? wrap(ns[k], ns) : ns[k]; }catch(e){} } return out; }
+  let SAMPLE = null, IMG = false, sampleWaiters = [];
+  (function(){ const hs = capHosts(); let i = 0; (function next(){ if(i >= hs.length){ sampleWaiters.forEach(f => f()); return; } const h = hs[i++]; try{ h.use('sample').then(ns => { if(!ns){ next(); return; }
+      let P = null; try{ if(window.parent !== window && h === window.parent.claude) P = window.parent; }catch(e){} SAMPLE = P ? adapt(ns, P) : ns;
+      try{ SAMPLE.limits().then(l => { IMG = !!(l && l.images); sampleWaiters.forEach(f => f()); }, () => sampleWaiters.forEach(f => f())); }catch(e){ sampleWaiters.forEach(f => f()); } }, next); }catch(e){ next(); } })(); })();
+  // ---------- Error decoder: common error text explained in plain words, at once and without asking anyone ----------
+  const ERRS = [
+    [/\b(WiFi|WebServer|WiFiClientSecure|HTTPClient|Preferences|BluetoothSerial|esp_[a-z_]+)\.h: No such file/i, 'The wrong board is chosen.', 'Tools > Board: choose the board this guide uses. If it is not listed, install it in Boards Manager (esp32 by Espressif Systems, or Raspberry Pi Pico/RP2040 by Earle Philhower). Do not install a library called WiFi.', 1],
+    [/No such file or directory[^\n]*\.h|fatal error: [^\n]*\.h/i, 'A library the code uses is not installed.', 'Open Tools > Manage Libraries, search for the name before .h in the error, and click Install. The library list in this tab says which ones the build needs.'],
+    [/does not name a type|was not declared in this scope/i, 'The code uses a name the computer does not know.', 'Usually a library is missing or the wrong one is installed (check the exact library names in this tab), or part of the code was not copied. Copy the whole code again with Copy code and paste it over everything in the sketch.'],
+    [/expected [^\n]*before|expected '[;)}\]]'|stray '\\/i, 'The code text got damaged while copying.', 'Select everything in the sketch, delete it, then use Copy code and paste again. Do not type into the code except the marked lines.'],
+    [/(Failed to connect to ESP32|Timed out waiting for packet header|Wrong boot mode)/i, 'The ESP32 did not go into upload mode.', 'Hold the BOOT button on the board, click Upload, and let go when the dots start or Connecting... shows. Also try another USB cable (data, not charge-only).'],
+    [/\[Errno 13\][^\n]*(tty|cu\.|COM)|Permission denied[^\n]*(tty|cu\.)/i, 'Your user is not allowed to use the USB port yet (Linux).', 'Run: sudo usermod -a -G dialout $USER, then log out and back in.'],
+    [/FileNotFoundError[^\n]*(COM\d|tty|cu\.)|port doesn.t exist|cannot find the file specified|can't open device/i, 'The port is not there.', 'The board was unplugged or another port is chosen. Plug it in and pick it again under Tools > Port.'],
+    [/(Access is denied|Resource busy|port is busy|could not open port)/i, 'Something else is using the USB port.', 'Close the Serial Monitor and any other program that talks to the board (another Arduino window, a slicer, a terminal), then upload again.'],
+    [/no upload port provided|No upload port found|No serial port|Port monitor error|Board at [^\n]* is not available/i, 'No board port is chosen.', 'Plug the board in, then pick it under Tools > Port. If no port shows, try another cable and USB socket; on Windows a CH340 board may need its driver.'],
+    [/(avrdude: stk500_(recv|getsync)|not in sync|programmer is not responding)/i, 'The computer cannot talk to the Arduino.', 'Check Tools > Port is the board, and Tools > Processor: for many Nano clones choose ATmega328P (Old Bootloader). Unplug anything wired to pins D0 and D1 while uploading.'],
+    [/No drive to deploy|No accessible RP2040|in BOOTSEL mode|picotool[^\n]*(not found|No accessible)/i, 'The Pico is not in upload mode.', 'Unplug it, hold the BOOTSEL button, plug it in while still holding, let go, choose UF2 Board under Tools > Port, then Upload.'],
+    [/No DFU capable USB device|Cannot open DFU device/i, 'The UNO R4 did not go into upload mode.', 'Double-tap the RESET button quickly, then click Upload again.'],
+    [/Sketch too big|text section exceeds available space|region `?(iram|dram|flash)[^\n]*overflowed/i, 'The program is too big for this board.', 'For ESP32, choose Tools > Partition Scheme > Huge APP. For an Arduino, remove unused libraries or features, or use a bigger board.'],
+    [/(Brownout detector was triggered|brownout)/i, 'The board’s power dipped and it restarted.', 'Motors, servos or a speaker are drawing too much. Use the supply the parts list names; if they have their own battery or adapter, its − must be joined to the board’s GND. Use a short, good USB cable.'],
+    [/(Guru Meditation|LoadProhibited|StoreProhibited|InstrFetchProhibited|abort\(\) was called|Backtrace:|Task watchdog got triggered|rst:0x[0-9a-f]+ \((TG[01]WDT|RTCWDT|INT_WDT|TASK_WDT|PANIC)[A-Z_]*)/i, 'The ESP32 crashed and restarted.', 'Often a wiring fault on a pin the code uses, or too little power. Check those wires, then ask below with the full text so Claude can read the line it names.'],
+    [/>>>|File "<stdin>"/, 'You typed a terminal command inside Python.', 'Type exit() and press Enter. Then type the command again at the $ prompt.', 1],
+    [/(ModuleNotFoundError|ImportError|No module named)/i, 'A Python library is not installed on the Pi.', 'Go back to the install step in this tab and run its commands again, one at a time, and wait for the $ line after each.'],
+    [/externally-managed-environment/i, 'Newer Pi systems block pip without a flag.', 'Add --break-system-packages to the end of the pip command, as the install step shows.'],
+    [/(IndentationError|TabError|SyntaxError)/i, 'The Python code lost its spacing while pasting.', 'Delete the file’s text, then copy the code again with Copy code and paste it in one go. Python needs the spaces at the start of each line.'],
+    [/(OSError: \[Errno 121\]|Remote I\/O error|No I2C device|Failed to (find|init)[^\n]*(I2C|sensor|display)|I2C[^\n]*not found|(didn.t find|could not find a valid)[^\n]*(sensor|BME|BMP|SHT|AHT|SSD1306|display|chip|I2C|0x))/i, 'The board cannot see an I2C part (screen, sensor or servo board).', 'Check its four wires: VCC, GND, SDA to SDA and SCL to SCL (not swapped). On a Pi, check I2C was turned on in the set-up step. Some screens use address 0x3D instead of 0x3C.'],
+    [/Cannot determine SOC peripheral base address|Failed to add edge detection/i, 'The old RPi.GPIO library does not work on new Pi systems.', 'Run: sudo apt remove -y python3-rpi.gpio, then pip install rpi-lgpio --break-system-packages, then run the code again.'],
+    [/GPIO busy/i, 'Another copy of the program is still using the pins.', 'Close the other window, or run pkill -f followed by the file name, or restart the Pi with sudo reboot.'],
+    [/(Permission denied|EACCES)[^\n]*(gpio|dev\/mem|i2c|spi)/i, 'Your user is not allowed to use the pins yet.', 'Run: sudo usermod -aG gpio,i2c,spi $USER, then sudo reboot.'],
+    [/Could not resolve hostname/i, 'The computer cannot find the Pi on the network yet.', 'Wait two more minutes after power-on, check the computer is on the same Wi-Fi, and that the Wi-Fi name and password set in Imager were right.'],
+    [/Connection timed out|Connection refused/i, 'The Pi does not answer yet.', 'Wait two minutes after power-on. Check SSH was turned on in Imager. Make sure the Pi and computer are on the same Wi-Fi.'],
+    [/REMOTE HOST IDENTIFICATION HAS CHANGED/, 'The computer remembers an older Pi with the same name.', 'Run: ssh-keygen -R followed by the Pi’s name (for example raspberrypi.local), then connect again.'],
+    [/Permission denied \(publickey,password\)/, 'Wrong user name or password.', 'Use the user name and password you set in Imager. Type the password even though nothing shows while you type.'],
+    [/can't open file|No such file or directory: '[^']+\.(py|wav|mp3|txt|json)'/i, 'A file is not where the code looks for it.', 'Run ls to see the files here. The file name must match exactly, including capitals. Copy the file again if it is missing.'],
+    [/audio open error|Unable to open slave|aplay: [^\n]*error/i, 'The Pi cannot open the sound card.', 'Check the sound settings line from the set-up step was added and the Pi restarted. Run aplay -l to see the cards.'],
+    [/command not found/i, 'That command is not installed or was typed differently.', 'On the Pi use python3, not python. Check the spelling, or rerun the install step that adds it.'],
+    [/Failed uploading/i, 'The code compiled but did not reach the board.', 'Read the lines just above for the reason; the fixes in the upload step cover them.'],
+    [/(Compilation error|Error compiling)/i, 'The code did not compile.', 'Scroll up in the orange text to the first line that says error: and paste that line here for an exact explanation.'],
+    [/SSD1306 allocation failed/i, 'The screen did not start.', 'Check its four wires (SDA and SCL not swapped) and the address in the code: most screens are 0x3C, some 0x3D. A 128x64 screen also needs a board with enough memory (fine on ESP32 and Pico).'],
+    [/Unable to begin|DFPlayer[^\n]*(error|fail)/i, 'The MP3 player did not answer.', 'Check its TX and RX wires are crossed (board TX to player RX through the 1k resistor), the microSD card is in and has the MP3 files, and its power is 5V.'],
+    [/'ssh' is not recognized|ssh: command not found/i, 'SSH is not on this computer yet.', 'On Windows 10 or 11 open Settings > Apps > Optional features and add OpenSSH Client, then open a new window.'],
+    [/Permission denied, please try again/i, 'Wrong password for the Pi.', 'Type the password you set in Imager. Nothing shows while you type: that is normal.'],
+    [/\/dev\/(gpio)?mem|can not open gpiochip|No access to \/dev/i, 'Your user is not allowed to use the pins yet.', 'Run: sudo usermod -aG gpio $USER, then sudo reboot. Use the gpiozero or lgpio library the guide installs, not old RPi.GPIO code.'],
+    [/Packet content transfer stopped|chip stopped responding/i, 'The upload was cut off halfway.', 'Use a shorter USB data cable and another USB socket, then upload again. If it keeps stopping, lower Tools > Upload Speed to 115200.'],
+    [/rst:0x[0-9a-f]+ \((POWERON|USB_UART_CHIP_RESET|SW_CPU_RESET|DEEPSLEEP|SW_RESET|RTC_SW_CPU_RESET)/i, 'This is a normal start-up line, not an error.', 'The ESP32 prints it every time it starts. Look below it for your code’s own messages.'],
+    [/Multiple libraries were found|claims to run on [^\n]* architecture|Hash of data verified|Hard resetting via RTS pin|Leaving\.\.\./, 'This line is only a note (or a successful upload), not the error.', 'Look for a line that contains error: and paste that one.'],
+  ];
+  function decode(txt){ const m = ERRS.filter(e => e[0].test(txt)); return m.length && m[0][3] ? [m[0]] : m.slice(0, 2); }
+  function askBox(parent, s){
+    const w = mk('div', 'ask', null, parent); const lab = mk('label', '', 'Ask Claude about this step', w); const ta = mk('textarea', '', null, w); const id = 'q' + Math.random().toString(36).slice(2); ta.id = id; lab.htmlFor = id;
+    ta.placeholder = 'Paste the error text, or say what you see instead'; const row = mk('div', 'arow', null, w); const send = mk('button', 'send', 'Ask', row); send.type = 'button';
+    let photo = null; const fl = mk('label', 'file', 'Add a photo of the screen', row); fl.hidden = true; const fi = mk('input', '', null, fl); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
+    fi.addEventListener('change', () => { photo = fi.files && fi.files[0] || null; fl.firstChild.textContent = photo ? 'Photo added' : 'Add a photo of the screen'; });
+    const hint = mk('div', 'dec', null, w); hint.hidden = true;
+    ta.addEventListener('input', () => { const m = decode(ta.value); hint.textContent = ''; hint.hidden = !m.length; m.forEach(e => { const p = mk('p', '', null, hint); mk('b', '', e[1] + ' ', p); p.appendChild(document.createTextNode(e[2])); }); if(m.length) mk('p', 'small', 'Still stuck after trying that? Tap Ask.', hint); });
+    w.insertBefore(hint, row);
+    const ans = mk('div', 'ans', null, w), off = mk('p', 'off', null, w);
+    function ready(){ if(SAMPLE){ fl.hidden = !IMG; off.textContent = ''; } else { off.textContent = 'Asking is not available on this page. Ask in the chat where this guide was made: paste the error there.'; send.disabled = true; } }
+    if(SAMPLE !== null) ready(); else { sampleWaiters.push(ready); setTimeout(() => { if(!SAMPLE) ready(); }, 4000); }
+    send.addEventListener('click', () => { const q = ta.value.trim() || (photo ? 'Please look at this photo of my screen.' : ''); if(!q || !SAMPLE) return; send.disabled = true; ans.textContent = 'Thinking...';
+      const ctx = 'You help a person put the code for their maker build onto the board. They may be a complete beginner: answer in short, plain, numbered steps they can follow now, naming every click or command exactly, with no jargon. If they paste an error, say what it means in one line and give the exact fix. Never invent menu names. If a photo is attached, read the screen in it.\n\n'
+        + 'Build: ' + (SPEC.title || '') + '\nBoard: ' + BNAME + '\nComputer: ' + {win: 'Windows', mac: 'Mac', linux: 'Linux'}[os] + '\nThe step they are on: ' + s.title + ': ' + O(s.text) + (s.see ? '\nWhat they should see after it: ' + s.see : '')
+        + '\nAll steps: ' + steps().map((x, i) => (i + 1) + '. ' + x.title).join('; ') + (INSTALL.length ? '\nInstall lines: ' + INSTALL.join(' | ') : '') + (CONFIG.length ? '\nConfig lines: ' + CONFIG.join(' | ') : '') + (LIBS.length ? '\nLibraries: ' + LIBS.join(', ') : '') + (PARTLIST.length ? '\nParts in this build: ' + PARTLIST.join('; ') : '') + (SPEC.wiring_text ? '\nWiring (every wire, with holes): ' + SPEC.wiring_text : '') + (SPEC.code_note ? '\nNote from the guide: ' + SPEC.code_note : '') + '\n\nThe code (' + FILE + '):\n' + CODE.slice(0, 8000) + '\n\nTheir question: ' + q;
+      const opts = {cache: false, onText: e => { ans.textContent = e.text; }}; if(photo && IMG) opts.images = [photo];
+      SAMPLE([{role: 'user', content: ctx}], opts).then(r => { ans.textContent = r.text; }, err => { const c = err && err.code;
+        ans.textContent = c === 'not_granted' ? 'The page needs your OK to ask Claude, and it was not allowed. Tap Ask again and choose Allow when you are asked (Allow once is enough). If no question appears, reload the page, or ask in the chat where this guide was made.' : c === 'rate_limited' ? 'Too many questions at once. Wait a moment and ask again.' : 'That question could not be answered just now. Try again in a moment, or ask in the chat where this guide was made.'; })
+        .then(() => { send.disabled = false; }); });
+  }
+
+  // ---------- One step (new to this) ----------
+  function stepBody(card, s, full){
+    const t = O(s.text); if(t) mk('p', '', t, card);
+    (s.cmds || []).forEach(c => cmdBox(card, c[0], c[1]));
+    if(s.libs && s.libs.length){ const ul = mk('ul', 'libs', null, card); s.libs.forEach(n => { const li = mk('li', '', null, ul); cmdBox(li, '', n); }); }
+    (s.notes || []).forEach(n => mk('p', 'note', n, card));
+    if(s.edits && s.edits.length){ const e = mk('div', 'edits', null, card); s.edits.forEach(x => { const d = mk('div', '', null, e); mk('i', '', String(x[0]), d); mk('span', '', x[1], d); }); mk('p', '', PI ? 'The number is the line number in the file.' : 'The number is the line number: the Arduino app shows it on the left.', card).style.fontSize = '13px'; }
+    if(s.code) codeBox(card);
+    if(s.see){ const p = mk('p', 'see', null, card); mk('b', '', 'You should see: ', p); p.appendChild(document.createTextNode(s.see)); }
+    if(full){ const d = mk('details', 'stuck', null, card); mk('summary', '', 'Stuck on this step?', d);
+      const fx = (s.fixes || []).filter(f => f && f[0]); if(fx.length){ const ul = mk('ul', '', null, d); fx.forEach(f => { const li = mk('li', '', f[0], ul); if(f[1]) cmdBox(li, '', f[1]); }); }
+      askBox(d, s); }
+  }
+  function render(){
+    const S = steps(); at = Math.max(0, Math.min(at, S.length)); save();
+    $('h1').textContent = PI ? 'Put the code on your Raspberry Pi' : 'Put the code on your ' + BNAME;
+    $('intro').textContent = CODE ? (SPEC.code_intro ? 'What the code does: ' + SPEC.code_intro : '') : 'This build has no code yet.';
+    let tc = $('topcopy'); if(!tc && CODE){ tc = mk('div', 'topcopy'); tc.id = 'topcopy'; $('intro').after(tc); const bb = mk('button', '', 'Copy the whole code', tc); bb.type = 'button'; bb.addEventListener('click', () => copyText(CODE, bb)); mk('span', '', LINES + ' lines · ' + FILE, tc); }
+    const ms = $('modeseg'); ms.textContent = ''; mk('b', '', 'Your level:', ms); [['new', 'New to this'], ['pro', 'Done this before']].forEach(o => { const b = mk('button', '', o[1], ms); b.type = 'button'; b.setAttribute('aria-pressed', mode === o[0]); b.addEventListener('click', () => { mode = o[0]; render(); }); });
+    const os2 = $('osseg'); os2.textContent = ''; mk('b', '', 'Computer:', os2); [['win', 'Windows'], ['mac', 'Mac'], ['linux', 'Linux']].forEach(o => { const b = mk('button', '', o[1], os2); b.type = 'button'; b.setAttribute('aria-pressed', os === o[0]); b.addEventListener('click', () => { os = o[0]; render(); }); });
+    $('phone').hidden = !PHONE;
+    const v = $('view'); v.textContent = '';
+    if(!CODE){ $('prog').hidden = true; $('nav').hidden = true; return; }
+    if(mode === 'pro'){ $('prog').hidden = true; $('nav').hidden = true; const L = mk('div', 'list', null, v); let part = '';
+      S.forEach((s, i) => { if(s.part !== part){ part = s.part; mk('h3', '', part, L); } const it = mk('div', 'item', null, L); mk('h4', '', (i + 1) + '. ' + s.title, it); stepBody(it, s, false); });
+      const fx = mk('div', 'item', null, L); mk('h4', '', 'Stuck?', fx); mk('p', '', 'Switch to New to this: every step there has its own fixes and an Ask box that knows the step.', fx); return; }
+    $('prog').hidden = false; $('nav').hidden = false;
+    if(at === S.length){ $('plab').textContent = 'All done'; $('pnum').textContent = S.length + ' of ' + S.length; $('pbar').style.width = '100%';
+      const c = mk('div', 'card donecard', null, v); mk('h2', '', PI ? 'Your build’s code is on the Pi' : 'Your build’s code is on the ' + SHORT, c); mk('p', '', 'Go back to the Build guide for the next steps, or use Back here to see any step again.', c);
+      $('next').textContent = 'Start again'; $('back').disabled = false; return; }
+    const s = S[at]; $('plab').textContent = 'Part ' + (s.part === S[0].part ? 1 : s.part === (S.find(x => x.part !== S[0].part) || {}).part ? 2 : 3) + ': ' + s.part; $('pnum').textContent = 'Step ' + (at + 1) + ' of ' + S.length; $('pbar').style.width = Math.round(at / S.length * 100) + '%';
+    const c = mk('div', 'card', null, v); mk('p', 'kick', 'Step ' + (at + 1), c); mk('h2', '', s.title, c); stepBody(c, s, true);
+    $('back').disabled = at === 0; $('next').textContent = at === S.length - 1 ? 'Done' : 'Done, next';
+  }
+  function toStep(){ const p = $('prog'); if(!p) return; const y = Math.max(0, p.getBoundingClientRect().top + window.scrollY - 8);
+    let sp = $('stepspace'); if(!sp){ sp = document.createElement('div'); sp.id = 'stepspace'; sp.setAttribute('aria-hidden', 'true'); sp.style.flex = '0 0 auto'; document.body.appendChild(sp); }
+    sp.style.height = '0px'; const short = y + window.innerHeight - (sp.getBoundingClientRect().top + window.scrollY);   // the page's real end, not the window's
+    if(short > 0) sp.style.height = Math.ceil(short) + 'px';   // a short step still lands at the top
+    window.scrollTo({top: y, behavior: 'auto'}); }   // back to the step bar, not the page top
+  $('back').addEventListener('click', () => { at--; render(); toStep(); });
+  window.addEventListener('message', e => { const d = e.data; if(d && d.mbg === 'shown' && e.source === window.parent && !$('prog').hidden) toStep(); });   // back on this tab: the step, not wherever the page was left
+  $('next').addEventListener('click', () => { const n = steps().length; at = at >= n ? 0 : at + 1; render(); toStep(); });
+  render();
+}
+</script>
+</body>
+</html>

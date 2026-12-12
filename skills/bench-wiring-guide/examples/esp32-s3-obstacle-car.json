@@ -1,0 +1,636 @@
+{
+ "title": "Obstacle-avoiding robot car: wiring guide",
+ "goal": "A two-wheel robot car that drives around on its own and turns away before it hits anything",
+ "board": "esp32-s3",
+ "power_label": "5V USB power bank (ESP32-S3 only)",
+ "parts": [
+  {
+   "name": "ESP32-S3 DevKitC-1 (N16R8 or N8R2) with header pins",
+   "why": "The brain: reads the distance sensor and drives the motors.",
+   "buy": "ESP32-S3 DevKitC-1 N16R8 development board",
+   "check": "44 pins in two rows of 22, pins already soldered. The label on the metal can says ESP32-S3."
+  },
+  {
+   "name": "HC-SR04P ultrasonic distance sensor (3.3V version)",
+   "buy": "HC-SR04P ultrasonic sensor 3.3V",
+   "check": "The listing must say HC-SR04P or \"3.3V to 5V\". The plain HC-SR04 is 5V only and must not be used with a ESP32-S3.",
+   "why": "Measures the distance to whatever is in front. This version runs on 3.3V, so its signals are safe for the ESP32-S3."
+  },
+  {
+   "name": "TB6612FNG motor driver board",
+   "buy": "TB6612FNG motor driver with headers",
+   "check": "The 16-pin breakout board, pins labelled VM, VCC, GND, AO1 and so on. Pick one with the pins already soldered.",
+   "options": [
+    {
+     "title": "SparkFun Motor Driver - Dual TB6612FNG, with Headers (ROB-14450)",
+     "shop": "SparkFun",
+     "specs": "Pins already soldered, VM up to 15V, 1.2A per motor, same pins as this guide",
+     "price": "$14.50",
+     "url": "https://www.sparkfun.com/sparkfun-motor-driver-dual-tb6612fng-with-headers.html"
+    },
+    {
+     "title": "SparkFun Motor Driver - Dual TB6612FNG (ROB-14451)",
+     "shop": "SparkFun",
+     "specs": "Same board, same pins",
+     "price": "$14.77",
+     "url": "https://www.sparkfun.com/sparkfun-motor-driver-dual-tb6612fng-1a.html",
+     "note": "Comes without header pins: they need soldering. Pick ROB-14450 if you do not solder."
+    }
+   ],
+   "why": "Lets the ESP32-S3's small signals switch the motors' bigger current, in both directions."
+  },
+  {
+   "name": "2 x TT gear motors",
+   "why": "Drive the car. Yellow 3-6V hobby motors.",
+   "buy": "TT gear motor 3-6V 200RPM",
+   "check": "Yellow 3-6V TT gearbox motor with its two wires already attached.",
+   "options": [
+    {
+     "title": "Adafruit DC Gearbox \"TT Motor\" 200RPM, 3 to 6V (ID 3777)",
+     "shop": "Adafruit",
+     "specs": "3-6V, wires with pins already attached. You need 2.",
+     "price": "$2.95 each",
+     "url": "https://www.adafruit.com/product/3777"
+    }
+   ]
+  },
+  {
+   "name": "2 x TT motor wheels",
+   "why": "Press onto the motor shafts.",
+   "buy": "TT motor wheel 65mm",
+   "options": [
+    {
+     "title": "Adafruit Orange and Clear TT Motor Wheel (ID 3766)",
+     "shop": "Adafruit",
+     "specs": "63 mm, press-fit onto TT motors. Sold singly: you need 2.",
+     "price": "$1.50 each",
+     "url": "https://www.adafruit.com/product/3766"
+    }
+   ]
+  },
+  {
+   "name": "4 x AA battery holder with switch",
+   "buy": "4 AA battery holder with switch",
+   "check": "Holds four AA cells (6V), has an on/off switch, red and black wires.",
+   "options": [
+    {
+     "title": "Adafruit 4 x AA Battery Holder with On/Off Switch (ID 830)",
+     "shop": "Adafruit",
+     "specs": "6V with alkaline cells, on/off switch, wires with pins on the ends",
+     "price": "$2.95",
+     "url": "https://www.adafruit.com/product/830"
+    }
+   ],
+   "why": "Powers the motors on their own, so they never pull power from the ESP32-S3."
+  },
+  {
+   "name": "4 x AA batteries (alkaline)",
+   "why": "Go in the battery holder: the holder comes empty.",
+   "buy": false,
+   "note": "Any supermarket or hardware store: four fresh alkaline AA batteries."
+  },
+  {
+   "name": "Full-size breadboard (830 holes)",
+   "why": "Test everything before it goes onto the car.",
+   "buy": "830 tie point breadboard",
+   "options": [
+    {
+     "title": "Adafruit Full Sized Premium Breadboard, 830 Tie Points (ID 239)",
+     "shop": "Adafruit",
+     "specs": "830 holes, two power rails each side, sticky back",
+     "price": "$5.95",
+     "url": "https://www.adafruit.com/product/239"
+    }
+   ]
+  },
+  {
+   "name": "Male-to-male jumper wires",
+   "why": "The wires for every step on the breadboard.",
+   "buy": "male to male jumper wires 6 inch",
+   "options": [
+    {
+     "title": "Adafruit Premium Male/Male Jumper Wires, 40 x 6\" (ID 758)",
+     "shop": "Adafruit",
+     "specs": "40 wires, 10 colours, 150 mm, pins on both ends",
+     "price": "$3.95",
+     "url": "https://www.adafruit.com/product/758"
+    }
+   ]
+  },
+  {
+   "name": "USB power bank that stays on at low power",
+   "why": "Powers the ESP32-S3 on the move. Most power banks switch themselves off when only a small board is drawing power.",
+   "buy": "always on USB power bank",
+   "check": "Says \"Always On\" or has a low-current mode.",
+   "options": [
+    {
+     "title": "Voltaic Systems V25 USB Battery Pack",
+     "shop": "Voltaic Systems",
+     "specs": "6,700 mAh, Always On on both USB-A ports (no low-power shut-off)",
+     "price": "$45.00",
+     "url": "https://voltaicsystems.com/V25",
+     "note": "Any power bank with an always-on or low-current mode works too."
+    }
+   ]
+  },
+  {
+   "name": "USB-C data cable",
+   "why": "Uploads the code from your computer, then powers the ESP32-S3 from the power bank.",
+   "buy": "USB-C data cable",
+   "check": "A data cable, not charge-only."
+  }
+ ],
+ "place": [
+  {
+   "id": "sonar",
+   "type": "module",
+   "col": 34,
+   "label": "Distance sensor",
+   "pins": [
+    "VCC",
+    "TRIG",
+    "ECHO",
+    "GND"
+   ],
+   "roles": {
+    "VCC": "power",
+    "TRIG": "signal",
+    "ECHO": "signal",
+    "GND": "gnd"
+   },
+   "max_v": {
+    "VCC": 5.5
+   },
+   "color": "blue",
+   "ma": 15,
+   "metal": true,
+   "tall": 12,
+   "name": "HC-SR04P 3.3V ultrasonic sensor"
+  },
+  {
+   "id": "drv",
+   "type": "module",
+   "col": 47,
+   "label": "Motor driver",
+   "pins": [
+    "VM",
+    "VCC",
+    "GND",
+    "AO1",
+    "AO2",
+    "BO2",
+    "BO1",
+    "GND2",
+    "PWMA",
+    "AIN2",
+    "AIN1",
+    "STBY",
+    "BIN1",
+    "BIN2",
+    "PWMB",
+    "GND3"
+   ],
+   "roles": {
+    "VM": "power",
+    "VCC": "power",
+    "GND": "gnd",
+    "AO1": "load",
+    "AO2": "load",
+    "BO2": "load",
+    "BO1": "load",
+    "GND2": "free",
+    "PWMA": "signal",
+    "AIN2": "signal",
+    "AIN1": "signal",
+    "STBY": "signal",
+    "BIN1": "signal",
+    "BIN2": "signal",
+    "PWMB": "signal",
+    "GND3": "free"
+   },
+   "max_v": {
+    "VCC": 5.5,
+    "VM": 13.5
+   },
+   "color": "red",
+   "ma": 5,
+   "rows": 2,
+   "row_gap": 0.5
+  },
+  {
+   "id": "batt",
+   "type": "device",
+   "label": "AA battery pack (6V)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "source:6",
+    "-": "gnd"
+   },
+   "shape": "battery",
+   "size": [
+    56,
+    16,
+    30
+   ],
+   "max_a": 2.5
+  },
+  {
+   "id": "ml",
+   "type": "device",
+   "label": "Left motor",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 1000,
+   "size": [
+    64,
+    22,
+    22
+   ]
+  },
+  {
+   "id": "mr",
+   "type": "device",
+   "label": "Right motor",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 1000,
+   "size": [
+    64,
+    22,
+    22
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Ground to the bottom rail",
+   "color": "black",
+   "text": "ESP32-S3 GND (far row, the first pin at the USB end, marked G) to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "board": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "3.3V to the top rail",
+   "color": "orange",
+   "text": "ESP32-S3 3V3 (far row, at the antenna end) to the top 3.3V rail. It feeds the sensor and the driver's logic side.",
+   "wires": [
+    {
+     "from": {
+      "board": "3V3"
+     },
+     "to": {
+      "rail": "3.3V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver logic power",
+   "color": "orange",
+   "text": "Top 3.3V rail to driver VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver ground",
+   "color": "black",
+   "text": "Driver GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver switched on",
+   "color": "orange",
+   "text": "Top 3.3V rail to driver STBY. This keeps the driver awake.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "STBY"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor direction A",
+   "color": "green",
+   "text": "ESP32-S3 IO10 (marked 10) to driver AIN1.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO10"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor direction B",
+   "color": "blue",
+   "text": "ESP32-S3 IO11 (marked 11) to driver AIN2.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO11"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor speed",
+   "color": "yellow",
+   "text": "ESP32-S3 IO12 (marked 12) to driver PWMA. IO12 (marked 12) can give PWM, which sets the left motor's speed.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO12"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMA"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor direction A",
+   "color": "green",
+   "text": "ESP32-S3 IO13 (marked 13) to driver BIN1.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO13"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor direction B",
+   "color": "blue",
+   "text": "ESP32-S3 IO14 (marked 14) to driver BIN2.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO14"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor speed",
+   "color": "yellow",
+   "text": "ESP32-S3 IO15 (marked 15) to driver PWMB. IO15 (marked 15) can give PWM too.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO15"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMB"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor power",
+   "color": "orange",
+   "text": "Top 3.3V rail to the sensor VCC. The HC-SR04P version runs on 3.3V, so its echo signal is safe for the ESP32-S3.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "sonar",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor ground",
+   "color": "black",
+   "text": "Distance sensor GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "sonar",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor trigger",
+   "color": "purple",
+   "text": "ESP32-S3 IO7 (marked 7) to the distance sensor's TRIG pin.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO7"
+     },
+     "to": {
+      "part": "sonar",
+      "pin": "TRIG"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor echo",
+   "color": "teal",
+   "text": "ESP32-S3 IO6 (marked 6) to the distance sensor's ECHO pin. Powered from 3.3V, the sensor's echo is 3.3V too, safe for the ESP32-S3.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO6"
+     },
+     "to": {
+      "part": "sonar",
+      "pin": "ECHO"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor",
+   "color": "orange",
+   "text": "Driver AO1 to the left motor's red wire, AO2 to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO1"
+     },
+     "to": {
+      "part": "ml",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO2"
+     },
+     "to": {
+      "part": "ml",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor",
+   "color": "orange",
+   "text": "Driver BO1 to the right motor's red wire, BO2 to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO1"
+     },
+     "to": {
+      "part": "mr",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO2"
+     },
+     "to": {
+      "part": "mr",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Battery ground joins the ESP32-S3's",
+   "color": "black",
+   "text": "Battery pack black wire to the bottom ground rail. The ESP32-S3 and the battery must share ground or the motors won't respond.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "-"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Motor power (last)",
+   "color": "red",
+   "text": "With the battery switch OFF, battery pack red wire to driver VM. Never connect it to the 3.3V rail or the ESP32-S3.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "+"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VM"
+     }
+    }
+   ]
+  }
+ ],
+ "extra_checks": [
+  {
+   "status": "watch",
+   "text": "Lift the car so the wheels spin freely the first time you run the sketch."
+  },
+  {
+   "status": "watch",
+   "text": "If a wheel turns the wrong way, swap that motor's two wires at the driver."
+  }
+ ],
+ "code_intro": "Drives forward. When something is closer than 20 cm it stops, backs up a little and turns right on the spot, then carries on.",
+ "install": [
+  "Boards Manager (Tools > Board > Boards Manager): search esp32 and install \"esp32 by Espressif Systems\" (not \"Arduino ESP32 Boards\").",
+  "Tools > Board: \"ESP32S3 Dev Module\".",
+  "Tools > Port: the port that appears when you plug the ESP32-S3 in (the socket marked UART or COM if it has two)."
+ ],
+ "code": "// Obstacle car: drives forward and turns away from anything closer than 20 cm.\nconst int PWMA = 12;    // left motor speed\nconst int AIN1 = 10;\nconst int AIN2 = 11;\nconst int PWMB = 15;    // right motor speed\nconst int BIN1 = 13;\nconst int BIN2 = 14;\nconst int TRIG = 7;    // distance sensor\nconst int ECHO = 6;\nconst int SPEED = 160; // 0 to 255\nconst int NEAR_CM = 20;\n\nvoid motor(int pwm, int in1, int in2, int speed) {\n  digitalWrite(in1, speed > 0 ? HIGH : LOW);\n  digitalWrite(in2, speed < 0 ? HIGH : LOW);\n  analogWrite(pwm, abs(speed));\n}\n\nvoid drive(int left, int right) {\n  motor(PWMA, AIN1, AIN2, left);\n  motor(PWMB, BIN1, BIN2, right);\n}\n\nlong distanceCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long us = pulseIn(ECHO, HIGH, 30000);   // no echo within 30 ms: nothing near\n  return us == 0 ? 999 : us / 58;\n}\n\nvoid setup() {\n  pinMode(PWMA, OUTPUT); pinMode(AIN1, OUTPUT); pinMode(AIN2, OUTPUT);\n  pinMode(PWMB, OUTPUT); pinMode(BIN1, OUTPUT); pinMode(BIN2, OUTPUT);\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n  delay(2000);                            // two seconds to put it down\n}\n\nvoid loop() {\n  if (distanceCm() < NEAR_CM) {\n    drive(0, 0);            delay(200);   // stop\n    drive(-SPEED, -SPEED);  delay(400);   // back up a little\n    drive(SPEED, -SPEED);   delay(450);   // turn right on the spot\n  } else {\n    drive(SPEED, SPEED);                  // forward\n  }\n  delay(50);\n}\n",
+ "code_note": "Nothing moves? Check the battery switch is on, STBY is on 3.3V, and the battery black wire is on the ground rail. Upload stuck on \"Connecting...\"? Hold the BOOT button until the upload starts.",
+ "works_when": "Switch the battery on and put the car on the floor: it drives forward, and when you hold your hand about 20 cm in front of the sensor it stops, backs up a little and turns, then drives on.",
+ "upload_power": "switch the AA battery pack OFF",
+ "run_power": "Unplug the USB-C cable from the computer and plug it into the power bank, then switch the AA battery pack ON.",
+ "shop_region": "us"
+}

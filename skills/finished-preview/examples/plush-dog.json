@@ -1,0 +1,437 @@
+{
+ "title": "Barking dog: finished build preview",
+ "creature": "Dog",
+ "body_note": "The dog is an original illustration of a brown plush dog, not a copy of any product.",
+ "moves": {
+  "mouth": true,
+  "limbs": true
+ },
+ "mouth_word": "mouth",
+ "limb_word": "ears",
+ "says": "Woof! Woof!",
+ "about": "A barking dog toy: press the button, its ears lift and it barks twice while its mouth moves.",
+ "model": {
+  "stand": "box",
+  "parts": [
+   {
+    "id": "body",
+    "parent": null,
+    "shape": "ellipsoid",
+    "pos": [
+     13,
+     70,
+     -13
+    ],
+    "size": [
+     64,
+     58,
+     96
+    ],
+    "color": "#8a5a2b",
+    "rot": [
+     0,
+     -45,
+     0
+    ]
+   },
+   {
+    "id": "belly",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -8,
+     6
+    ],
+    "size": [
+     52,
+     46,
+     78
+    ],
+    "color": "#b98a55"
+   },
+   {
+    "id": "leg_front_l",
+    "parent": "body",
+    "shape": "cylinder",
+    "pos": [
+     -22,
+     -20,
+     30
+    ],
+    "size": [
+     20,
+     50,
+     20
+    ],
+    "color": "#8a5a2b",
+    "offset": [
+     0,
+     -25,
+     0
+    ]
+   },
+   {
+    "id": "leg_front_r",
+    "parent": "body",
+    "shape": "cylinder",
+    "pos": [
+     22,
+     -20,
+     30
+    ],
+    "size": [
+     20,
+     50,
+     20
+    ],
+    "color": "#8a5a2b",
+    "offset": [
+     0,
+     -25,
+     0
+    ]
+   },
+   {
+    "id": "leg_back_l",
+    "parent": "body",
+    "shape": "cylinder",
+    "pos": [
+     -22,
+     -20,
+     -30
+    ],
+    "size": [
+     20,
+     50,
+     20
+    ],
+    "color": "#8a5a2b",
+    "offset": [
+     0,
+     -25,
+     0
+    ]
+   },
+   {
+    "id": "leg_back_r",
+    "parent": "body",
+    "shape": "cylinder",
+    "pos": [
+     22,
+     -20,
+     -30
+    ],
+    "size": [
+     20,
+     50,
+     20
+    ],
+    "color": "#8a5a2b",
+    "offset": [
+     0,
+     -25,
+     0
+    ]
+   },
+   {
+    "id": "paw_front_l",
+    "parent": "leg_front_l",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -45,
+     5
+    ],
+    "size": [
+     24,
+     12,
+     30
+    ],
+    "color": "#b98a55"
+   },
+   {
+    "id": "paw_front_r",
+    "parent": "leg_front_r",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -45,
+     5
+    ],
+    "size": [
+     24,
+     12,
+     30
+    ],
+    "color": "#b98a55"
+   },
+   {
+    "id": "paw_back_l",
+    "parent": "leg_back_l",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -45,
+     5
+    ],
+    "size": [
+     24,
+     12,
+     30
+    ],
+    "color": "#b98a55"
+   },
+   {
+    "id": "paw_back_r",
+    "parent": "leg_back_r",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -45,
+     5
+    ],
+    "size": [
+     24,
+     12,
+     30
+    ],
+    "color": "#b98a55"
+   },
+   {
+    "id": "head",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     28,
+     46
+    ],
+    "size": [
+     62,
+     58,
+     60
+    ],
+    "color": "#8a5a2b",
+    "offset": [
+     0,
+     10,
+     8
+    ]
+   },
+   {
+    "id": "snout",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     2,
+     34
+    ],
+    "size": [
+     34,
+     28,
+     36
+    ],
+    "color": "#e8dcc0",
+    "offset": [
+     0,
+     0,
+     6
+    ]
+   },
+   {
+    "id": "nose",
+    "parent": "snout",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     7,
+     23
+    ],
+    "size": [
+     13,
+     10,
+     9
+    ],
+    "color": "#1a1a1a",
+    "finish": "shiny"
+   },
+   {
+    "id": "jaw",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -8,
+     30
+    ],
+    "size": [
+     28,
+     10,
+     30
+    ],
+    "color": "#b98a55",
+    "offset": [
+     0,
+     -5,
+     10
+    ]
+   },
+   {
+    "id": "ear_l",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     -27,
+     34,
+     4
+    ],
+    "size": [
+     16,
+     40,
+     26
+    ],
+    "color": "#5e3b1a",
+    "offset": [
+     -4,
+     -16,
+     0
+    ]
+   },
+   {
+    "id": "ear_r",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     27,
+     34,
+     4
+    ],
+    "size": [
+     16,
+     40,
+     26
+    ],
+    "color": "#5e3b1a",
+    "offset": [
+     4,
+     -16,
+     0
+    ]
+   },
+   {
+    "id": "eye_l",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     -15,
+     20,
+     35
+    ],
+    "size": [
+     9,
+     9,
+     6
+    ],
+    "color": "#1a1a1a",
+    "finish": "shiny"
+   },
+   {
+    "id": "eye_r",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     15,
+     20,
+     35
+    ],
+    "size": [
+     9,
+     9,
+     6
+    ],
+    "color": "#1a1a1a",
+    "finish": "shiny"
+   },
+   {
+    "id": "tail",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18,
+     -46
+    ],
+    "size": [
+     14,
+     44,
+     14
+    ],
+    "color": "#8a5a2b",
+    "offset": [
+     0,
+     18,
+     0
+    ],
+    "rot": [
+     -40,
+     0,
+     0
+    ]
+   }
+  ],
+  "joints": [
+   {
+    "part": "jaw",
+    "axis": "x",
+    "degrees": 30,
+    "drive": "voice"
+   },
+   {
+    "part": "head",
+    "axis": "x",
+    "degrees": -6,
+    "drive": "voice"
+   },
+   {
+    "part": "ear_l",
+    "axis": "z",
+    "degrees": -28,
+    "drive": "lift"
+   },
+   {
+    "part": "ear_r",
+    "axis": "z",
+    "degrees": 28,
+    "drive": "lift"
+   },
+   {
+    "part": "tail",
+    "axis": "z",
+    "degrees": 18,
+    "drive": "idle",
+    "speed": 5
+   },
+   {
+    "part": "head",
+    "axis": "y",
+    "degrees": 14,
+    "drive": "idle",
+    "speed": 0.5
+   },
+   {
+    "part": "head",
+    "axis": "z",
+    "degrees": 12,
+    "drive": "listen"
+   }
+  ]
+ },
+ "sound": {
+  "mode": "animal",
+  "call": "bark",
+  "times": 2
+ },
+ "repeats_voice": false
+}

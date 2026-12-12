@@ -1,0 +1,23 @@
+{
+ "title": "Two-wheel robot car: install guide",
+ "goal": "A small two-wheel robot car that drives forward, turns and stops on its own.",
+ "body": {
+  "name": "2WD acrylic robot car chassis",
+  "cavity_mm": [
+   150,
+   210,
+   95
+  ],
+  "measured": false,
+  "wheel_mm": 65,
+  "why": "Floor plate, two TT motors with 65 mm wheels and a caster. Common kit.",
+  "shell": true,
+  "shell_name": "clip-on car shell",
+  "color": "#d8362e"
+ },
+ "circuit_file": "../../bench-wiring-guide/examples/robot-car.json",
+ "motion": [
+  "Two gear motors drive the rear wheels. Both forward: it drives straight. One forward and one back: it turns on the spot.",
+  "A ball caster at the front lets it turn freely."
+ ]
+}

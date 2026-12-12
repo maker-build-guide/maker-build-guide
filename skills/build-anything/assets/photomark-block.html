@@ -1,0 +1,147 @@
+<style>
+/* Photo with marks: take a photo, circle or tap the part you mean, add more photos, then ask */
+.pmov{position:fixed;inset:0;z-index:80;background:#05070a;color:#fff;display:flex;flex-direction:column;font:15px/1.4 Inter,system-ui,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.pmov[hidden]{display:none}
+.pmstrip{flex:0 0 auto;display:flex;gap:8px;padding:10px 12px 6px;overflow-x:auto;align-items:center}
+.pmth{position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:10px;overflow:hidden;border:2px solid #334155;padding:0;background:#000;cursor:pointer}
+.pmth.on{border-color:#a5b4fc}
+.pmth.mk::after{content:"";position:absolute;left:4px;bottom:4px;width:10px;height:10px;border-radius:50%;border:2px solid #ff2d2d;background:rgba(0,0,0,.5)}
+.pmth img{width:100%;height:100%;object-fit:cover;display:block}
+.pmadd{position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:10px;border:2px dashed #475569;display:flex;align-items:center;justify-content:center;font-size:26px;color:#cbd5e1;cursor:pointer}
+.pmadd input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.pmadd[hidden]{display:none}
+.pmcount{font-size:12.5px;color:#94a3b8;white-space:nowrap;padding-left:2px}
+.pmview{position:relative;flex:1 1 auto;min-height:0;touch-action:none;background:#000}
+.pmview canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.pmhint{position:absolute;left:10px;right:10px;bottom:8px;text-align:center;pointer-events:none;font-size:13px;color:#e5e7eb;text-shadow:0 1px 3px #000}
+.pmtools{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.pmtools button{min-height:40px;border:0;border-radius:10px;background:rgba(17,24,39,.85);color:#fff;font:700 13.5px/1 Inter,system-ui,sans-serif;padding:0 12px;cursor:pointer}
+.pmtools button:disabled{opacity:.4}
+.pmbot{flex:0 0 auto;padding:10px 12px;background:#0b0f15;border-top:1px solid #1f2937;display:flex;flex-direction:column;gap:8px}
+.pmbot textarea{width:100%;box-sizing:border-box;min-height:52px;max-height:120px;border-radius:12px;border:1px solid #334155;background:#111827;color:#fff;padding:10px;font:15px/1.4 Inter,system-ui,sans-serif;resize:vertical}
+.pmrow{display:flex;gap:8px}
+.pmrow button{flex:1 1 auto;min-height:46px;border:1px solid #334155;border-radius:12px;background:#111827;color:#fff;font:700 14px/1 Inter,system-ui,sans-serif;cursor:pointer;padding:0 12px}
+.pmrow .main{background:linear-gradient(135deg,#4f46e5,#0e7490);border:0;flex:2 1 auto}
+.pmrow button[hidden]{display:none}
+.pmrow button:disabled{opacity:.45}
+.pmov button:focus-visible,.pmadd:focus-within{outline:2px solid #a5b4fc;outline-offset:2px}
+.pmnote{font-size:12px;color:#94a3b8;margin:0}
+body.pmopen{overflow:hidden}
+#asklog .smstrip{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 6px}
+#asklog .smstrip img{width:72px;height:72px;object-fit:cover;margin:0;border-radius:10px}
+</style>
+<script>
+(function(){
+  // The Photo button opens the camera; the photo then opens here so the viewer can circle or tap what they mean.
+  // Needs the Ask box hook set up in makeAssist(): window.mbgSendMarked({question, frames, note}).
+  var camIn = document.getElementById('guidefile'); if(!camIn || !document.getElementById('asklog')) return;
+  var MAXP = 6, LONG = 1568;
+  var ov = document.createElement('div'); ov.className = 'pmov'; ov.hidden = true; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Mark your photo');
+  ov.innerHTML =
+    '<div class="pmstrip"><span class="pmthumbs" style="display:contents"></span>'
+    + '<label class="pmadd" title="Add another photo" aria-label="Add another photo">+<input type="file" accept="image/*" capture="environment"></label><span class="pmcount"></span></div>'
+    + '<div class="pmview"><canvas aria-label="Your photo. Draw a circle around a part, or tap it, to point at it."></canvas>'
+    + '<div class="pmtools"><button type="button" data-pm="undo">Undo</button><button type="button" data-pm="clear">Clear</button><button type="button" data-pm="del">Remove photo</button></div>'
+    + '<div class="pmhint">Draw a circle around the part you mean, or tap it.</div></div>'
+    + '<div class="pmbot"><label for="pmq" style="position:absolute;left:-9999px">Your question</label>'
+    + '<textarea id="pmq" rows="2" placeholder="What is the problem? For example: is this wire on the right pin?"></textarea>'
+    + '<div class="pmrow"><button type="button" data-pm="talk" hidden>Speak</button><button type="button" data-pm="send" class="main">Send to Claude</button><button type="button" data-pm="close">Cancel</button></div>'
+    + '<p class="pmnote">Tip: to talk instead of typing, tap the microphone on your keyboard.</p></div>';
+  document.body.appendChild(ov);
+  function P(n){ return ov.querySelector('[data-pm="'+n+'"]'); }
+  var cv = ov.querySelector('canvas'), cx = cv.getContext('2d'), thumbs = ov.querySelector('.pmthumbs'), addL = ov.querySelector('.pmadd'), addIn = addL.querySelector('input'),
+      count = ov.querySelector('.pmcount'), hint = ov.querySelector('.pmhint'), qEl = ov.querySelector('#pmq');
+  var photos = [], cur = 0, stroke = null, talking = false;
+
+  function load(file, cb){
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function(){ try{ var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, LONG/Math.max(w, h)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w*k)); c.height = Math.max(1, Math.round(h*k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); cb(c); }
+      catch(e){ URL.revokeObjectURL(url); cb(null); } };
+    img.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
+    img.src = url;
+  }
+  function add(file){
+    if(photos.length >= MAXP) return;
+    load(file, function(c){ if(!c){ hint.textContent = 'That photo could not be opened. Try again.'; return; }
+      photos.push({c:c, strokes:[]}); cur = photos.length - 1; strip(); size(); draw(); });
+  }
+  // ---------- Drawing, stored in photo pixels so it survives resizing ----------
+  function fit(){ var p = photos[cur], r = cv.getBoundingClientRect(); if(!p) return null; var s = Math.min(r.width/p.c.width, r.height/p.c.height);
+    return {s:s, ox:(r.width - p.c.width*s)/2, oy:(r.height - p.c.height*s)/2}; }
+  function size(){ var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.max(1, Math.round(r.width*d)); cv.height = Math.max(1, Math.round(r.height*d)); cx.setTransform(d, 0, 0, d, 0, 0); }
+  function mark(g, p, s, k, ox, oy){ // k: photo px -> target px
+    var L = Math.max(p.c.width, p.c.height); g.save(); g.strokeStyle = '#ff2d2d'; g.fillStyle = '#ff2d2d'; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.lineWidth = Math.max(3, L/220*k); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = Math.max(2, L/500*k);
+    if(s.tap){ var a = s.pts[0], R = L/24*k; g.beginPath(); g.arc(ox + a.x*k, oy + a.y*k, R, 0, Math.PI*2); g.stroke(); g.beginPath(); g.arc(ox + a.x*k, oy + a.y*k, Math.max(3, R/6), 0, Math.PI*2); g.fill(); }
+    else { g.beginPath(); s.pts.forEach(function(q, i){ var x = ox + q.x*k, y = oy + q.y*k; if(i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); }
+    g.restore();
+  }
+  function draw(){
+    var r = cv.getBoundingClientRect(); cx.clearRect(0, 0, r.width, r.height); var p = photos[cur], f = fit(); if(!p || !f) return;
+    cx.drawImage(p.c, f.ox, f.oy, p.c.width*f.s, p.c.height*f.s);
+    p.strokes.concat(stroke ? [stroke] : []).forEach(function(s){ mark(cx, p, s, f.s, f.ox, f.oy); });
+    P('undo').disabled = !p.strokes.length; P('clear').disabled = !p.strokes.length;
+  }
+  function pt(e){ var r = cv.getBoundingClientRect(), f = fit(); return {x:(e.clientX - r.left - f.ox)/f.s, y:(e.clientY - r.top - f.oy)/f.s}; }
+  cv.addEventListener('pointerdown', function(e){ if(!photos[cur]) return; e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} stroke = {pts:[pt(e)]}; draw(); });
+  cv.addEventListener('pointermove', function(e){ if(!stroke) return; e.preventDefault(); stroke.pts.push(pt(e)); draw(); });
+  function up(){ if(!stroke) return; var p = photos[cur], a = stroke.pts[0], span = 0, f = fit();
+    stroke.pts.forEach(function(q){ span = Math.max(span, Math.abs(q.x - a.x) + Math.abs(q.y - a.y)); });
+    if(span*f.s < 14){ stroke.tap = true; stroke.pts = [a]; } p.strokes.push(stroke); stroke = null; strip(); draw();
+    hint.textContent = 'Marked. Draw more, add another photo with +, or type your question and send.'; }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+  function strip(){
+    thumbs.innerHTML = '';
+    photos.forEach(function(p, i){ var b = document.createElement('button'); b.type = 'button'; b.className = 'pmth' + (i === cur ? ' on' : '') + (p.strokes.length ? ' mk' : '');
+      b.setAttribute('aria-label', 'Photo ' + (i+1) + (p.strokes.length ? ', marked' : '')); var im = document.createElement('img'); im.alt = ''; im.src = p.c.toDataURL('image/jpeg', 0.5);
+      b.appendChild(im); b.addEventListener('click', function(){ cur = i; strip(); draw(); }); thumbs.appendChild(b); });
+    addL.hidden = photos.length >= MAXP; count.textContent = photos.length + ' of ' + MAXP;
+    P('del').disabled = !photos.length; P('send').disabled = !photos.length;
+  }
+  function open(file){
+    photos = []; cur = 0; stroke = null; qEl.value = (document.getElementById('askin') || {}).value || '';
+    ov.hidden = false; document.body.classList.add('pmopen'); hint.textContent = 'Draw a circle around the part you mean, or tap it.';
+    P('talk').hidden = !window.mbgDict; strip(); requestAnimationFrame(function(){ size(); draw(); }); add(file);
+  }
+  function close(){ stopTalk(); window.__mbgRec = null; ov.hidden = true; document.body.classList.remove('pmopen'); photos = []; }
+  function send(){
+    if(!photos.length || !window.mbgSendMarked) return;
+    var blobs = [], marked = [], left = photos.length;
+    photos.forEach(function(p, i){ var c = document.createElement('canvas'); c.width = p.c.width; c.height = p.c.height; var g = c.getContext('2d'); g.drawImage(p.c, 0, 0);
+      p.strokes.forEach(function(s){ mark(g, p, s, 1, 0, 0); }); if(p.strokes.length) marked.push(i + 1);
+      c.toBlob(function(b){ blobs[i] = b; if(--left === 0) go(); }, 'image/jpeg', 0.85); });
+    function go(){
+      blobs = blobs.filter(Boolean); if(!blobs.length) return;
+      var n = blobs.length, guide = document.getElementById('guidego') && /Stop/.test(document.getElementById('guidego').textContent);
+      var note = '\n\n[MARKED PHOTO' + (n > 1 ? 'S: ' + n + ' photos' : ': 1 photo') + ' of the viewer\'s real build' + (n > 1 ? ', in the order taken' : '') + '. '
+        + (marked.length ? 'Red circles, lines and ring-with-dot tap marks on ' + (n > 1 ? 'photo ' + marked.join(', ') : 'the photo') + ' were drawn by the viewer to point at exactly what they mean; they are not part of the build. Answer about the marked parts first. ' : 'The viewer did not mark anything. ')
+        + 'You see still photos only: if movement, a sound or a blinking light matters, say what you could not tell and how to check it.]';
+      var q = qEl.value.trim() || (guide ? 'This is what I am working on now. Does it look right, and what should I do next?' : 'Please check this photo of my build. Does it look right?');
+      if(window.mbgSendMarked({question:q, frames:blobs, note:note}) === false){ hint.textContent = 'Claude is still answering your last question. Wait a moment, then tap Send again.'; return; }
+      var ai = document.getElementById('askin'); if(ai) ai.value = ''; close();
+    }
+  }
+  // ---------- Optional: Claude's dictation, when the page has it ----------
+  function stopTalk(){ if(talking && window.mbgDict){ try{ window.mbgDict.stop().catch(function(){}); }catch(e){} } talking = false; }
+  P('talk').addEventListener('click', function(){
+    if(talking){ stopTalk(); return; } var keep = qEl.value.trim();
+    window.__mbgRec = {partial:function(t){ qEl.value = (keep ? keep + ' ' : '') + t; }, final:function(t){ keep = (keep ? keep + ' ' : '') + t; qEl.value = keep; },
+      state:function(s){ talking = (s === 'listening'); P('talk').textContent = talking ? 'Stop' : 'Speak'; if(!talking) window.__mbgRec = null; }};
+    try{ window.mbgDict.start().catch(function(){ window.__mbgRec = null; }); }catch(e){ window.__mbgRec = null; }
+  });
+
+  camIn.addEventListener('change', function(){ var f = camIn.files && camIn.files[0]; camIn.value = ''; if(f) open(f); });
+  addIn.addEventListener('change', function(){ var f = addIn.files && addIn.files[0]; addIn.value = ''; if(f) add(f); });
+  P('undo').addEventListener('click', function(){ var p = photos[cur]; if(p && p.strokes.length){ p.strokes.pop(); strip(); draw(); } });
+  P('clear').addEventListener('click', function(){ var p = photos[cur]; if(p){ p.strokes = []; strip(); draw(); } });
+  P('del').addEventListener('click', function(){ if(!photos.length) return; photos.splice(cur, 1); cur = Math.max(0, Math.min(cur, photos.length - 1)); strip(); draw();
+    if(!photos.length) hint.textContent = 'Add a photo with + to carry on, or tap Cancel.'; });
+  P('send').addEventListener('click', send);
+  P('close').addEventListener('click', close);
+  window.addEventListener('resize', function(){ if(!ov.hidden){ size(); draw(); } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !ov.hidden) close(); });
+})();
+</script>

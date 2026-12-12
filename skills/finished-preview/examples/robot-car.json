@@ -1,0 +1,262 @@
+{
+ "kind": "vehicle",
+ "title": "Two-wheel robot car: finished preview",
+ "creature": "Robot car",
+ "goal": "A small two-wheel robot car that drives forward, turns and stops on its own.",
+ "body_note": "The car is an original illustration of a generic two-wheel robot car shell, not a copy of any product.",
+ "sound": {
+  "mode": "machine",
+  "call": "none"
+ },
+ "drive": {
+  "pattern": [
+   [
+    "forward",
+    1.0
+   ],
+   [
+    "left",
+    1.0
+   ],
+   [
+    "right",
+    1.0
+   ],
+   [
+    "backward",
+    1.0
+   ]
+  ],
+  "speed_mm_s": 350
+ },
+ "model": {
+  "stand": "ground",
+  "parts": [
+   {
+    "id": "body",
+    "shape": "box",
+    "size": [
+     150,
+     4,
+     210
+    ],
+    "pos": [
+     0,
+     20,
+     0
+    ],
+    "color": "#1d2026",
+    "finish": "smooth"
+   },
+   {
+    "id": "shell",
+    "shape": "box",
+    "size": [
+     136,
+     64,
+     214
+    ],
+    "pos": [
+     0,
+     34,
+     4
+    ],
+    "color": "#d8362e",
+    "finish": "shiny",
+    "parent": "body"
+   },
+   {
+    "id": "cabin",
+    "shape": "box",
+    "size": [
+     112,
+     24,
+     96
+    ],
+    "pos": [
+     0,
+     43,
+     -6
+    ],
+    "color": "#26303c",
+    "finish": "shiny",
+    "parent": "shell"
+   },
+   {
+    "id": "bumper",
+    "shape": "box",
+    "size": [
+     140,
+     10,
+     8
+    ],
+    "pos": [
+     0,
+     -24,
+     111
+    ],
+    "color": "#1d2026",
+    "finish": "smooth",
+    "parent": "shell"
+   },
+   {
+    "id": "light_r",
+    "shape": "ellipsoid",
+    "size": [
+     18,
+     12,
+     6
+    ],
+    "pos": [
+     -42,
+     4,
+     108
+    ],
+    "color": "#fff4c8",
+    "finish": "shiny",
+    "parent": "shell"
+   },
+   {
+    "id": "light_l",
+    "shape": "ellipsoid",
+    "size": [
+     18,
+     12,
+     6
+    ],
+    "pos": [
+     42,
+     4,
+     108
+    ],
+    "color": "#fff4c8",
+    "finish": "shiny",
+    "parent": "shell"
+   },
+   {
+    "id": "wheel_r",
+    "shape": "cylinder",
+    "size": [
+     65,
+     26,
+     65
+    ],
+    "pos": [
+     -88,
+     12.5,
+     -88
+    ],
+    "color": "#16171a",
+    "finish": "rubber",
+    "parent": "body",
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   },
+   {
+    "id": "wheel_l",
+    "shape": "cylinder",
+    "size": [
+     65,
+     26,
+     65
+    ],
+    "pos": [
+     88,
+     12.5,
+     -88
+    ],
+    "color": "#16171a",
+    "finish": "rubber",
+    "parent": "body",
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   },
+   {
+    "id": "hub_r",
+    "shape": "cylinder",
+    "size": [
+     34,
+     28,
+     34
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "color": "#f2c81c",
+    "finish": "shiny",
+    "parent": "wheel_r"
+   },
+   {
+    "id": "hub_l",
+    "shape": "cylinder",
+    "size": [
+     34,
+     28,
+     34
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "color": "#f2c81c",
+    "finish": "shiny",
+    "parent": "wheel_l"
+   },
+   {
+    "id": "caster_mount",
+    "shape": "cylinder",
+    "size": [
+     16,
+     10,
+     16
+    ],
+    "pos": [
+     0,
+     -6,
+     89
+    ],
+    "color": "#9aa0a6",
+    "finish": "shiny",
+    "parent": "body"
+   },
+   {
+    "id": "caster",
+    "shape": "ellipsoid",
+    "size": [
+     14,
+     14,
+     14
+    ],
+    "pos": [
+     0,
+     -7,
+     0
+    ],
+    "color": "#c9ced4",
+    "finish": "metal",
+    "parent": "caster_mount"
+   }
+  ],
+  "joints": [
+   {
+    "part": "wheel_r",
+    "axis": "x",
+    "drive": "spin"
+   },
+   {
+    "part": "wheel_l",
+    "axis": "x",
+    "drive": "spin"
+   }
+  ]
+ }
+}

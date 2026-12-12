@@ -1,0 +1,533 @@
+{
+ "title": "UNO R4 WiFi obstacle car: wiring guide",
+ "goal": "A two-wheel robot car that drives around on its own and turns away before it hits anything.",
+ "board": "arduino-uno-r4",
+ "power_label": "5V USB power bank (Uno R4 only)",
+ "parts": [
+  {
+   "name": "Arduino UNO R4 WiFi",
+   "why": "The brain: reads the distance sensor and drives the motors. Starts in a second, no operating system.",
+   "buy": "Arduino UNO R4 WiFi ABX00087",
+   "check": "The R4 WiFi (USB-C socket, red LED grid on the board), not the older Uno R3."
+  },
+  {
+   "name": "HC-SR04 ultrasonic distance sensor",
+   "why": "Measures the distance to whatever is in front. Its 5V signals suit the Uno R4."
+  },
+  {
+   "name": "TB6612FNG motor driver board",
+   "why": "Lets the Uno R4's small signals switch the motors' bigger current, in both directions."
+  },
+  {
+   "name": "2 x TT gear motors with wheels",
+   "why": "Drive the car. Yellow 3-6V hobby motors."
+  },
+  {
+   "name": "4 x AA battery holder with switch",
+   "why": "Powers the motors on their own, so they never pull power from the Uno R4."
+  },
+  {
+   "name": "4 x AA batteries (alkaline)",
+   "why": "Go in the battery holder: the holder comes empty.",
+   "buy": false,
+   "note": "Any supermarket or hardware store: four fresh alkaline AA batteries."
+  },
+  {
+   "name": "Full-size breadboard (830 holes) and jumper wires",
+   "why": "Test everything before it goes onto the car."
+  },
+  {
+   "name": "Small USB power bank and a USB-C data cable",
+   "why": "Uploads the code from your computer, then powers the Uno R4 on the move.",
+   "buy": "USB-C data cable"
+  }
+ ],
+ "place": [
+  {
+   "id": "sonar",
+   "type": "module",
+   "col": 12,
+   "label": "Distance sensor",
+   "pins": [
+    "VCC",
+    "TRIG",
+    "ECHO",
+    "GND"
+   ],
+   "roles": {
+    "VCC": "power",
+    "TRIG": "signal",
+    "ECHO": "signal",
+    "GND": "gnd"
+   },
+   "max_v": {
+    "VCC": 5.5
+   },
+   "color": "blue",
+   "ma": 15,
+   "metal": true,
+   "tall": 12
+  },
+  {
+   "id": "drv",
+   "type": "module",
+   "col": 25,
+   "label": "Motor driver",
+   "pins": [
+    "VM",
+    "VCC",
+    "GND",
+    "AO1",
+    "AO2",
+    "BO2",
+    "BO1",
+    "GND2",
+    "PWMA",
+    "AIN2",
+    "AIN1",
+    "STBY",
+    "BIN1",
+    "BIN2",
+    "PWMB",
+    "GND3"
+   ],
+   "roles": {
+    "VM": "power",
+    "VCC": "power",
+    "GND": "gnd",
+    "AO1": "load",
+    "AO2": "load",
+    "BO2": "load",
+    "BO1": "load",
+    "GND2": "free",
+    "PWMA": "signal",
+    "AIN2": "signal",
+    "AIN1": "signal",
+    "STBY": "signal",
+    "BIN1": "signal",
+    "BIN2": "signal",
+    "PWMB": "signal",
+    "GND3": "free"
+   },
+   "max_v": {
+    "VCC": 5.5,
+    "VM": 13.5
+   },
+   "color": "red",
+   "ma": 5,
+   "rows": 2,
+   "row_gap": 0.5
+  },
+  {
+   "id": "batt",
+   "type": "device",
+   "label": "AA battery pack (6V)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "source:6",
+    "-": "gnd"
+   },
+   "shape": "battery",
+   "size": [
+    56,
+    16,
+    30
+   ],
+   "max_a": 2.5
+  },
+  {
+   "id": "ml",
+   "type": "device",
+   "label": "Left motor",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 1000,
+   "size": [
+    64,
+    22,
+    22
+   ]
+  },
+  {
+   "id": "mr",
+   "type": "device",
+   "label": "Right motor",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 1000,
+   "size": [
+    64,
+    22,
+    22
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Ground to the bottom rail",
+   "color": "black",
+   "text": "Uno R4 GND (the one beside VIN) to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "board": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "5V to the bottom rail",
+   "color": "red",
+   "text": "Uno R4 5V to the bottom 5V rail. It feeds the sensor and the driver's logic side.",
+   "wires": [
+    {
+     "from": {
+      "board": "5V"
+     },
+     "to": {
+      "rail": "5V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver logic power",
+   "color": "red",
+   "text": "Bottom 5V rail to driver VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "5V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver ground",
+   "color": "black",
+   "text": "Driver GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver switched on",
+   "color": "red",
+   "text": "Bottom 5V rail to driver STBY. This keeps the driver awake.",
+   "wires": [
+    {
+     "from": {
+      "rail": "5V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "STBY"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor direction A",
+   "color": "green",
+   "text": "Uno R4 D7 to driver AIN1.",
+   "wires": [
+    {
+     "from": {
+      "board": "D7"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor direction B",
+   "color": "blue",
+   "text": "Uno R4 D8 to driver AIN2.",
+   "wires": [
+    {
+     "from": {
+      "board": "D8"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor speed",
+   "color": "yellow",
+   "text": "Uno R4 D5 to driver PWMA. D5 can give PWM, which sets the left motor's speed.",
+   "wires": [
+    {
+     "from": {
+      "board": "D5"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMA"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor direction A",
+   "color": "green",
+   "text": "Uno R4 D9 to driver BIN1.",
+   "wires": [
+    {
+     "from": {
+      "board": "D9"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor direction B",
+   "color": "blue",
+   "text": "Uno R4 D10 to driver BIN2.",
+   "wires": [
+    {
+     "from": {
+      "board": "D10"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor speed",
+   "color": "yellow",
+   "text": "Uno R4 D6 to driver PWMB. D6 can give PWM too.",
+   "wires": [
+    {
+     "from": {
+      "board": "D6"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMB"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor power",
+   "color": "red",
+   "text": "Bottom 5V rail to the distance sensor's VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "5V"
+     },
+     "to": {
+      "part": "sonar",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor ground",
+   "color": "black",
+   "text": "Distance sensor GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "sonar",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor trigger",
+   "color": "purple",
+   "text": "Uno R4 D3 to the distance sensor's TRIG pin.",
+   "wires": [
+    {
+     "from": {
+      "board": "D3"
+     },
+     "to": {
+      "part": "sonar",
+      "pin": "TRIG"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor echo",
+   "color": "teal",
+   "text": "Uno R4 D4 to the distance sensor's ECHO pin. Its 5V echo is fine for the Uno R4.",
+   "wires": [
+    {
+     "from": {
+      "board": "D4"
+     },
+     "to": {
+      "part": "sonar",
+      "pin": "ECHO"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor",
+   "color": "orange",
+   "text": "Driver AO1 to the left motor's red wire, AO2 to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO1"
+     },
+     "to": {
+      "part": "ml",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO2"
+     },
+     "to": {
+      "part": "ml",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor",
+   "color": "orange",
+   "text": "Driver BO1 to the right motor's red wire, BO2 to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO1"
+     },
+     "to": {
+      "part": "mr",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO2"
+     },
+     "to": {
+      "part": "mr",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Battery ground joins the Uno R4's",
+   "color": "black",
+   "text": "Battery pack black wire to the bottom ground rail. The Uno R4 and the battery must share ground or the motors won't respond.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "-"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Motor power (last)",
+   "color": "red",
+   "text": "With the battery switch OFF, battery pack red wire to driver VM. Never connect it to the 5V rail or the Uno R4.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "+"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VM"
+     }
+    }
+   ]
+  }
+ ],
+ "extra_checks": [
+  {
+   "status": "watch",
+   "text": "Lift the car so the wheels spin freely the first time you run the sketch."
+  },
+  {
+   "status": "watch",
+   "text": "If a wheel turns the wrong way, swap that motor's two wires at the driver."
+  }
+ ],
+ "code_intro": "Drives forward. When something is closer than 20 cm it stops, backs up a little and turns right on the spot, then carries on.",
+ "install": [
+  "Boards Manager (the second icon on the left): search UNO R4 and install \"Arduino UNO R4 Boards\".",
+  "Tools > Board: \"Arduino UNO R4 WiFi\".",
+  "Tools > Port: the port that appears when you plug the Uno R4 in (on Windows a COM port)."
+ ],
+ "code": "// Obstacle car: drives forward and turns away from anything closer than 20 cm.\nconst int PWMA = 5;    // left motor speed\nconst int AIN1 = 7;\nconst int AIN2 = 8;\nconst int PWMB = 6;    // right motor speed\nconst int BIN1 = 9;\nconst int BIN2 = 10;\nconst int TRIG = 3;    // distance sensor\nconst int ECHO = 4;\nconst int SPEED = 160; // 0 to 255\nconst int NEAR_CM = 20;\n\nvoid motor(int pwm, int in1, int in2, int speed) {\n  digitalWrite(in1, speed > 0 ? HIGH : LOW);\n  digitalWrite(in2, speed < 0 ? HIGH : LOW);\n  analogWrite(pwm, abs(speed));\n}\n\nvoid drive(int left, int right) {\n  motor(PWMA, AIN1, AIN2, left);\n  motor(PWMB, BIN1, BIN2, right);\n}\n\nlong distanceCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long us = pulseIn(ECHO, HIGH, 30000);   // no echo within 30 ms: nothing near\n  return us == 0 ? 999 : us / 58;\n}\n\nvoid setup() {\n  pinMode(PWMA, OUTPUT); pinMode(AIN1, OUTPUT); pinMode(AIN2, OUTPUT);\n  pinMode(PWMB, OUTPUT); pinMode(BIN1, OUTPUT); pinMode(BIN2, OUTPUT);\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n  delay(2000);                            // two seconds to put it down\n}\n\nvoid loop() {\n  if (distanceCm() < NEAR_CM) {\n    drive(0, 0);            delay(200);   // stop\n    drive(-SPEED, -SPEED);  delay(400);   // back up a little\n    drive(SPEED, -SPEED);   delay(450);   // turn right on the spot\n  } else {\n    drive(SPEED, SPEED);                  // forward\n  }\n  delay(50);\n}\n",
+ "code_note": "Nothing moves? Check the battery switch is on, STBY is on 5V, and the battery black wire is on the ground rail."
+}

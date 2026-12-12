@@ -1,0 +1,431 @@
+{
+ "title": "Wi-Fi plant waterer: wiring guide",
+ "goal": "Water my plant when the soil is dry, show the soil reading on a small screen, and show whether it is on Wi-Fi",
+ "board": "pico-w",
+ "wifi": true,
+ "power_label": "5V USB supply or power bank (Pico)",
+ "parts": [
+  {
+   "name": "Raspberry Pi Pico 2 W with headers (or Pico WH)",
+   "why": "The brain: reads the sensor, runs the pump, joins your Wi-Fi.",
+   "check": "The version with header pins already soldered on, and \"W\" in the name for Wi-Fi."
+  },
+  {
+   "name": "Capacitive soil moisture sensor v1.2",
+   "why": "Measures how wet the soil is, without bare metal that corrodes."
+  },
+  {
+   "name": "SSD1306 OLED display, 128 x 64, I2C (4 pins)",
+   "why": "Shows the soil reading and the Wi-Fi status."
+  },
+  {
+   "name": "MOSFET switch module (D4184 or IRLZ44N type, 3.3V logic)",
+   "why": "Lets the Pico switch the pump's bigger current."
+  },
+  {
+   "name": "Small 5V submersible water pump with tubing",
+   "why": "Moves water from a jar to the plant."
+  },
+  {
+   "name": "5V 2A USB adapter with a USB-to-screw-terminal lead",
+   "why": "Powers the pump on its own, so it never pulls power from the Pico."
+  },
+  {
+   "name": "Full-size breadboard (830 holes) and jumper wires",
+   "why": "Test everything before it goes into a case."
+  },
+  {
+   "name": "5V USB supply or power bank, and a micro-USB data cable",
+   "why": "Powers the Pico and uploads the sketch."
+  }
+ ],
+ "place": [
+  {
+   "id": "soil",
+   "type": "module",
+   "col": 27,
+   "label": "Soil sensor",
+   "pins": [
+    "GND",
+    "VCC",
+    "AOUT"
+   ],
+   "roles": {
+    "GND": "gnd",
+    "VCC": "power",
+    "AOUT": "analog"
+   },
+   "max_v": {
+    "VCC": 5.5
+   },
+   "color": "black",
+   "ma": 5
+  },
+  {
+   "id": "oled",
+   "type": "module",
+   "col": 40,
+   "label": "OLED screen",
+   "pins": [
+    "GND",
+    "VCC",
+    "SCL",
+    "SDA"
+   ],
+   "roles": {
+    "GND": "gnd",
+    "VCC": "power",
+    "SCL": "signal",
+    "SDA": "signal"
+   },
+   "color": "blue",
+   "ma": 20
+  },
+  {
+   "id": "fet",
+   "type": "device",
+   "label": "MOSFET module",
+   "pins": [
+    "TRIG",
+    "GND",
+    "VIN+",
+    "VIN-",
+    "OUT+",
+    "OUT-"
+   ],
+   "roles": {
+    "TRIG": "signal",
+    "GND": "gnd",
+    "VIN+": "power",
+    "VIN-": "gnd",
+    "OUT+": "load",
+    "OUT-": "load"
+   },
+   "joined": [
+    [
+     "GND",
+     "VIN-"
+    ]
+   ],
+   "max_v": {
+    "VIN+": 24
+   },
+   "size": [
+    34,
+    12,
+    17
+   ],
+   "color": "blue",
+   "ma": 0
+  },
+  {
+   "id": "psu",
+   "type": "device",
+   "label": "Pump supply (5V USB)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "source:5",
+    "-": "gnd"
+   },
+   "size": [
+    40,
+    14,
+    24
+   ],
+   "max_a": 2
+  },
+  {
+   "id": "pump",
+   "type": "device",
+   "label": "Water pump",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "pump",
+   "from": "psu",
+   "ma": 300,
+   "size": [
+    45,
+    24,
+    24
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Soil reading",
+   "color": "yellow",
+   "text": "Pico GP26 to the soil sensor's AOUT pin. GP26 is one of the Pico's three analogue inputs (A0 in the sketch).",
+   "wires": [
+    {
+     "from": {
+      "board": "GP26"
+     },
+     "to": {
+      "part": "soil",
+      "pin": "AOUT"
+     }
+    }
+   ]
+  },
+  {
+   "title": "3.3V to the top rail",
+   "color": "orange",
+   "text": "Pico 3V3 to the top 3.3V rail. It feeds the sensor and the screen.",
+   "wires": [
+    {
+     "from": {
+      "board": "3V3"
+     },
+     "to": {
+      "rail": "3.3V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Ground to the bottom rail",
+   "color": "black",
+   "text": "Pico GND (pin 3, the third pin from the USB end) to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "board": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor power",
+   "color": "orange",
+   "text": "Top 3.3V rail to the soil sensor's VCC. Powered from 3.3V its reading stays within what the Pico can measure.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "soil",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor ground",
+   "color": "black",
+   "text": "Soil sensor GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "soil",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Screen power",
+   "color": "orange",
+   "text": "Top 3.3V rail to the screen's VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "oled",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Screen ground",
+   "color": "black",
+   "text": "Screen GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "oled",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Screen clock",
+   "color": "yellow",
+   "text": "Pico GP5 to the screen's SCL pin. GP5 is the Pico's usual I2C clock.",
+   "wires": [
+    {
+     "from": {
+      "board": "GP5"
+     },
+     "to": {
+      "part": "oled",
+      "pin": "SCL"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Screen data",
+   "color": "blue",
+   "text": "Pico GP4 to the screen's SDA pin. GP4 is the Pico's usual I2C data line.",
+   "wires": [
+    {
+     "from": {
+      "board": "GP4"
+     },
+     "to": {
+      "part": "oled",
+      "pin": "SDA"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump switch signal",
+   "color": "green",
+   "text": "Pico GP15 to the MOSFET module's TRIG (or PWM) terminal.",
+   "wires": [
+    {
+     "from": {
+      "board": "GP15"
+     },
+     "to": {
+      "part": "fet",
+      "pin": "TRIG"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump switch ground",
+   "color": "black",
+   "text": "MOSFET module GND to the bottom ground rail. This joins the pump supply's ground to the Pico's.",
+   "wires": [
+    {
+     "from": {
+      "part": "fet",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump",
+   "color": "red",
+   "text": "MOSFET module OUT+ to the pump's red wire, OUT- to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "fet",
+      "pin": "OUT+"
+     },
+     "to": {
+      "part": "pump",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "fet",
+      "pin": "OUT-"
+     },
+     "to": {
+      "part": "pump",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump supply ground",
+   "color": "black",
+   "text": "Pump supply black (-) wire to the MOSFET module's VIN- terminal.",
+   "wires": [
+    {
+     "from": {
+      "part": "psu",
+      "pin": "-"
+     },
+     "to": {
+      "part": "fet",
+      "pin": "VIN-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump supply (last)",
+   "color": "red",
+   "text": "With the pump supply unplugged, its red (+) wire to the MOSFET module's VIN+ terminal. Never connect it to the Pico or the rails.",
+   "wires": [
+    {
+     "from": {
+      "part": "psu",
+      "pin": "+"
+     },
+     "to": {
+      "part": "fet",
+      "pin": "VIN+"
+     }
+    }
+   ]
+  }
+ ],
+ "extra_checks": [
+  {
+   "status": "watch",
+   "text": "Never run the pump dry: keep its inlet under water in the jar before you plug in the pump supply."
+  },
+  {
+   "status": "watch",
+   "text": "Keep the electronics above and away from the water jar and the plant pot. Push the soil sensor in only up to its line."
+  }
+ ],
+ "code_intro": "Reads the soil every 5 seconds. When it is dry it runs the pump for 3 seconds, then waits a minute for the water to soak in. The screen shows the reading and the Wi-Fi status.",
+ "install": [
+  "Add the Pico to the Arduino app: under File > Preferences, paste https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json into Additional boards manager URLs. Then in Boards Manager search pico and install \"Raspberry Pi Pico/RP2040/RP2350\" by Earle F. Philhower (not \"Arduino Mbed OS RP2040 Boards\").",
+  "Library Manager: install \"Adafruit SSD1306\" (say yes to \"Adafruit GFX Library\" too).",
+  "Tools > Board: \"Raspberry Pi Pico 2W\" or \"Raspberry Pi Pico W\", to match the name printed on your board. First upload: hold the BOOTSEL button while plugging in the USB cable, then pick \"UF2 Board\" under Tools > Port."
+ ],
+ "code": "// Plant waterer: reads the soil, waters when it is dry, shows it on the screen.\n#include <WiFi.h>\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nconst char* WIFI_NAME = \"your-wifi-name\";\nconst char* WIFI_PASSWORD = \"your-wifi-password\";\n\nconst int SOIL_PIN = A0;      // GP26: soil sensor AOUT (analogue input A0)\nconst int PUMP_PIN = 15;      // GP15: MOSFET module TRIG\nconst int DRY = 600;          // reading above this means dry soil: adjust after testing\nconst unsigned long WATER_MS = 3000;\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid show(const char* line1, int soil) {\n  screen.clearDisplay();\n  screen.setTextSize(1);\n  screen.setTextColor(SSD1306_WHITE);\n  screen.setCursor(0, 0);\n  screen.println(WiFi.status() == WL_CONNECTED ? \"Wi-Fi: connected\" : \"Wi-Fi: not connected\");\n  screen.print(\"Soil: \");\n  screen.println(soil);\n  screen.println(line1);\n  screen.display();\n}\n\nvoid setup() {\n  pinMode(PUMP_PIN, OUTPUT);\n  digitalWrite(PUMP_PIN, LOW);           // pump off\n  Wire.setSDA(4);                        // SDA on GP4\n  Wire.setSCL(5);                        // SCL on GP5\n  Wire.begin();\n  screen.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);\n}\n\nvoid loop() {\n  int soil = analogRead(SOIL_PIN);\n  if (soil > DRY) {\n    show(\"Dry: watering\", soil);\n    digitalWrite(PUMP_PIN, HIGH);\n    delay(WATER_MS);\n    digitalWrite(PUMP_PIN, LOW);\n    delay(60000);                        // let the water soak in before checking again\n  } else {\n    show(\"Moist: no water needed\", soil);\n    delay(5000);\n  }\n}\n",
+ "code_note": "Put your Wi-Fi name and password in the sketch before uploading. First upload: hold the Pico's BOOTSEL button while you plug in the USB cable. Dry soil reads higher numbers: note the reading in dry and in wet soil and set DRY between them.",
+ "libraries": [
+  "Adafruit SSD1306",
+  "Adafruit GFX Library"
+ ],
+ "tune": [
+  "Hold the soil sensor in the air and note the Soil number on the screen. Then put its tip in a glass of water and note that number. Open the code, set DRY to a number halfway between the two, and click Upload again."
+ ],
+ "works_when": "The screen shows the soil reading. Push the sensor into dry soil: within 5 seconds the pump runs for 3 seconds. In wet soil it stays off.",
+ "upload_power": "unplug the pump’s 5V USB adapter",
+ "run_power": "Unplug the Pico’s micro-USB cable from the computer and plug it into its 5V USB supply. Push the soil sensor into the soil, then plug in the pump’s 5V USB adapter."
+}

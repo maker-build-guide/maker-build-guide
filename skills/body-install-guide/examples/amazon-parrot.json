@@ -1,0 +1,585 @@
+{
+ "title": "Talking parrot: install guide",
+ "goal": "beak moves, wings move, realistic voice",
+ "body": {
+  "name": "Folkmanis Amazon Parrot hand puppet",
+  "cavity_mm": [
+   76,
+   63,
+   152
+  ],
+  "measured": false,
+  "why": "Beak and wings are made to move."
+ },
+ "servos": [
+  {
+   "label": "Beak servo",
+   "role": "top"
+  },
+  {
+   "label": "Left wing servo",
+   "role": "left"
+  },
+  {
+   "label": "Right wing servo",
+   "role": "right"
+  }
+ ],
+ "linkages": [
+  "Spine: a 6 mm rod comes up from the post through the puppet's hand opening. The three servos are fixed to it with small brackets or cable ties.",
+  "Beak: the servo arm pushes a stiff wire that ends in the lower beak, where a thumb would normally go.",
+  "Wings: each wing servo's arm is extended with a craft stick that slides into the wing, where fingers would normally go."
+ ],
+ "bench_url": "https://claude.ai/artifact/ERXTiSCCBGbV8V3cQEYKWQ",
+ "behaviour": "both",
+ "sound_file": "/home/pi/squawk.wav",
+ "model": {
+  "stand": "perch",
+  "parts": [
+   {
+    "id": "body",
+    "parent": null,
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     6,
+     0
+    ],
+    "size": [
+     94,
+     132,
+     104
+    ],
+    "color": "#3f9b3a",
+    "offset": [
+     0,
+     64,
+     2
+    ],
+    "rot": [
+     9,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "chest",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     58,
+     24
+    ],
+    "size": [
+     76,
+     104,
+     60
+    ],
+    "color": "#5cb04a"
+   },
+   {
+    "id": "thigh_l",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     -20,
+     12,
+     6
+    ],
+    "size": [
+     44,
+     40,
+     48
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "id": "thigh_r",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     20,
+     12,
+     6
+    ],
+    "size": [
+     44,
+     40,
+     48
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "id": "tail",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     22,
+     -30
+    ],
+    "size": [
+     48,
+     124,
+     18
+    ],
+    "color": "#2c7a2e",
+    "offset": [
+     0,
+     -52,
+     0
+    ],
+    "rot": [
+     24,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "tail_side_l",
+    "parent": "tail",
+    "shape": "ellipsoid",
+    "pos": [
+     -13,
+     -48,
+     3
+    ],
+    "size": [
+     26,
+     112,
+     14
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "id": "tail_side_r",
+    "parent": "tail",
+    "shape": "ellipsoid",
+    "pos": [
+     13,
+     -48,
+     3
+    ],
+    "size": [
+     26,
+     112,
+     14
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "id": "tail_tip",
+    "parent": "tail",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -100,
+     3
+    ],
+    "size": [
+     34,
+     30,
+     10
+    ],
+    "color": "#c8322b"
+   },
+   {
+    "id": "wing_l",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     -43,
+     98,
+     -2
+    ],
+    "size": [
+     22,
+     116,
+     76
+    ],
+    "color": "#2c7a2e",
+    "offset": [
+     -3,
+     -50,
+     -6
+    ],
+    "rot": [
+     16,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "wing_r",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     43,
+     98,
+     -2
+    ],
+    "size": [
+     22,
+     116,
+     76
+    ],
+    "color": "#2c7a2e",
+    "offset": [
+     3,
+     -50,
+     -6
+    ],
+    "rot": [
+     16,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "wing_patch_l",
+    "parent": "wing_l",
+    "shape": "ellipsoid",
+    "pos": [
+     -9,
+     -52,
+     -2
+    ],
+    "size": [
+     12,
+     26,
+     34
+    ],
+    "color": "#c8322b"
+   },
+   {
+    "id": "wing_patch_r",
+    "parent": "wing_r",
+    "shape": "ellipsoid",
+    "pos": [
+     9,
+     -52,
+     -2
+    ],
+    "size": [
+     12,
+     26,
+     34
+    ],
+    "color": "#c8322b"
+   },
+   {
+    "id": "wing_tip_l",
+    "parent": "wing_l",
+    "shape": "ellipsoid",
+    "pos": [
+     -5,
+     -88,
+     -14
+    ],
+    "size": [
+     14,
+     52,
+     30
+    ],
+    "color": "#24408f"
+   },
+   {
+    "id": "wing_tip_r",
+    "parent": "wing_r",
+    "shape": "ellipsoid",
+    "pos": [
+     5,
+     -88,
+     -14
+    ],
+    "size": [
+     14,
+     52,
+     30
+    ],
+    "color": "#24408f"
+   },
+   {
+    "id": "head",
+    "parent": "body",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     134,
+     14
+    ],
+    "size": [
+     70,
+     68,
+     72
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "id": "crown",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     22,
+     14
+    ],
+    "size": [
+     44,
+     26,
+     40
+    ],
+    "color": "#f0c62a"
+   },
+   {
+    "id": "cheeks",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -14,
+     14
+    ],
+    "size": [
+     52,
+     40,
+     36
+    ],
+    "color": "#5cb04a"
+   },
+   {
+    "id": "eye_l",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     -26,
+     7,
+     21
+    ],
+    "size": [
+     11,
+     11,
+     6
+    ],
+    "color": "#e07b18",
+    "finish": "shiny"
+   },
+   {
+    "id": "eye_r",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     26,
+     7,
+     21
+    ],
+    "size": [
+     11,
+     11,
+     6
+    ],
+    "color": "#e07b18",
+    "finish": "shiny"
+   },
+   {
+    "id": "pupil_l",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     -27.5,
+     7,
+     22.5
+    ],
+    "size": [
+     6,
+     6,
+     4.5
+    ],
+    "color": "#050505",
+    "finish": "shiny"
+   },
+   {
+    "id": "pupil_r",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     27.5,
+     7,
+     22.5
+    ],
+    "size": [
+     6,
+     6,
+     4.5
+    ],
+    "color": "#050505",
+    "finish": "shiny"
+   },
+   {
+    "id": "beak_upper",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -2,
+     30
+    ],
+    "size": [
+     26,
+     26,
+     38
+    ],
+    "color": "#3b3936",
+    "offset": [
+     0,
+     0,
+     6
+    ],
+    "rot": [
+     29,
+     0,
+     0
+    ],
+    "finish": "smooth"
+   },
+   {
+    "id": "beak_hook",
+    "parent": "beak_upper",
+    "shape": "cone",
+    "pos": [
+     0,
+     -9,
+     21
+    ],
+    "size": [
+     17,
+     22,
+     17
+    ],
+    "color": "#3b3936",
+    "rot": [
+     155,
+     0,
+     0
+    ],
+    "finish": "smooth"
+   },
+   {
+    "id": "jaw",
+    "parent": "head",
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     -14,
+     24
+    ],
+    "size": [
+     20,
+     13,
+     26
+    ],
+    "color": "#55514b",
+    "offset": [
+     0,
+     -3,
+     7
+    ],
+    "finish": "smooth"
+   },
+   {
+    "id": "foot_l",
+    "parent": null,
+    "shape": "ellipsoid",
+    "pos": [
+     -20,
+     2,
+     2
+    ],
+    "size": [
+     20,
+     12,
+     26
+    ],
+    "color": "#6f6a63",
+    "finish": "smooth"
+   },
+   {
+    "id": "foot_r",
+    "parent": null,
+    "shape": "ellipsoid",
+    "pos": [
+     20,
+     2,
+     2
+    ],
+    "size": [
+     20,
+     12,
+     26
+    ],
+    "color": "#6f6a63",
+    "finish": "smooth"
+   }
+  ],
+  "joints": [
+   {
+    "part": "jaw",
+    "axis": "x",
+    "degrees": 36,
+    "drive": "voice"
+   },
+   {
+    "part": "beak_upper",
+    "axis": "x",
+    "degrees": -6,
+    "drive": "voice"
+   },
+   {
+    "part": "head",
+    "axis": "x",
+    "degrees": -7,
+    "drive": "voice"
+   },
+   {
+    "part": "wing_l",
+    "axis": "z",
+    "degrees": -55,
+    "drive": "lift"
+   },
+   {
+    "part": "wing_r",
+    "axis": "z",
+    "degrees": 55,
+    "drive": "lift"
+   },
+   {
+    "part": "tail",
+    "axis": "x",
+    "degrees": 6,
+    "drive": "lift"
+   },
+   {
+    "part": "head",
+    "axis": "y",
+    "degrees": 16,
+    "drive": "idle",
+    "speed": 0.45
+   },
+   {
+    "part": "head",
+    "axis": "z",
+    "degrees": 4,
+    "drive": "idle",
+    "speed": 0.6,
+    "phase": 1
+   },
+   {
+    "part": "head",
+    "axis": "z",
+    "degrees": 13,
+    "drive": "listen"
+   }
+  ]
+ }
+}

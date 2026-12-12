@@ -1,0 +1,53 @@
+{
+ "title": "Obstacle-avoiding robot car: install guide",
+ "goal": "A two-wheel robot car that drives around on its own and turns away before it hits anything",
+ "body": {
+  "name": "2WD acrylic robot car chassis",
+  "cavity_mm": [
+   150,
+   210,
+   95
+  ],
+  "measured": false,
+  "wheel_mm": 65,
+  "why": "Floor plate, two TT motors with 65 mm wheels and a caster. Common kit, with room on top for the breadboard.",
+  "shell": true,
+  "shell_name": "clip-on car shell",
+  "color": "#d8362e",
+  "buy": "2WD acrylic robot car chassis kit TT motors caster",
+  "check": "Acrylic floor plate about 21 x 15 cm, two yellow TT motors with 65 mm wheels, a caster wheel and a 4 x AA battery holder.",
+  "options": [
+   {
+    "title": "2WD Smart Robot Car Chassis Kit, Pre-Assembled and Pre-Soldered",
+    "shop": "Amazon",
+    "specs": "Acrylic, 2 TT motors, wheels, caster, 4 x AA holder and switch fitted",
+    "price": "$20.99",
+    "url": "https://www.amazon.com/dp/B0HCBCNCFW",
+    "note": "Easiest: arrives built, wires already soldered. It includes the motors, wheels and battery holder, so skip those parts below."
+   },
+   {
+    "title": "XiaoR GEEK 2WD Robot Car Chassis Kit (RM-XIAO-021)",
+    "shop": "RobotShop",
+    "specs": "Acrylic, 2 TT motors, 2 wheels, caster, battery holder, encoder discs",
+    "price": "$19.99",
+    "url": "https://www.robotshop.com/products/xiaor-geek-2wd-robot-car-chassis-kit-with-tt-motor-battery-box-acrylic-chassis-and-2-wheels-diy-project-smart-robot-chassis-robots-car-platform-arduino-raspberry-pi",
+    "note": "Includes the motors and wheels, so skip those parts below. The page does not say whether the motor wires come attached: if not, they need soldering."
+   }
+  ]
+ },
+ "circuit_file": "../../bench-wiring-guide/examples/arduino-obstacle-car.json",
+ "motion": [
+  "Two gear motors drive the rear wheels. Both forward: it drives straight. One forward and one back: it turns on the spot.",
+  "The distance sensor looks forward from the front edge of the deck; when something is closer than 20 cm the car backs up and turns right.",
+  "A ball caster at the front lets it turn freely."
+ ],
+ "extra_checks": [
+  {
+   "status": "watch",
+   "text": "Point the distance sensor straight ahead, clear of the shell, or it sees the car itself."
+  }
+ ],
+ "panel": {
+  "sonar": "front"
+ }
+}

@@ -1,0 +1,1182 @@
+{
+ "version": 1,
+ "about": "Feature modules: each is attached to a build automatically when its parts or code match. See build-anything/SKILL.md, Modules.",
+ "tools": [
+  [
+   "A drill or a sharp tool to make holes",
+   "\\bdrill|make (a|two|the) holes?|cut a hole"
+  ],
+  [
+   "A hot glue gun",
+   "hot[- ]glue"
+  ],
+  [
+   "A craft knife or strong scissors",
+   "craft knife|utility knife|cut the (plastic|card|foam|tube)"
+  ],
+  [
+   "A small cross-head screwdriver",
+   "screw(s|driver)?\\b|\\bbolts?\\b|standoff"
+  ]
+ ],
+ "basic": "\\b(arduino|nano|uno|mega|esp32\\w*|esp8266|raspberry|pico\\w*|xiao|seeed|uno r4|devkit\\w*|breadboards?|jumpers?|wires?|cables?|battery|batteries|power bank|usb|chassis|wheels?|caster|standoffs?|deck|tapes?|cable ties|containers?|tubs?|resistors?|capacitors?|leds?|buttons?|switch(es)?|speakers?|buzzers?|screws?|holders?|supply|adapters?|memory card|box|case|body|toy|puppet|mounts?|brackets?|potentiometers?|diodes?|transistors?|mosfet|amplifier|microphone|mic|motor driver|tubing|tube|glue|nuts?|bolts?)\\b",
+ "modules": [
+  {
+   "id": "bt_classic",
+   "name": "Bluetooth (HC-05 or HC-06)",
+   "parts": "HC-?0[56]|bluetooth serial|classic bluetooth",
+   "level": 1,
+   "why": "Bluetooth: you pair an Android phone and use a free app to control it.",
+   "need": [
+    "An Android phone (an iPhone cannot connect to an HC-05 or HC-06)"
+   ],
+   "steps": [
+    {
+     "title": "Connect your phone",
+     "text": "Use an Android phone: iPhones cannot talk to this kind of Bluetooth module. 1) Power the build: the module’s light blinks fast, which means it is waiting. 2) On the phone open Settings, then Bluetooth, tap Pair new device and tap HC-05 (or HC-06). If it asks for a code, type 1234 (if that fails, 0000). 3) From the Play Store install the free app \"Serial Bluetooth Terminal\" by Kai Morich and open it. 4) Tap the three lines at the top left, tap Devices, then tap HC-05. 5) Tap the plug icon at the top if it does not connect by itself.",
+     "see": "The app says Connected, and the module’s light changes from fast blinking to a slow double blink.",
+     "fixes": [
+      "HC-05 is not in the phone’s list: the module has no power. Check its VCC wire goes to 5V and its GND wire to ground.",
+      "It pairs but the app says \"connection failed\": close any other Bluetooth app, switch the build off and on, and tap the plug icon again.",
+      "The phone asks for location or \"nearby devices\" permission: allow it. Android needs it to find Bluetooth devices."
+     ]
+    },
+    {
+     "title": "Send your first command",
+     "text": "In the app, type one command in the box at the bottom and tap the arrow to send it. {LETTERS_SENT} Capital and small letters are different commands. To get one-tap buttons, press and hold one of the M buttons at the bottom of the app and set a command as its value.",
+     "see": "The build reacts within a second each time you send a command.",
+     "fixes": [
+      "Connected but nothing happens: the two data wires are swapped or on the wrong pins. The module’s TXD pin must go to the pin the code reads from. Check that wire against the {WIRETAB} tab.",
+      "It reacts, then stops straight away or acts twice: the app adds an invisible \"new line\" after each command. In the app tap the three lines, Settings, Send, Newline, and choose None.",
+      "It works, then the board restarts when motors start: the batteries are weak. Fit fresh ones."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "esp_bt",
+   "name": "Bluetooth (built into the ESP32)",
+   "code": "BluetoothSerial",
+   "level": 1,
+   "why": "Bluetooth: you pair an Android phone and use a free app to control it.",
+   "need": [
+    "An Android phone (an iPhone cannot connect to this kind of Bluetooth)"
+   ],
+   "steps": [
+    {
+     "title": "Connect your phone",
+     "text": "Use an Android phone. 1) Power the build. 2) Find the build’s Bluetooth name: it is the word in quotes on the line of the code that contains SerialBT.begin. 3) On the phone open Settings, then Bluetooth, tap Pair new device and tap that name. 4) From the Play Store install the free app \"Serial Bluetooth Terminal\" by Kai Morich, open it, tap the three lines at the top left, tap Devices, and tap the same name. 5) Type a command at the bottom and tap the arrow. {LETTERS_SENT}",
+     "see": "The app says Connected and the build reacts to each command.",
+     "fixes": [
+      "The name is not in the list: press the EN button on the ESP32 once and look again.",
+      "It reacts twice or stops straight away: in the app tap the three lines, Settings, Send, Newline, and choose None."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ble",
+   "name": "Bluetooth Low Energy",
+   "parts": "HM-?10|AT-?09|\\bBLE\\b",
+   "code": "BLEDevice|NimBLE|ArduinoBLE",
+   "level": 1,
+   "why": "Bluetooth: you connect from a phone app.",
+   "need": [
+    "A phone with the free app nRF Connect (Android or iPhone)"
+   ],
+   "steps": [
+    {
+     "title": "Connect your phone",
+     "text": "This build uses Bluetooth Low Energy, which works with Android and iPhone. Do not pair it in the phone’s Bluetooth settings: connect from an app. 1) Install the free app \"nRF Connect for Mobile\" from the Play Store or App Store. 2) Power the build. 3) In the app tap Scan, find the build’s name in the list and tap Connect. 4) Tap the service at the bottom of the list to open it. The line with an up arrow is where you send; the line with down arrows is where the build answers.",
+     "see": "The app shows Connected and a list of services.",
+     "fixes": [
+      "The build is not in the list: turn the phone’s Bluetooth and Location on, pull down to scan again, and stand close.",
+      "Many devices in the list: sort by signal strength and hold the phone next to the build; yours is at the top."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wifi_page",
+   "name": "Control page over Wi-Fi",
+   "code": "WebServer|AsyncWebServer|WiFiServer|server\\.on\\s*\\(|from flask|http\\.server",
+   "steps": [
+    {
+     "title": "Find the build’s address",
+     "text": "The build makes its own small web page on your home Wi-Fi. With USB plugged in, open the Serial Monitor (the magnifier icon) and set it to {BAUD}, then press {RESET}: the address is printed after it joins the Wi-Fi, a number with dots such as 192.168.1.57. Write it down.",
+     "see": "A line with the address, such as 192.168.1.57.",
+     "fixes": [
+      "Only dots appear and no address: the Wi-Fi name or password in the code is wrong (capital letters matter), or the network is 5 GHz only. The board needs 2.4 GHz."
+     ],
+     "boards": [
+      "esp32",
+      "pico",
+      "arduino"
+     ],
+     "when": "before_try"
+    },
+    {
+     "title": "Find the build’s address",
+     "text": "With the build running, run this command on the Pi: it prints the Pi’s address, a number with dots such as 192.168.1.57.",
+     "see": "The address printed.",
+     "fixes": [
+      "No address: the Pi is not on the Wi-Fi. Check the Wi-Fi name and password from the setup."
+     ],
+     "cmds": [
+      [
+       "",
+       "hostname -I"
+      ]
+     ],
+     "boards": [
+      "pi"
+     ],
+     "when": "before_try"
+    },
+    {
+     "title": "Open the build’s page on your phone",
+     "text": "Make sure the phone is on the same Wi-Fi as the build, not on mobile data. Open the phone’s browser and type http:// followed by the address, for example http://192.168.1.57, and open it. Add it to the home screen so it is one tap next time.",
+     "see": "The build’s control page in your phone’s browser.",
+     "fixes": [
+      "The page does not open: the phone is on mobile data or a guest network. Join the same Wi-Fi as the build, and type http:// not https://.",
+      "It worked yesterday but not today: the router gave the build a new address. Read the address again the same way, or set a fixed address for it in your router."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "cloud_key",
+   "name": "An online service",
+   "code": "Blynk|UniversalTelegramBot|api[_-]?key|API_KEY|apiKey|OPENAI|openai\\.com|anthropic\\.com|Bearer |Authorization|ThingSpeak|IFTTT|firebase|Twilio|BOT_TOKEN|botToken|token\\s*=\\s*\"",
+   "level": 1,
+   "why": "An online service: you make an account and paste its key into the code.",
+   "first": "This build uses an online service. You need an account with it, and a key from that account goes into the code.",
+   "how": "Sign up on the service’s own website, find the page called API key, Token or Device, and copy the key. Paste it between the quotes on the line the Code tab points to. Treat the key like a password: do not post the code or a screenshot of it anywhere with the key inside. Some services charge once you pass a free limit, so check their pricing page.",
+   "steps": [
+    {
+     "title": "Get your key from the online service",
+     "text": "This build uses an online service: its name is in the comments at the top of the code. Open that service’s website, make a free account, and find the page called API keys, Tokens or Devices. Create a key and copy it into a note for now. You paste it into the code in the step \"Put your own details in the code\". Treat it like a password: never share the code or a screenshot with the key inside.",
+     "see": "A long string of letters and numbers copied into your note.",
+     "fixes": [
+      "The site asks for a card: many services need billing set up even for the free tier. Check its pricing page first, and set a monthly limit if it offers one.",
+      "You cannot find the key page: search the service’s help for \"API key\"."
+     ],
+     "when": "before_code"
+    },
+    {
+     "title": "Check the online service answers",
+     "text": "Watch {MONITOR} while the build makes its first request.",
+     "see": "A normal answer from the service, with no error line.",
+     "fixes": [
+      "401, 403 or \"unauthorized\": the key is wrong or has a space around it. Copy it again from the service’s website.",
+      "429 or \"quota\": the free limit is used up, or billing is not set up on the account.",
+      "Timeout or \"connection failed\": the build is not on Wi-Fi. Check the Wi-Fi name and password first."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "ir",
+   "name": "Infrared remote",
+   "parts": "IR receiver|VS1838|TSOP|infrared|IR remote",
+   "code": "IRremote|IRrecv",
+   "steps": [
+    {
+     "title": "Teach it your remote",
+     "text": "Every remote sends different codes. With the USB cable plugged in, open the Serial Monitor (the magnifier icon) at {BAUD}. Point the remote at the receiver’s dome from about 20 cm and press each button you want to use: a code is printed for each press. If the codes in the code differ from yours, type yours in their place and upload again.",
+     "see": "One line with a code each time you press a button.",
+     "fixes": [
+      "Nothing is printed: the receiver is in backwards. With its dome facing you, check its three legs against the {WIRETAB} tab.",
+      "The same code for every button, or FFFFFFFF: that is the \"button held\" signal. Tap the button briefly."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "servo",
+   "name": "Servos",
+   "parts": "servo|SG-?90|MG-?90|MG-?99\\d",
+   "code": "Servo\\.h|ESP32Servo|\\.attach\\(|PCA9685|ServoKit",
+   "steps": [
+    {
+     "title": "Centre the servos before fitting their arms",
+     "text": "A servo only turns half a circle, so its arm must go on at the right angle. With the arms (horns) off, power the build so each servo moves to its start position. Then push each arm on pointing the way the Build guide shows, and only now put in the tiny screw. Never turn a servo’s arm by hand with force: it strips the gears.",
+     "see": "Each servo moves smoothly to both ends of its travel without buzzing against a stop.",
+     "fixes": [
+      "A servo buzzes or gets warm at the end of its travel: it is pushing against something. Switch off, lift the arm off, and refit it one notch round.",
+      "The board restarts or the servos twitch when they move: they are taking more power than the board can pass on. The servos’ red wires must go to the battery or 5V supply the guide shows, not to the board’s own 5V pin, and all the ground wires must be joined.",
+      {
+       "if": "ESP32|esp32",
+       "t": "\"Servo.h: No such file\" on an ESP32: ESP32 boards use the ESP32Servo library instead. The libraries step lists it."
+      }
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "stepper",
+   "name": "Stepper motor",
+   "parts": "stepper|28BYJ|A4988|DRV8825|NEMA ?\\d",
+   "code": "Stepper\\.h|AccelStepper",
+   "first": "Never unplug a stepper motor from an A4988 or DRV8825 driver while it has power: it can destroy the driver.",
+   "steps": [
+    {
+     "title": "Check the stepper turns smoothly",
+     "text": "Power the build and watch one full move. A 28BYJ-48 motor needs 2048 steps for one full turn of its shaft, so a move of 512 steps is a quarter turn.",
+     "see": "The motor turns smoothly and quietly in one direction.",
+     "fixes": [
+      "It hums or shakes but does not turn: the pin order in the code is wrong. For a 28BYJ-48 on a ULN2003 board the order in the code is IN1, IN3, IN2, IN4.",
+      "It turns the wrong way: swap the first and last pin numbers in the code line that sets up the stepper.",
+      {
+       "if": "A4988|DRV8825",
+       "t": "The A4988 or DRV8825 driver gets too hot to touch: turn its tiny screw a little anticlockwise to lower the current."
+      },
+      {
+       "if": "ULN2003|28BYJ",
+       "t": "The four small lights on the ULN2003 board light but the motor does not move: the motor plug is not pushed fully into the white socket."
+      }
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "wheels",
+   "name": "Drive motors",
+   "parts": "TT (gear )?motor|gear ?motor|DC motor|L298|TB6612|L293|motor driver",
+   "steps": [
+    {
+     "title": "Check each wheel on its own",
+     "text": "Hold the build up so the wheels are in the air. Switch on the motor battery or supply (the wheels need it; USB alone cannot turn them), then start it (or send it a forward command, if it takes commands). Look at each wheel in turn.",
+     "see": "Every wheel turns in the forward direction.",
+     "fixes": [
+      "One wheel turns backwards: switch off and swap that motor’s two wires at the driver.",
+      "One side is slower and it drives in a curve: lower the faster side’s speed number in the code a little and upload again.",
+      "Wheels twitch but do not turn, or the board restarts: the batteries are weak or the motor power wire is loose. Fit fresh batteries."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "water",
+   "name": "Water",
+   "parts": "pump|solenoid valve|water valve|mist maker|humidifier|sprinkler|hydroponi|fountain",
+   "level": 1,
+   "why": "Water near electronics: it needs a careful first test.",
+   "first": "This build mixes water and electronics. Do the first water test over a sink or outside, with a towel nearby.",
+   "how": "Keep the board, the batteries and any power bank higher than the water and away from the spray. Let each wire dip down in a small U before it reaches the electronics, so drops run to the bottom of the U and fall off. Unplug the power before you touch anything wet.",
+   "steps": [
+    {
+     "title": "First water test",
+     "text": "Do this over a sink or outside. 1) With the power off, fill the container and put the pump fully under water: a pump that runs dry wears out fast. 2) Check the tube is pushed firmly onto the pump’s outlet. 3) Switch on and run the pump for two seconds only. 4) Look along the tube and the lid for drips before running it longer.",
+     "see": "Water comes out of the end of the tube and nowhere else.",
+     "fixes": [
+      "The pump hums but no water comes: there is air in it. Tilt or tap the pump under water, or lift the tube end lower than the pump for the first second.",
+      "The pump does nothing: its two wires may be reversed on some pumps. Switch off and swap them. Then check the switch module’s light comes on when the pump should run.",
+      "Water drips onto the electronics: switch off at once, unplug, and dry everything fully before you power it again."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "solder",
+   "name": "Soldering",
+   "parts": "needs? soldering|need soldering|need to be soldered|must be soldered|needs? to be soldered|soldering iron|to solder|solder (it|them|the|two|its|on\\b)",
+   "level": 1,
+   "why": "Some soldering is needed.",
+   "need": [
+    "A soldering iron and solder (or a friend, school or makerspace that has one)"
+   ],
+   "first": "One or more parts need soldering. The parts list says which, in the note on that part.",
+   "how": "Heat the iron fully. Hold its tip so it touches both the metal pad and the pin for two seconds, then feed solder onto the joint (not onto the tip) until it flows into a small shiny cone, and lift the iron away. A dull ball means the joint did not get hot enough: heat it again. Work in fresh air, never touch the metal end, and rest the iron in its stand. If you would rather not solder, ask Claude in the build chat for a version of that part with pins or terminals already fitted.",
+   "steps": [
+    {
+     "title": "Solder the pins first",
+     "text": "Before any wiring, solder the parts that need it (the parts list says which, in the note on each part). Push the pin strip into a breadboard, long side down, rest the part on top, and solder each pin. Then let it cool for a minute.",
+     "see": "Every pin with a small shiny cone of solder, none joined to its neighbour.",
+     "fixes": [
+      "Two pins are joined by solder: heat the bridge and drag the iron between the pins, or use solder wick.",
+      "A joint is a dull ball: heat it again until it flows."
+     ],
+     "when": "before_code"
+    }
+   ]
+  },
+  {
+   "id": "lithium",
+   "name": "Lithium battery",
+   "parts": "18650|li-?po|li-?ion|lithium|3\\.7 ?V|TP4056|\\b[1-6]S\\b|7\\.4 ?V|11\\.1 ?V",
+   "level": 1,
+   "why": "A lithium battery: it needs careful handling.",
+   "first": "This build uses a lithium battery. Treated badly, it can catch fire.",
+   "how": "Use cells that say \"protected\", or a holder or charger board with protection built in. Never let the red and black wires touch each other. Charge only with the charger the guide names, on a hard surface, while you are in the room. Stop using a cell that is swollen, dented, or hot to the touch.",
+   "steps": [
+    {
+     "title": "Charge it before the first run",
+     "text": "Charge the battery fully with the charger the guide names, on a hard surface, while you are in the room. Most chargers show red while charging and green or blue when full.",
+     "see": "A full charge in a few hours, and a battery that stays cool.",
+     "fixes": [
+      "The battery gets hot or swells: unplug it at once, move it outside onto stone or concrete, and do not use it again.",
+      "The charger light never turns green: the battery may be worn out, or the cable gives too little power. Use a 5V 1A USB supply."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "relay",
+   "name": "Relay",
+   "parts": "relay|\\bSSR\\b",
+   "first": "This guide is for low-voltage builds only. Use the relay to switch low-voltage things (up to 24V), never a wall socket.",
+   "how": "Wall-socket power can kill. If your idea needs to switch something that plugs into the wall, use a ready-made smart plug instead of wiring it yourself.",
+   "steps": [
+    {
+     "title": "Check the relay clicks",
+     "text": "Power the build and make it do whatever switches the relay on (the description at the top of this page says what), then off again.",
+     "see": "A clear click each time, and the relay board’s light going on and off.",
+     "fixes": [
+      "It clicks at the wrong times (on when it should be off): many relay boards switch on with a LOW signal. Swap HIGH and LOW on the relay lines in the code.",
+      "No click but the light changes: the relay needs 5V power on its VCC pin, not 3.3V.",
+      "The relay board has no light: check its VCC goes to 5V and its GND to ground, and its IN wire to the pin in the code."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "heat",
+   "name": "Something hot",
+   "parts": "heater|heating|peltier|nichrome|hot ?plate|hot ?end",
+   "level": 1,
+   "why": "A part that gets hot.",
+   "first": "A part of this build gets hot enough to burn. Keep it clear of plastic, paper and fingers, and never leave it running unattended."
+  },
+  {
+   "id": "laser",
+   "name": "Laser",
+   "parts": "laser",
+   "first": "Never point the laser at eyes, including pets’, or at mirrors and windows."
+  },
+  {
+   "id": "soil",
+   "name": "Soil moisture sensor",
+   "parts": "soil moisture|moisture sensor",
+   "steps": [
+    {
+     "title": "Set the dry and wet levels",
+     "text": "Every soil sensor gives different numbers. With USB plugged in, open the Serial Monitor at {BAUD}. Hold the sensor in the air and write down the number. Put it in a glass of water up to the line marked on it (never over the electronics at the top) and write down that number. In the code, find the line(s) near the top that set the dry number (and the wet number, if there is one), type yours in, and upload again.",
+     "see": "The reading moves steadily between your dry and wet numbers when you move the sensor in and out of water.",
+     "fixes": [
+      "The number never changes: the sensor’s signal wire is on the wrong pin. Check it against the {WIRETAB} tab.",
+      {
+       "if": "esp32|ESP32",
+       "t": "On an ESP32 the number is stuck when Wi-Fi is on: the sensor must be on pin 32, 33, 34, 35, 36 or 39."
+      }
+     ],
+     "ifnot": "esp_deep_sleep|deepSleep",
+     "when": "before_try"
+    },
+    {
+     "title": "Set the dry and wet levels (sleeping build)",
+     "text": "This build sleeps between readings, so it prints one reading each time it wakes. Lift the pump out of the water first, so it cannot run while you test. With USB plugged in, open the Serial Monitor at {BAUD}. Hold the sensor in the air and press {RESET}: write down the number it prints. Put the sensor in a glass of water up to its line and press {RESET} again: write that number down. Type them into the line(s) near the top of the code that set the dry (and wet) number, and upload again.",
+     "see": "One reading each time you press {RESET}, with clearly different numbers in air and in water.",
+     "fixes": [
+      "Nothing is printed after EN: set the Serial Monitor to {BAUD} and press {RESET} again; the reading comes in the first second.",
+      "The number never changes: the sensor’s signal wire is on the wrong pin. Check it against the {WIRETAB} tab."
+     ],
+     "if": "esp_deep_sleep|deepSleep",
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "ultrasonic",
+   "name": "Distance sensor",
+   "parts": "HC-?SR04|ultrasonic",
+   "steps": [
+    {
+     "title": "Test the distance sensor",
+     "text": "Move your flat hand toward and away from the two round \"eyes\", from 5 cm to 50 cm.",
+     "see": "The build reacts at about the distance the code sets.",
+     "fixes": [
+      "It always reads 0 or never reacts: the Trig and Echo wires are swapped.",
+      "It misses soft or slanted things: sound bounces away from cushions, curtains and angled walls. Test against a flat, hard surface."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "pir",
+   "name": "Motion sensor",
+   "parts": "\\bPIR\\b|HC-?SR501|AM312|motion sensor",
+   "steps": [
+    {
+     "title": "Let the motion sensor settle",
+     "text": "After power-on, keep still and out of its view for one full minute while it learns the room. Then walk past.",
+     "see": "It triggers when you move and resets a few seconds after you stop.",
+     "fixes": [
+      "It triggers all the time: turn the left orange knob (sensitivity) a little anticlockwise, and keep it away from heaters, sunlight and the Wi-Fi antenna.",
+      "It stays on too long: turn the other orange knob (time) fully anticlockwise."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "dht",
+   "name": "Temperature and humidity sensor",
+   "parts": "DHT ?11|DHT ?22|AM2302",
+   "code": "DHT\\.h|adafruit_dht",
+   "steps": [
+    {
+     "title": "Check the temperature reading",
+     "text": "Watch the first few readings in the Serial Monitor or command window.",
+     "see": "A believable room temperature and humidity, updated every few seconds.",
+     "fixes": [
+      "\"nan\" or \"failed to read\": the code is set for the wrong sensor type. Change DHT11 to DHT22 (or the other way round) to match the part: blue is DHT11, white is DHT22.",
+      "Still failing: the data wire is on the wrong leg. With the grille facing you, the legs are power, data, unused, ground."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "gas",
+   "name": "Gas sensor",
+   "parts": "\\bMQ-?\\d+",
+   "first": "A hobby gas sensor is for learning only. Never rely on it as a safety alarm.",
+   "steps": [
+    {
+     "title": "Warm up the gas sensor",
+     "text": "The sensor has a small heater inside, so it feels warm: that is normal. Leave it powered for at least five minutes before trusting a reading; the very first time, leave it on for several hours.",
+     "see": "A reading that settles and then rises when you breathe on the sensor.",
+     "fixes": [
+      "The reading never changes: the analogue wire (AO) is on a digital pin, or on DO. Check it against the {WIRETAB} tab.",
+      "The reading is at the very top all the time: the sensor is still warming up, or it is on 3.3V. MQ sensors need 5V for their heater."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "scale",
+   "name": "Weight sensor",
+   "parts": "HX711|load cell",
+   "steps": [
+    {
+     "title": "Calibrate the scale",
+     "text": "With nothing on the scale, start the build so it sets zero. Put on something whose weight you know (a full 500 ml bottle is about 500 g plus the bottle). In the code, change the calibration number until the reading matches, and upload again.",
+     "see": "The known weight reads correctly, and zero with nothing on it.",
+     "fixes": [
+      "The reading goes down when you add weight: swap the two middle wires (often white and green) at the HX711 board.",
+      "The reading drifts: keep the wires still and let it warm up for a minute."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "imu",
+   "name": "Tilt and motion sensor",
+   "parts": "MPU-?6050|MPU-?9250|gyro|accelerometer|\\bIMU\\b",
+   "steps": [
+    {
+     "title": "Keep it still at start",
+     "text": "The sensor measures \"level\" in the first seconds after power-on. Put the build flat and still, switch on, and wait five seconds before moving it.",
+     "see": "Steady readings while it is still, changing smoothly as you tilt it.",
+     "fixes": [
+      "\"MPU6050 not found\": its SDA and SCL wires are swapped, or its address is 0x69 because the AD0 pin is high. Check the wires against the {WIRETAB} tab.",
+      "Readings drift slowly: that is normal for a gyro. Restart it while it is still and flat."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "gps",
+   "name": "GPS",
+   "parts": "\\bGPS\\b|NEO-?6M|NEO-?M8",
+   "steps": [
+    {
+     "title": "Get the first GPS fix",
+     "text": "Take the build outside, or right next to a window with open sky. The first fix can take several minutes.",
+     "see": "The module’s small light starts blinking once a second, and the build shows a position.",
+     "fixes": [
+      "No fix after ten minutes outside: the ceramic square antenna must face the sky and be plugged in firmly."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rfid",
+   "name": "Card reader",
+   "parts": "RC-?522|RFID|\\bNFC\\b|PN532",
+   "first": "An RC522 card reader runs on 3.3V only. On 5V it can be damaged.",
+   "steps": [
+    {
+     "title": "Read your own card’s number",
+     "text": "Every card and tag has its own number. With USB plugged in, open the Serial Monitor at {BAUD} and hold your card flat on the reader. Copy the number it prints into the code where the allowed card is set, and upload again.",
+     "see": "The same number each time you hold up the same card.",
+     "fixes": [
+      "Nothing is printed: hold the card within 2 cm, flat on the antenna side, and check the 3.3V and ground wires."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "oled",
+   "name": "Small screen",
+   "parts": "OLED|SSD1306|SH1106",
+   "steps": [
+    {
+     "title": "Check the screen",
+     "text": "Power the build and look at the screen.",
+     "see": "Sharp text or shapes on the screen.",
+     "fixes": [
+      "The screen stays black: in the code, change the screen address from 0x3C to 0x3D (or back).",
+      "Snow or shifted lines: the screen is an SH1106 type, not SSD1306. Tell Claude in the build chat so the code uses the right one."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "lcd",
+   "name": "Text screen",
+   "parts": "\\bLCD\\b|1602|2004",
+   "steps": [
+    {
+     "title": "Set the screen contrast",
+     "text": "If the screen lights up but shows no text, or a row of solid blocks, turn the small blue square with a cross slot on the back of the screen slowly with a screwdriver until the text appears.",
+     "see": "Clear text on the screen.",
+     "fixes": [
+      "Still no text: in the code, change the screen address from 0x27 to 0x3F (or back)."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "pixels",
+   "name": "Colour LED strip",
+   "parts": "NeoPixel|WS2812|SK6812|LED (strip|ring|matrix)",
+   "code": "NeoPixel|FastLED",
+   "first": "A colour LED strip can draw a lot of power. Keep the brightness low unless the guide gives the strip its own 5V supply.",
+   "steps": [
+    {
+     "title": "Check the lights",
+     "text": "Make sure the number of LEDs set in the code matches your strip, then power the build.",
+     "see": "Every LED lights in the right colour.",
+     "fixes": [
+      "Nothing lights: the data wire is on the wrong end. Connect to the end marked DIN, with the arrows on the strip pointing away from the board.",
+      "Red and green are swapped: change GRB to RGB (or back) on the strip’s line in the code.",
+      "The far LEDs look orange, or the board restarts: the strip needs more power. Lower the brightness number in the code."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "sdcard",
+   "name": "Memory card module",
+   "parts": "SD card (module|reader|adapter|breakout)|micro ?SD (module|reader|adapter|breakout)",
+   "steps": [
+    {
+     "title": "Prepare the memory card",
+     "text": "Use a card of 32 GB or smaller. Put it in your computer and format it as FAT32. Windows: open File Explorer, right-click the card, Format, File system FAT32, Start. Mac: open Disk Utility, click the card, Erase, Format MS-DOS (FAT). Copy any files the build needs onto it with short names. Eject the card before pulling it out, then push it into the module until it clicks.",
+     "see": "The build finds the card and reads or saves its file.",
+     "fixes": [
+      "\"Card failed\" or \"initialization failed\": push the card in until it clicks, and format it again as FAT32 (not exFAT). Cards over 32 GB cannot be FAT32 in Windows: use a smaller card.",
+      "It saves nothing: the build only writes when the code says so. Check the description at the top for when it saves."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "rtc",
+   "name": "Clock module",
+   "parts": "DS3231|DS1307|\\bRTC\\b|real[- ]time clock",
+   "steps": [
+    {
+     "title": "Set the clock once",
+     "text": "Put the coin battery in the clock module, flat side with the + facing up. Upload the code with USB plugged in and open the Serial Monitor at {BAUD}. The starter code sets the clock to your computer’s time when the module says it lost power (it does on its first start), then prints the time.",
+     "see": "The right time printed, and still correct after you unplug the build for a minute and plug it back in.",
+     "fixes": [
+      "\"RTC not found\" or \"Couldn’t find RTC\": its SDA and SCL wires are swapped or loose.",
+      "The time resets every power-up: the coin battery is missing, flat or upside down.",
+      "The time is one hour off after a clock change: the module keeps the time it was set to. Upload the code again on the day the clocks change, or ask in the build chat for automatic daylight saving."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "picam",
+   "name": "Raspberry Pi camera",
+   "parts": "pi camera|camera module|picamera|raspberry pi cam",
+   "boards": [
+    "pi"
+   ],
+   "level": 1,
+   "why": "A camera: its flat cable must go in the right way round.",
+   "steps": [
+    {
+     "title": "Check the camera",
+     "text": "With the Pi switched off, lift the plastic clip on the camera socket, slide the flat cable in with its shiny metal strips facing the socket’s metal contacts, and push the clip back down. Start the Pi, connect to it, and run this command:",
+     "see": "A line naming the camera, such as imx219 or ov5647.",
+     "fixes": [
+      "\"No cameras available\": switch off, pull the cable out, and put it back the other way round. Check both ends are in straight."
+     ],
+     "cmds": [
+      [
+       "",
+       "rpicam-hello --list-cameras"
+      ]
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "espcam",
+   "name": "ESP32-CAM",
+   "parts": "ESP32-?CAM",
+   "level": 1,
+   "why": "An ESP32-CAM: it has no USB socket, so uploading needs an adapter.",
+   "need": [
+    "An ESP32-CAM-MB USB board, or a USB-to-serial adapter"
+   ],
+   "first": "An ESP32-CAM has no USB socket of its own. Uploading needs its USB \"MB\" board or a USB-to-serial adapter.",
+   "how": "Easiest: buy the ESP32-CAM together with its ESP32-CAM-MB board, press the camera board onto it, and plug in USB. With a plain USB-to-serial adapter, also join the pin marked IO0 to GND with a wire while you upload, then remove that wire and press the reset button.",
+   "steps": [
+    {
+     "title": "Upload to the ESP32-CAM",
+     "text": "Press the camera board onto its ESP32-CAM-MB USB board and plug in the USB cable. In the Arduino app choose the board \"AI Thinker ESP32-CAM\" and the port that appeared. Upload: if it says Connecting...., hold the IO0 button on the MB board, press and let go of RST, then let go of IO0. After \"Done uploading\", press RST once.",
+     "see": "Done uploading, then the address of the camera printed in the Serial Monitor at {BAUD}.",
+     "fixes": [
+      "\"Camera init failed\": the camera’s ribbon cable is not fully in. Lift the dark clip, push the cable in straight, press the clip down.",
+      "Brown-out or endless restarts: the USB port gives too little power. Use a powered USB hub or a 5V 2A supply."
+     ],
+     "when": "before_try"
+    },
+    {
+     "title": "Open the camera’s picture",
+     "text": "With the phone or computer on the same Wi-Fi, type http:// and the address from the Serial Monitor into the browser.",
+     "see": "The camera’s live picture.",
+     "fixes": [
+      "The page does not open: the phone is on mobile data or a guest network. Join the same Wi-Fi."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mmwave",
+   "name": "Presence radar (mmWave)",
+   "parts": "LD24\\d\\d|HLK-?LD|mm-?Wave|presence (radar|sensor)|radar sensor|RCWL-?0516",
+   "steps": [
+    {
+     "title": "Test the presence sensor",
+     "text": "Power the build, sit still in front of the sensor for 30 seconds, then leave the room for a minute. Unlike a PIR motion sensor, a radar sensor should keep seeing you while you sit still.",
+     "see": "It stays on while you sit still and switches off within about a minute of you leaving.",
+     "fixes": [
+      "It never switches off: it is seeing a fan, a curtain, a pet or someone behind a thin wall. Point it away from them, then tune it (next step).",
+      "It gives no reading at all: LD2410 boards need 5V power on VCC (their signal pins are 3.3V, safe for the board). Check the power and ground wires.",
+      {
+       "if": "ld2410|Serial[12]\\.begin|256000",
+       "t": "Readings are rubbish or missing: its TX and RX wires are swapped, or the code’s speed is not 256000 baud."
+      },
+      {
+       "if": "ld2410|Serial[12]\\.begin|256000",
+       "t": "Swap check: the sensor’s TX goes to the board’s RX pin in the code, and its RX to the board’s TX."
+      }
+     ],
+     "when": "before_try"
+    },
+    {
+     "title": "Tune its range (LD2410B or LD2410C)",
+     "text": "On your phone install the free app HLKRadarTool (Play Store or App Store). Open it near the powered sensor: it finds the sensor by Bluetooth (its name starts with HLK-LD2410). Tap it, then set the farthest distance to just past your chair or desk (for example gate 3 or 4, about 2.25 to 3 m) and lower the \"static\" sensitivity of the far gates. Tap save.",
+     "see": "The sensor still sees you sitting still, but no longer reacts to people walking past further away.",
+     "fixes": [
+      "The app finds nothing: allow it Bluetooth and Location permission, and stand within a metre of the sensor.",
+      "The app asks for a password: the default is HiLink."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "epaper",
+   "name": "E-paper screen",
+   "parts": "e-?paper|e-?ink|\\bEPD\\b",
+   "first": "An e-paper screen runs on 3.3V only and is slow on purpose: a full refresh takes a few seconds and flashes black and white.",
+   "steps": [
+    {
+     "title": "Check the e-paper screen",
+     "text": "Power the build and wait. The first refresh flashes black and white a few times before the picture settles: that is normal. The picture then stays even with the power off.",
+     "see": "A sharp picture that stays on the screen.",
+     "fixes": [
+      "Nothing changes on the screen: the code is set for a different panel. The exact model is printed on the ribbon cable or the back (size, colours and version such as V2). Tell Claude in the build chat so the code matches.",
+      "Faint shadows of the old picture: that is ghosting. Let the code do a full refresh.",
+      "It refreshes very often: full refreshes should be minutes apart, not seconds, or the panel wears out. Ask in the build chat for a longer interval."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "tft",
+   "name": "Colour screen or touchscreen",
+   "parts": "\\bTFT\\b|ILI9341|ILI9488|ST77\\d\\d|GC9A01|touch ?screen|round display|AMOLED|Cheap Yellow Display|\\bCYD\\b|2432S028",
+   "code": "TFT_eSPI|Adafruit_ILI9341|Adafruit_ST77|LovyanGFX|lvgl",
+   "steps": [
+    {
+     "title": "Check the colour screen",
+     "text": "Power the build and look at the screen.",
+     "see": "A clear picture, the right way up, with the right colours.",
+     "fixes": [
+      "A plain white or black screen with the backlight on: the code is set for a different screen chip or different pins. The chip name (ILI9341, ST7789, GC9A01) is in the listing. Tell Claude in the build chat.",
+      "The picture is sideways, mirrored, or the colours look inverted: these are one-line settings (rotation and colour inversion). Ask in the build chat.",
+      "No backlight at all: check the wire to the pin marked LED or BL.",
+      {
+       "if": "XPT2046|touch|getTouch",
+       "t": "Touch lands in the wrong place: the touch layer needs calibrating. Ask in the build chat for the calibration numbers for your screen."
+      },
+      {
+       "if": "TFT_eSPI",
+       "t": "White screen with TFT_eSPI: that library takes its pins from its own User_Setup.h file, not from the sketch. Ask in the build chat for the exact lines for your screen."
+      }
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "airsense",
+   "name": "Air sensor (temperature, humidity, CO2, dust)",
+   "parts": "BM[EP]\\d80|SHT[234]\\d|AHT[12]\\d|SCD[34]\\d|MH-?Z19|SGP[34]\\d|ENS160|CCS811|PMS[57]003|CO2 sensor|air quality sensor",
+   "steps": [
+    {
+     "title": "Check the air readings",
+     "text": "Power the build and read the numbers. Breathe gently on the sensor: humidity (and CO2, if it has it) should rise within seconds.",
+     "see": "A temperature within a couple of degrees of the room, and numbers that react when you breathe on it.",
+     "fixes": [
+      "\"Sensor not found\": the code is using the sensor's other address (0x76 or 0x77 on BME280 and BMP280 boards). Ask in the build chat to switch it.",
+      "No humidity reading: the board is a BMP280 (pressure and temperature only), often sold as a BME280. The chip on a BME280 is square; on a BMP280 it is a small rectangle.",
+      "Temperature reads several degrees high: the sensor is warming itself on the board. Move it a few centimetres away from the board on longer wires, close to the air holes of its case.",
+      "A CO2 sensor reads oddly at first: give it five minutes. Outdoors it should settle near 420 ppm; if not, leave it in fresh air for a while so it can calibrate."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "ds18b20",
+   "name": "Waterproof temperature probe",
+   "parts": "DS18B20|waterproof temperature",
+   "steps": [
+    {
+     "title": "Check the temperature probe",
+     "text": "Power the build, read the temperature, then hold the metal tip in your hand.",
+     "see": "A sensible room temperature that climbs while you hold it.",
+     "fixes": [
+      "It reads -127: the data wire is loose, or the resistor between the data wire and 3.3V (or 5V) is missing. The probe cannot work without that resistor (4.7 kilohm).",
+      "It reads exactly 85: the code read it before the probe was ready, or its power wire is loose."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "i2s_audio",
+   "name": "Digital microphone or amplifier",
+   "parts": "INMP441|SPH0645|ICS-?43434|MAX98357|PCM5102|I2S (mic|microphone|amp|amplifier|DAC)",
+   "steps": [
+    {
+     "title": "Check the sound",
+     "text": "Run these one at a time. The first plays a test tone for a few seconds; the second records three seconds from the microphone and plays them back. Use the card numbers from the step that matched the sound cards.",
+     "see": "A clear tone from the speaker, then your own voice played back.",
+     "fixes": [
+      "No tone: check both speaker wires are tight in the amplifier’s screw terminal, and that the amplifier’s power wire goes to 5V.",
+      {
+       "if": "INMP441|SPH0645|ICS-?43434|I2S mic",
+       "t": "Silence on playback: the microphone’s three signal wires (SCK, WS and SD) are easy to swap. Check each against the guide, and that its L/R pin goes to GND."
+      },
+      {
+       "if": "USB mic|USB microphone",
+       "t": "Silence on playback: unplug the USB microphone and plug it back in, then run arecord -l to check its card number."
+      }
+     ],
+     "cmds": [
+      [
+       "Speaker test:",
+       "speaker-test -c 1 -t sine -l 1"
+      ],
+      [
+       "Record and play back:",
+       "arecord -d 3 -f cd t.wav && aplay t.wav"
+      ]
+     ],
+     "boards": [
+      "pi"
+     ],
+     "when": "before_try"
+    },
+    {
+     "title": "Check the sound",
+     "text": "With USB plugged in, open the Serial Monitor at {BAUD} and start the build. It plays its start-up sound, and shows a level that moves when you speak if it has a microphone.",
+     "see": "A clear sound from the speaker, and a level that jumps when you talk near the microphone.",
+     "fixes": [
+      "No sound: check both speaker wires are tight in the amplifier’s screw terminal, and that the amplifier’s power wire goes to 5V.",
+      "Crackle, or the board restarts when it plays: the supply is too weak. Use a 5V supply of 2A or more, and keep the volume lower.",
+      {
+       "if": "INMP441|SPH0645|ICS-?43434|I2S mic",
+       "t": "The microphone level never moves: its three signal wires (SCK, WS and SD) are easy to swap. Check each against the guide, and that its L/R pin goes to GND."
+      }
+     ],
+     "boards": [
+      "esp32",
+      "pico",
+      "arduino"
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "lora",
+   "name": "Long-range radio (LoRa)",
+   "parts": "\\bLoRa\\b|SX12[67]\\d|RFM9\\d|Heltec|Meshtastic|T-?Beam|RYLR\\d+",
+   "code": "LoRa\\.|RadioLib|Meshtastic",
+   "level": 1,
+   "why": "A long-range radio: it needs its antenna and the right frequency for your country.",
+   "first": "Never power a LoRa radio without its aerial fitted: transmitting with no aerial can damage it.",
+   "how": "Fit the aerial before the first power-up, every time: screw it on if the board has a gold socket, or solder a straight wire of the right length to the ANT pad (7.8 cm for 915 MHz, 8.2 cm for 868 MHz) if it has none. Buy the version for your country’s band (915 MHz in the US, 868 MHz in Europe, 865 MHz in India): both ends must use the same band, and the code must be set to it (the frequency number near the top of the code).",
+   "steps": [
+    {
+     "title": "Test the radio link",
+     "text": "Power both ends a few metres apart first, and watch for messages arriving. Then walk one end away to find the real range.",
+     "see": "Messages arriving at the other end, with a signal number (RSSI) that falls as you walk away.",
+     "fixes": [
+      "Nothing arrives even side by side: the two ends are set to different frequencies or radio settings. The frequency line near the top of the code must be the same on both.",
+      "Short range: check both aerials are fitted and the right length for the band, and get one end higher up. Walls and hills cost far more range than distance does.",
+      "\"LoRa init failed\" or \"radio not found\": the CS, RST or DIO0 wire is on a different pin than the code says, or the radio is on 5V. It needs 3.3V."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "homeassistant",
+   "name": "Home Assistant or MQTT",
+   "parts": "Home ?Assistant|ESPHome|\\bMQTT\\b",
+   "code": "PubSubClient|ArduinoHA|esphome|paho|mqtt",
+   "level": 1,
+   "why": "It reports to a smart-home hub, which has to be running already.",
+   "need": [
+    "Home Assistant (or another MQTT broker) already running on your home network"
+   ],
+   "steps": [
+    {
+     "title": "Set up MQTT in Home Assistant",
+     "text": "Do this once, before uploading. 1) In Home Assistant open Settings, then Add-ons, then Add-on store, search for Mosquitto broker, click Install, then Start. 2) Open Settings, then People, then Users (turn on Advanced mode in your profile if you do not see Users), and add a user for the build, for example name build and a password. 3) Open Settings, then Devices and services: an MQTT card appears; click Configure, then Submit. 4) Find the hub’s address: Settings, then System, then Network shows it as a number with dots such as 192.168.1.20. You need it for the code.",
+     "see": "Mosquitto broker running, an MQTT integration listed under Devices and services, and the hub’s address written down.",
+     "fixes": [
+      "No Add-ons in Settings: your Home Assistant runs in a container. Install a separate Mosquitto broker, or ask in the build chat.",
+      "You cannot find Users: open your profile (bottom left), turn on Advanced mode, then look again."
+     ],
+     "when": "before_code"
+    },
+    {
+     "title": "Find the build in Home Assistant",
+     "text": "If you have not already, put your Wi-Fi name and password, the hub’s address and the MQTT user name and password into the code and upload it. Power the build, then open Settings, then Devices and services, then MQTT: the build appears as a new device.",
+     "see": "The build’s readings or switches showing in Home Assistant and changing live.",
+     "fixes": [
+      "It never appears: the hub address in the code is wrong. Use the number address (such as 192.168.1.20), not homeassistant.local.",
+      "\"Connection refused\" in the Serial Monitor: the MQTT user name or password is wrong. Use exactly the user you made.",
+      "It connects, then drops: the build is far from the router, or the network is 5 GHz only. ESP32 boards need 2.4 GHz."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "espnow",
+   "name": "Two boards talking directly (ESP-NOW)",
+   "code": "esp_now|ESP-?NOW",
+   "level": 1,
+   "why": "Two boards talk to each other, so there are two boards to set up.",
+   "steps": [
+    {
+     "title": "Pair the two boards",
+     "text": "Each ESP32 has its own address (six pairs of letters and numbers). 1) Upload the code to the first board, open the Serial Monitor at {BAUD}, press EN, and copy the address it prints. 2) Paste that address into the other board's code where the guide shows, and upload it. Do the same the other way round if both boards send.",
+     "see": "The second board reacting when the first one sends.",
+     "fixes": [
+      "Nothing arrives: one letter of the address is wrong. Copy and paste it, never retype it.",
+      "It works only when no Wi-Fi is used: both boards must be on the same Wi-Fi channel. Ask in the build chat."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "controls",
+   "name": "Knob, joystick or keypad",
+   "parts": "rotary encoder|KY-?040|EC11|joystick|keypad|thumbstick",
+   "steps": [
+    {
+     "title": "Check the knob",
+     "text": "Power the build and turn the knob a few clicks each way, slowly.",
+     "see": "One change per click, in the direction you turned.",
+     "fixes": [
+      "The knob counts backwards: swap its CLK and DT wires.",
+      "It skips or jumps: turn it slower. If it still jumps, ask in the build chat for stronger debouncing."
+     ],
+     "if": "encoder|KY-?040|EC11|knob",
+     "when": "before_try"
+    },
+    {
+     "title": "Check the joystick",
+     "text": "Power the build without touching the joystick, then push it to each side and let it spring back.",
+     "see": "Movement in each direction, and stillness when you let go.",
+     "fixes": [
+      "It drifts when you let go: leave it centred while the build starts, so the code reads its resting position.",
+      "Up and down are swapped: swap the VRx and VRy numbers in the code, or ask in the build chat."
+     ],
+     "if": "joystick|thumbstick",
+     "when": "before_try"
+    },
+    {
+     "title": "Check the keypad",
+     "text": "Press every key once.",
+     "see": "Each key does what the description says, once per press.",
+     "fixes": [
+      "A whole row or column of keys is dead: one keypad wire is loose or in the wrong hole.",
+      "Keys come out as the wrong numbers: the row and column pin lists in the code are in the wrong order."
+     ],
+     "if": "keypad",
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "tof",
+   "name": "Laser distance sensor",
+   "parts": "VL53L\\d|VL6180|TF-?Luna|TF-?mini|time[- ]of[- ]flight|\\bToF\\b",
+   "steps": [
+    {
+     "title": "Check the distance sensor",
+     "text": "Peel the tiny clear film off the sensor's lens if it still has one. Power the build and move your hand toward and away from it.",
+     "see": "A distance that follows your hand smoothly.",
+     "fixes": [
+      "It always reads a huge number (such as 8190): nothing is in range, or the protective film is still on the lens.",
+      "Readings jump about outdoors: bright sunlight shortens its range. Shade the sensor.",
+      "\"Sensor not found\": its SDA and SCL wires are swapped."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "dfplayer",
+   "name": "MP3 player module",
+   "parts": "DFPlayer|MP3-?TF|YX5200|MP3 (player )?module",
+   "need": [
+    "A microSD card of 32 GB or less, and a way to copy files to it"
+   ],
+   "steps": [
+    {
+     "title": "Prepare the sounds",
+     "text": "1) Format the microSD card as FAT32 (32 GB or smaller). 2) Make a folder on it named mp3. 3) Copy your sounds into that folder, named with four digits: 0001.mp3, 0002.mp3 and so on. 4) On a Mac, empty the Trash with the card still in, so no hidden \"._\" files are left. 5) Push the card into the module until it clicks.",
+     "see": "The card pushed fully into the module, with your songs on it in the right order.",
+     "fixes": [
+      "No sound: check the card is FAT32 and 32 GB or less, the folder is named mp3, and the files start at 0001.mp3.",
+      "A loud hum or clicks: with a 5V board, the guide puts a 1k resistor in the wire to the module’s RX pin. Check it is there."
+     ],
+     "when": "before_try",
+     "if": "playMp3Folder"
+    },
+    {
+     "title": "Prepare the sounds",
+     "text": "1) Format the microSD card as FAT32 (32 GB or smaller). 2) Copy your songs to the top level of the card (not into a folder), one at a time, in the order they should play: the module numbers them by copy order. Naming them 0001.mp3, 0002.mp3 helps you keep the order. 3) On a Mac, empty the Trash with the card still in, so no hidden \"._\" files are left (the module counts them as songs). 4) Push the card into the module until it clicks.",
+     "see": "The card pushed fully into the module, with your songs on it in the right order.",
+     "fixes": [
+      "No sound: check the card is FAT32 and 32 GB or less, and the speaker wires are in SPK_1 and SPK_2.",
+      "It plays the wrong song, or silence between songs: hidden files or copy order. Delete everything and copy the songs again one at a time.",
+      "A loud hum or clicks: with a 5V board, the guide puts a 1k resistor in the wire to the module’s RX pin. Check it is there.",
+      "\"MP3 player not found\" in the Serial Monitor: the card is missing, or the RX and TX wires are swapped."
+     ],
+     "when": "before_try",
+     "ifnot": "playMp3Folder"
+    }
+   ]
+  },
+  {
+   "id": "lock",
+   "name": "Solenoid, valve or electric lock",
+   "parts": "solenoid|door lock|electric lock|electromagnet|latch lock",
+   "level": 1,
+   "why": "A solenoid: it needs its own stronger supply and gets hot if left on.",
+   "first": "A solenoid, solenoid valve or electric lock runs on its own supply (often 12V), never from the board. It gets hot if it is held on for long.",
+   "how": "Wire its supply exactly as the guide shows, with the diode the right way round: the diode protects the board each time the solenoid lets go. If it ever stays on and gets hot, unplug its supply and ask in the build chat. Do not rely on an electric lock as the only lock on a real door.",
+   "steps": [
+    {
+     "title": "Test the solenoid",
+     "text": "Plug in the solenoid's own supply, power the build and trigger it.",
+     "see": "A firm click as it pulls in or opens, and it lets go when the build switches it off.",
+     "fixes": [
+      "A weak buzz and no click: its supply is too small. Use the voltage and current the guide names.",
+      "The board restarts when it fires: it is wired to the board's own power, or the diode is missing or backwards."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "touchpad",
+   "name": "Touch sensor",
+   "parts": "TTP223|MPR121|capacitive touch|touch (sensor|pad|button)",
+   "steps": [
+    {
+     "title": "Check the touch sensor",
+     "text": "Power the build without touching the pad, wait two seconds, then touch it.",
+     "see": "It triggers once for each touch.",
+     "fixes": [
+      "It triggers by itself: keep its wires short and away from motor and power wires, and do not touch it while the build starts up.",
+      "It does not feel your finger through a cover: it works through thin plastic or card (about 3 mm), not through metal."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "light",
+   "name": "Light sensor",
+   "parts": "\\bLDR\\b|photoresistor|photocell|light sensor|BH1750|TSL25\\d\\d|VEML\\d+",
+   "steps": [
+    {
+     "title": "Check the light sensor",
+     "text": "Power the build, then cover the sensor with your hand and uncover it.",
+     "see": "The build reacts to dark and to light.",
+     "fixes": [
+      "It reacts the wrong way round, or at the wrong brightness: the switching level is one number in the code. Ask in the build chat to change it.",
+      "It flickers at dusk: ask in the build chat for a gap between the on level and the off level."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "plugs",
+   "name": "Plug-in connectors (Qwiic, STEMMA QT, Grove)",
+   "parts": "Qwiic|STEMMA|Grove",
+   "first": "Qwiic and STEMMA QT are the same small plug. Grove is a bigger, different plug. They only go in one way: never force one.",
+   "how": "Match the plug to the socket by size before you push. Qwiic and STEMMA QT boards chain together in any order. Most are 3.3V parts: plug them only into the socket the guide names."
+  },
+  {
+   "id": "powermeter",
+   "name": "Power or current sensor",
+   "parts": "INA219|INA226|INA3221|ACS712|current sensor",
+   "steps": [
+    {
+     "title": "Check the power reading",
+     "text": "Power the build with its load switched off, then on.",
+     "see": "About zero with the load off, and a steady number with it on.",
+     "fixes": [
+      "It reads negative: the two wires through the sensor are the wrong way round. Swap them.",
+      "It reads zero with the load running: the load's power wire has to pass through the sensor, not beside it."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "print3d",
+   "name": "3D-printed parts",
+   "parts": "3D[- ]print",
+   "need": [
+    "A 3D printer, or a print shop or library that prints files for you"
+   ],
+   "steps": [
+    {
+     "title": "Print the parts",
+     "text": "Open the 3D parts tab and download each STL file. Open them in your printer’s slicer (Cura, PrusaSlicer or Bambu Studio). Use PLA, 0.2 mm layers, 20 percent infill, and supports only where the 3D parts tab says. Print one part first and test its fit before printing the rest.",
+     "see": "Parts that fit their screws and parts without force.",
+     "fixes": [
+      "A hole is too tight: drill it out a little, or scale that part to 101 percent and print again.",
+      "A part lifts off the bed while printing: clean the bed and add a brim."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "buzzer",
+   "name": "Buzzer",
+   "parts": "buzzer|beeper",
+   "steps": [
+    {
+     "title": "Check the buzzer",
+     "text": "Power the build and make it beep once (the description at the top says when it beeps).",
+     "see": "One short beep when it should, and silence the rest of the time.",
+     "fixes": [
+      "It beeps all the time, and stops when it should beep: your buzzer board switches on with a LOW signal. In the code, swap HIGH and LOW on the buzzer lines (or set BUZZER_ON to LOW if the code has it).",
+      "Only a click, no tone: it is a passive buzzer. The code must play a tone on it (tone()), or buy an active one.",
+      "No sound at all: check its + or VCC goes to power and its - or GND to ground."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "linesensor",
+   "name": "Line sensors",
+   "parts": "TCRT ?5000|line (sensor|tracking|follower)|line[- ]tracking",
+   "steps": [
+    {
+     "title": "Set the line sensors",
+     "text": "Each line sensor has a small blue knob (a trimmer) and a light that comes on when it sees white. Put the build on the floor with the sensors over white floor, then over the black tape. With a small screwdriver, turn each knob slowly until its light is on over white and off over the black tape.",
+     "see": "Each sensor’s light on over the floor and off over the tape, at the height the sensors sit in the build.",
+     "fixes": [
+      "The light never goes off: the sensor is too high above the floor (keep it 5 to 10 mm), or the tape is shiny. Use matt black electrical tape.",
+      "Both lights are always off: the sensors are too close to a dark floor. Use white paper or light floor under the tape.",
+      "It follows the line, then loses it on curves: lower the speed number in the code a little."
+     ],
+     "when": "before_try"
+    }
+   ]
+  },
+  {
+   "id": "everyday",
+   "name": "Everyday use",
+   "always": true,
+   "boards": [
+    "arduino",
+    "esp32",
+    "pico"
+   ],
+   "steps": [
+    {
+     "title": "Using it from now on",
+     "text": "The code stays on the board, so you do not need the computer again. To use the build: switch on or plug in its power and wait a few seconds. To stop: switch the power off. To change how it behaves later, come back to this tab, change the code, and upload it again from the step “Check the code, then upload it”.",
+     "see": "The build starts by itself every time it gets power.",
+     "fixes": [
+      "It worked on the table but not after mounting: a wire came loose while fitting it. Open the {WIRETAB} tab and use Check my wiring.",
+      {
+       "if": "batter|\\bAA\\b|power bank",
+       "t": "It gets weaker or resets after a while: the batteries are running down. Fit fresh ones or charge the power bank."
+      },
+      {
+       "if": "batter|\\bAA\\b",
+       "t": "Storing it for weeks: take the batteries out first."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

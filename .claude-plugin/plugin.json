@@ -1,0 +1,17 @@
+{
+  "name": "maker-build-guide",
+  "version": "2.43.4",
+  "description": "Describe anything you want to build with a Raspberry Pi, Pico, ESP32 or Arduino and get the circuit, body, 3D install guide, animated preview and printable parts in one page. For small low-voltage toys, robots, cars and gadgets; not for mains, loose lithium cells, drones, high-power, medical or safety-critical uses. Software-checked, not hardware-tested. Example: \"(Example) Build me a robot car with an Arduino\"; replace it with your own idea.",
+  "author": {
+    "name": "Maker Build Guide"
+  },
+  "keywords": [
+    "raspberry-pi",
+    "esp32",
+    "arduino",
+    "electronics",
+    "wiring",
+    "breadboard",
+    "maker"
+  ]
+}

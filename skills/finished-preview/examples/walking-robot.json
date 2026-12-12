@@ -1,0 +1,370 @@
+{
+ "title": "Four-legged walking robot: finished preview",
+ "creature": "Walking robot",
+ "goal": "A four-legged robot that walks forward and turns.",
+ "body_note": "The robot is an original illustration of a generic four-legged walker, not a copy of any product.",
+ "story": [
+  "You switch it on and it stands with its legs straight down.",
+  "It walks forward with a trot: diagonal legs move together.",
+  "It turns left while walking.",
+  "Then it stops and stands still."
+ ],
+ "model": {
+  "stand": "ground",
+  "parts": [
+   {
+    "id": "body",
+    "shape": "box",
+    "size": [
+     130,
+     40,
+     180
+    ],
+    "pos": [
+     0,
+     82,
+     0
+    ],
+    "color": "#e8eaee",
+    "finish": "smooth"
+   },
+   {
+    "id": "deck",
+    "shape": "box",
+    "size": [
+     118,
+     8,
+     150
+    ],
+    "pos": [
+     0,
+     24,
+     -5
+    ],
+    "color": "#1f7a45",
+    "finish": "smooth",
+    "parent": "body"
+   },
+   {
+    "id": "head",
+    "shape": "box",
+    "size": [
+     70,
+     44,
+     50
+    ],
+    "pos": [
+     0,
+     14,
+     108
+    ],
+    "color": "#e8eaee",
+    "finish": "smooth",
+    "parent": "body"
+   },
+   {
+    "id": "eye_r",
+    "shape": "ellipsoid",
+    "size": [
+     12,
+     12,
+     6
+    ],
+    "pos": [
+     -16,
+     6,
+     25
+    ],
+    "color": "#2b8cff",
+    "finish": "shiny",
+    "parent": "head"
+   },
+   {
+    "id": "eye_l",
+    "shape": "ellipsoid",
+    "size": [
+     12,
+     12,
+     6
+    ],
+    "pos": [
+     16,
+     6,
+     25
+    ],
+    "color": "#2b8cff",
+    "finish": "shiny",
+    "parent": "head"
+   },
+   {
+    "id": "upper_f_r",
+    "shape": "box",
+    "size": [
+     14,
+     35,
+     16
+    ],
+    "pos": [
+     -72,
+     -12,
+     70
+    ],
+    "color": "#3a3f47",
+    "finish": "smooth",
+    "parent": "body",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "lower_f_r",
+    "shape": "box",
+    "size": [
+     12,
+     35,
+     14
+    ],
+    "pos": [
+     0,
+     -35,
+     0
+    ],
+    "color": "#f2a81c",
+    "finish": "smooth",
+    "parent": "upper_f_r",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "upper_f_l",
+    "shape": "box",
+    "size": [
+     14,
+     35,
+     16
+    ],
+    "pos": [
+     72,
+     -12,
+     70
+    ],
+    "color": "#3a3f47",
+    "finish": "smooth",
+    "parent": "body",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "lower_f_l",
+    "shape": "box",
+    "size": [
+     12,
+     35,
+     14
+    ],
+    "pos": [
+     0,
+     -35,
+     0
+    ],
+    "color": "#f2a81c",
+    "finish": "smooth",
+    "parent": "upper_f_l",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "upper_b_r",
+    "shape": "box",
+    "size": [
+     14,
+     35,
+     16
+    ],
+    "pos": [
+     -72,
+     -12,
+     -70
+    ],
+    "color": "#3a3f47",
+    "finish": "smooth",
+    "parent": "body",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "lower_b_r",
+    "shape": "box",
+    "size": [
+     12,
+     35,
+     14
+    ],
+    "pos": [
+     0,
+     -35,
+     0
+    ],
+    "color": "#f2a81c",
+    "finish": "smooth",
+    "parent": "upper_b_r",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "upper_b_l",
+    "shape": "box",
+    "size": [
+     14,
+     35,
+     16
+    ],
+    "pos": [
+     72,
+     -12,
+     -70
+    ],
+    "color": "#3a3f47",
+    "finish": "smooth",
+    "parent": "body",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   },
+   {
+    "id": "lower_b_l",
+    "shape": "box",
+    "size": [
+     12,
+     35,
+     14
+    ],
+    "pos": [
+     0,
+     -35,
+     0
+    ],
+    "color": "#f2a81c",
+    "finish": "smooth",
+    "parent": "upper_b_l",
+    "offset": [
+     0,
+     -17.5,
+     0
+    ]
+   }
+  ],
+  "joints": [
+   {
+    "id": "hip_fr",
+    "part": "upper_f_r",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "fr",
+    "role": "hip"
+   },
+   {
+    "id": "knee_fr",
+    "part": "lower_f_r",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "fr",
+    "role": "knee",
+    "sign": -1
+   },
+   {
+    "id": "hip_fl",
+    "part": "upper_f_l",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "fl",
+    "role": "hip"
+   },
+   {
+    "id": "knee_fl",
+    "part": "lower_f_l",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "fl",
+    "role": "knee",
+    "sign": -1
+   },
+   {
+    "id": "hip_br",
+    "part": "upper_b_r",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "br",
+    "role": "hip"
+   },
+   {
+    "id": "knee_br",
+    "part": "lower_b_r",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "br",
+    "role": "knee",
+    "sign": -1
+   },
+   {
+    "id": "hip_bl",
+    "part": "upper_b_l",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "bl",
+    "role": "hip"
+   },
+   {
+    "id": "knee_bl",
+    "part": "lower_b_l",
+    "type": "hinge",
+    "axis": "x",
+    "leg": "bl",
+    "role": "knee",
+    "sign": -1
+   }
+  ]
+ },
+ "actions": [
+  {
+   "at": 0.6,
+   "do": "walk",
+   "dur": 4.0,
+   "speed": 110,
+   "steps_per_s": 1.6,
+   "caption": "It walks forward: diagonal legs move together.",
+   "stride": 20,
+   "lift": 40
+  },
+  {
+   "at": 4.6,
+   "do": "walk",
+   "dur": 2.6,
+   "speed": 70,
+   "turn": 30,
+   "steps_per_s": 1.6,
+   "caption": "It turns left as it walks.",
+   "stride": 20,
+   "lift": 40
+  }
+ ]
+}

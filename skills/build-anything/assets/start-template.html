@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here</title>
+<style>
+/* VOICE calm, encouraging coach. IDEA one clear path, five stops. LAYOUT numbered cards down the page, each with one big button and a tick. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0d1117);--surface:light-dark(#ffffff,#161b22);--ink:light-dark(#0f172a,#e6edf3);
+  --muted:light-dark(#5b6475,#9aa4b2);--line:light-dark(#e3e7ef,#2a313c);--acc:#4f46e5;--ok:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:21px;margin:4px 0 4px;letter-spacing:-.01em}
+.lead{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+.prog{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:13px;color:var(--muted)}
+.prog .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f46e5,#0e7490);transition:width .3s}
+.stop{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.stop.now{border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,70,229,.14)}
+.stop.done{opacity:.88}
+.head{display:flex;gap:12px;align-items:flex-start}
+.num{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:light-dark(#eef2ff,#1e1b4b);color:light-dark(#4338ca,#c7d2fe)}
+.stop.done .num{background:#15803d;color:#fff}
+.head h2{margin:4px 0 2px;font-size:16.5px}.head p{margin:0;color:var(--muted);font-size:14px}
+.time{display:inline-block;margin-left:2px;font-size:12px;font-weight:600;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0 46px}
+button{font:600 14px/1 inherit;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.go{background:linear-gradient(135deg,#4f46e5,#0e7490);border:0;color:#fff}
+button.tick{display:inline-flex;align-items:center;gap:8px}
+button.tick[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.parts{list-style:none;margin:10px 0 0 46px;padding:0}
+.parts li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.parts li:first-child{border-top:0}
+.parts input{width:22px;height:22px;flex:0 0 22px;accent-color:var(--ok)}
+.parts label{flex:1;cursor:pointer}
+.parts .cf{min-height:44px;padding:0 10px;font-size:12.5px;color:light-dark(#4338ca,#a5b4fc);border-radius:10px;background:transparent}
+.parts li.sub{font-size:12.5px;color:var(--muted);border-top:0;padding-top:12px}
+.first{margin:12px 0 0 46px;padding:10px 12px;border-radius:12px;background:light-dark(#fff7ed,#2a1a08);font-size:13.5px}
+.parts .have{font-size:12.5px;color:var(--muted);margin-left:46px}
+.row+.parts{margin-top:12px}.note{margin:10px 0 0 46px;font-size:13.5px;color:var(--muted)}
+@media (max-width:460px){.row,.parts,.note,.first{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.head h2 .time::before{content:' · '}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="h1"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="prog"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div>
+  <div id="stops"></div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+  let D = {}; try{ D = JSON.parse(document.getElementById('data').textContent) || {}; }catch(e){}
+  const $ = id => document.getElementById(id);
+  function mk(tag, cls, text, parent){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; if(parent) parent.appendChild(e); return e; }
+  const KEY = 'mbg:' + String(D.title || 'build').slice(0, 80) + ':start';
+  let ST = {}; try{ ST = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ ST = {}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+  function tab(id, extra){ try{ window.parent.postMessage(Object.assign({mbg: 'tab', id: id}, extra || {}), '*'); }catch(e){} }
+  const has = id => (D.tabs || []).indexOf(id) >= 0, G = has('guide') ? 'guide' : 'wiring';
+  const S = [];
+  const parts = (D.parts || []).filter(p => p && p.name && p.buy !== false), home = (D.parts || []).filter(p => p && p.name && p.buy === false);
+  const GUIDE = has('guide') || has('wiring'), GN = has('guide') ? 'Build guide' : 'Wiring tab';
+  if(parts.length || home.length) S.push({id: 'parts', t: 'Get the parts', time: 'order first', p: GUIDE ? 'Tick each part as it arrives. The shopping list has shop links for each one and what to check before you buy.' : 'Tick each part as it arrives.',
+    b: GUIDE ? [['Open the shopping list', () => tab(G, {then: 'parts'}), 1], ['Print the build sheet', () => tab(G, {then: 'print'}), 0]] : [], list: true, first: D.first || []});
+  if(has('code') && GUIDE) S.push({id: 'first', t: 'Quick win: get your board talking', time: 'about 10 min', p: D.pi ? 'Set up the Raspberry Pi and connect to it from your computer, before any wiring. If this works, the hardest part is behind you.' : 'Install the free tools and send a tiny test to your ' + (D.board || 'board') + ', before any wiring. When you see it answer, you know the board, the cable and the computer all work.',
+    b: [['Open the Code tab', () => tab('code'), 1]], note: GUIDE ? (D.pi ? 'Do the Code tab until you are connected to the Pi, then come back. Stop before it asks you to wire.' : 'Do the Code tab up to its first test upload, then come back. Stop before it asks you to wire.') : ''});
+  if(GUIDE) S.push({id: 'build', t: 'Build it, one step at a time', time: '', p: 'Follow the ' + GN + ': the 3D view shows each wire and part, the step text says exactly where. Each step has a Not working? button, and before anything is switched on there is a short safety check.' + (D.staged && has('code') ? ' Halfway, at the table test, the guide asks for the code: do the “Put the build’s code on” stop then, and come back.' : ''),
+    b: [['Open the ' + GN, () => tab(G), 1]]});
+  if(has('code')) S.push({id: 'code', t: 'Put the build’s code on', time: 'about 10 min', p: (GUIDE ? 'Back to the Code tab for the rest: ' : 'In the Code tab: ') + 'the build’s own code, the libraries it needs, and how to upload it. Every step has fixes and an Ask box if an error shows up.' + (D.staged && GUIDE ? ' (In a two-stage build you do this at the table test.)' : ''),
+    b: [['Open the Code tab', () => tab('code'), 1]]});
+  S.push({id: 'test', t: 'Switch on and try it', time: '', p: [GUIDE ? 'Tick the safety check on the ' + GN + '’s last step, then switch on.' : 'Plug it in the way the Code tab’s last step shows.', has('preview') ? 'The Preview shows what it should do.' : '', GUIDE ? 'Something off? Use Not working? on that step, or the Ask button.' : 'Something off? Use Stuck on this step? in the Code tab.'].filter(Boolean).join(' '),
+    b: [].concat(has('preview') ? [['See what it should do', () => tab('preview'), 0]] : []).concat(GUIDE ? [['Go to the last step', () => tab(G, {then: 'last'}), has('preview') ? 0 : 1]] : has('code') ? [['Open the Code tab', () => tab('code'), 1]] : [])});
+  function render(){
+    const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+    $('h1').textContent = D.title ? 'Start here: ' + D.title : 'Start here';
+    $('lead').textContent = ['', 'One stop', 'Two stops', 'Three stops', 'Four stops', 'Five stops'][S.length] + ' from parts to a working build. Tick each one when it is done; this page remembers on this device.';
+    const box = $('stops'); box.textContent = '';
+    const nDone = S.filter(s => ST[s.id]).length, now = S.findIndex(s => !ST[s.id]);
+    $('pt').textContent = nDone + ' of ' + S.length + ' done'; $('pb').style.width = Math.round(100 * nDone / S.length) + '%';
+    S.forEach((s, i) => {
+      const c = mk('section', 'stop' + (ST[s.id] ? ' done' : '') + (i === now ? ' now' : ''), null, box);
+      const h = mk('div', 'head', null, c); mk('div', 'num', ST[s.id] ? '✓' : String(i + 1), h); const tx = mk('div', '', null, h);
+      const h2 = mk('h2', '', s.t, tx); if(s.time) mk('span', 'time', s.time, h2); mk('p', '', s.p, tx);
+      const row = mk('div', 'row', null, c);
+      s.b.forEach(b => { const bt = mk('button', b[2] ? 'go' : '', b[0], row); bt.type = 'button'; bt.addEventListener('click', b[1]); });
+      const tk = mk('button', 'tick', ST[s.id] ? '✓ Done' : 'Mark done', row); tk.type = 'button'; tk.setAttribute('aria-pressed', ST[s.id] ? 'true' : 'false'); tk.dataset.k = 'tick:' + s.id; tk.setAttribute('aria-label', (ST[s.id] ? 'Done: ' : 'Mark done: ') + s.t);
+      if(s.first && s.first.length){ const bx = mk('div', 'first', null, c); mk('b', '', 'Before you start: ', bx); bx.appendChild(document.createTextNode(s.first.join(' · '))); }
+      tk.addEventListener('click', () => { ST[s.id] = !ST[s.id]; save(); render(); });
+      if(s.list){ const ul = mk('ul', 'parts', null, c); const have = ST.have || {};
+        parts.concat(home).forEach((p, j) => { if(j === parts.length && home.length) mk('li', 'sub', 'You may have these already, or they come with another part:', ul); const li = mk('li', '', null, ul); const cb = mk('input', '', null, li); cb.type = 'checkbox'; cb.id = 'p' + j; cb.dataset.k = 'have:' + j; cb.checked = !!have[p.name];
+          const lb = mk('label', '', p.name, li); lb.htmlFor = cb.id;
+          cb.addEventListener('change', () => { ST.have = ST.have || {}; ST.have[p.name] = cb.checked; ST.parts = parts.concat(home).every(q => ST.have[q.name]); save(); render(); });
+          if(D.ask && p.buy !== false){ const cf = mk('button', 'cf', 'Can’t find it?', li); cf.type = 'button'; cf.setAttribute('aria-label', 'Can’t find: ' + p.name); cf.addEventListener('click', () => tab(G, {then: 'cantfind', name: p.name})); } });
+        const allp = parts.concat(home); mk('p', 'have', allp.filter(q => have[q.name]).length + ' of ' + allp.length + ' parts here', c); }
+      if(s.note) mk('p', 'note', s.note, c);
+    });
+    if(fk){ const e = document.querySelector('[data-k="' + fk + '"]'); if(e) e.focus(); }
+  }
+  render();
+}
+</script>
+</body>
+</html>

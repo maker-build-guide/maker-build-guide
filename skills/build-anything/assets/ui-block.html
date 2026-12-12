@@ -1,0 +1,612 @@
+<style>
+/* ---------- UI refresh: always-visible controls, full step text, chat-style Ask panel ---------- */
+:root{--r-lg:22px;--r-md:16px;--shadow-1:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.08);--shadow-2:0 2px 6px rgba(15,23,42,.08),0 18px 40px rgba(15,23,42,.14)}
+body{-webkit-tap-highlight-color:transparent}
+/* the 3D view and the full step text share the screen; the step text is never squeezed into a tiny scroll box */
+.screen{height:max(380px,calc(100dvh - 92px - env(safe-area-inset-bottom)))!important}
+.screen .viewer{min-height:max(190px,36dvh)!important}
+/* Phone turned sideways (short, wide screen), outside full screen: the 3D fills the left side at full height, the step text and its buttons sit on the right */
+@media (orientation:landscape) and (max-height:540px){
+  .screen{position:relative!important;display:flex!important;flex-direction:column!important;gap:6px!important;height:calc(100dvh - 10px)!important;min-height:0!important;padding:5px 6px!important;margin:0!important}
+  .screen>*{margin-left:calc(60% + 6px)!important}
+  .screen>.top{display:none!important}
+  .screen>.viewer{position:absolute!important;left:6px;top:5px;bottom:5px;width:60%!important;margin:0!important;min-height:0!important;height:auto!important}
+  .screen>.viewer #stage{height:100%!important;min-height:0!important}
+  .screen>.stepcard{flex:1 1 auto!important;max-height:none!important;height:auto!important;min-height:0;margin-top:0!important;padding:10px 12px 64px!important}
+  .screen>.stepcard h2{font-size:16px!important}.screen>.stepcard p{font-size:14px!important;line-height:1.45!important}
+  .screen>.seg button{min-height:34px!important;font-size:12.5px!important}
+  .bar{left:calc(60% + 12px)!important;right:6px!important;bottom:6px!important;width:auto!important;border-radius:14px!important;padding:5px!important;box-shadow:0 4px 18px rgba(15,23,42,.14)!important}
+  .bar .in{gap:5px!important;max-width:none!important}
+  .bar button{min-height:42px!important;font-size:13.5px!important;padding:0 10px!important}
+}
+.screen #stage{min-height:0!important;border-radius:var(--r-lg)!important;box-shadow:var(--shadow-1)}
+.screen .stepcard{height:auto!important;max-height:58%;flex:0 1 auto!important;min-height:0;overflow-y:auto;border-radius:var(--r-lg)!important;box-shadow:var(--shadow-1);border:1px solid var(--line)}
+.stepcard .eyebrow,.stepcard .kicker{letter-spacing:.06em}
+/* inside the one-page view the page title is already shown above, so it is dropped here and the (i) button moves onto the 3D view */
+.inhub .screen .top{display:none!important}
+.inhub #stage .stageinfo{position:absolute;left:10px;top:10px;z-index:5;width:40px;height:40px;border-radius:50%;box-shadow:var(--shadow-1)}
+/* bottom bar: fixed, roomy, with icons */
+.bar{padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;box-shadow:0 -8px 30px rgba(15,23,42,.08)}
+.bar .in{gap:8px!important;align-items:stretch}
+.bar .btn{min-height:52px;border-radius:var(--r-md)!important;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.bar .btn svg.uii{width:20px;height:20px;flex:0 0 auto}
+.bar .helpbtn{flex:1 1 auto}
+.bar .btn{white-space:nowrap;font-size:16px}
+.bar #prev{flex:0 0 auto!important;min-width:92px;padding:0 12px}
+.bar #next{flex:2 1 auto!important}
+.uihand{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 12px!important;margin-top:16px!important;box-shadow:none!important;background:transparent!important;border:1px dashed var(--line)!important;border-radius:16px!important}
+.uihand .gtitle{display:block!important;font-size:13.5px;margin:0}
+.uihand #handmsg{display:none}
+.uihand #handtext{flex:1 1 100%}
+/* ---------- Ask panel as a chat: header on top, conversation scrolls, the box and buttons stay at the bottom ---------- */
+.sheetbody.chat{display:flex!important;flex-direction:column;height:min(90dvh,820px);max-height:none!important;overflow:hidden!important;padding:0!important}
+.sheetbody.chat .grab{margin:8px auto 0}
+.sheetbody.chat .sheethead{padding:4px 16px 6px;margin:0!important}
+.sheetbody.chat .uiscroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 16px 12px;overscroll-behavior:contain}
+.sheetbody.chat .uiscroll > .small{font-size:12.5px;opacity:.75}
+.sheetbody.chat #guidebox{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.sheetbody.chat .gtitle{display:none}
+.sheetbody.chat .askhead{display:block!important}
+.sheetbody.chat #guidehelp{margin:0 0 8px}
+.uidock{flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface);box-shadow:0 -8px 24px rgba(15,23,42,.06)}
+.uidock .composer{display:flex;gap:8px;align-items:flex-end;margin:0!important}
+.uidock #askin{flex:1;min-height:48px!important;max-height:150px;resize:none!important;border-radius:24px!important;padding:13px 16px!important;font-size:16px!important;line-height:1.35;overflow-y:auto}
+.uidock #asksend{flex:0 0 48px;width:48px;min-width:48px;height:48px;min-height:48px;padding:0!important;border-radius:50%!important;font-size:0!important;display:inline-flex;align-items:center;justify-content:center}
+.uidock #asksend svg{width:22px;height:22px}
+.uidock .askbtns{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:10px 0 0!important;padding-bottom:2px;scrollbar-width:none}
+.uidock .askbtns::-webkit-scrollbar{display:none}
+.uidock .askbtns > *:not([hidden]){flex:0 0 auto;min-height:42px!important;height:42px;border-radius:999px!important;padding:0 16px!important;font:600 14px/1 Inter,system-ui,sans-serif!important;border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--ink)!important;display:inline-flex!important;align-items:center;gap:7px;cursor:pointer;width:auto!important;margin:0!important;box-shadow:none!important}
+.uidock .askbtns > * svg{width:18px;height:18px}
+.uidock .askbtns #guidego.on{background:linear-gradient(135deg,#4f46e5,#0e7490)!important;color:#fff!important;border-color:transparent!important}
+.uidock #askprev{margin:0 0 8px}
+.uidock .uinote{margin:8px 2px 0;font-size:11.5px;color:var(--mut,#64748b);line-height:1.35}
+/* conversation */
+#asklog{display:flex;flex-direction:column}
+#asklog .q{align-self:flex-end;max-width:85%;background:linear-gradient(135deg,#4f46e5,#3b5bdb)!important;color:#fff!important;border-radius:20px 20px 6px 20px!important;padding:10px 14px!important;box-shadow:0 6px 16px rgba(79,70,229,.25);margin:10px 0 4px!important}
+#asklog .a{align-self:flex-start;max-width:90%;border-radius:20px 20px 20px 6px!important;box-shadow:var(--shadow-1);line-height:1.5;margin:4px 0 6px!important}
+#asklog .smstrip{align-self:flex-end}
+.uisuggest{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.uisuggest[hidden],.uiempty[hidden]{display:none}
+.uisuggest button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:var(--shadow-1);text-align:left}
+.uisuggest button:active{transform:scale(.98)}
+.uisuggest .uiphoto{flex:1 1 100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#4f46e5,#0e7490) border-box}
+.uisuggest .uiphoto[hidden]{display:none}
+.uisuggest .uiphoto svg{width:26px;height:26px;flex:0 0 auto;color:#4f46e5}
+.uisuggest .uiphoto span{display:flex;flex-direction:column;gap:2px}
+.uisuggest .uiphoto b{font-size:14.5px}
+.uisuggest .uiphoto small{font-size:12.5px;color:var(--mut,#64748b);font-weight:400}
+.uiempty{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.uiempty .uibadge{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#0e7490);display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto;box-shadow:0 8px 20px rgba(79,70,229,.3)}
+.uiempty .uibadge svg{width:24px;height:24px}
+.uiempty b{display:block;font-size:16px}
+.uiempty span{font-size:13px;color:var(--mut,#64748b)}
+@media (prefers-color-scheme:dark){.uisuggest button{background:var(--soft,#1b2342)}}
+/* Calm, Claude-style conversation */
+.sheetbody.chat .uiscroll{scroll-behavior:auto}
+.uispacer{flex:0 0 auto}
+#asklog .q{background:light-dark(#eef0fb,#272c45)!important;color:var(--ink)!important;box-shadow:none!important;border-radius:20px 20px 6px 20px!important;padding:10px 15px!important;font-size:15.5px;line-height:1.45}
+#asklog .a{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 2px 6px 34px!important;max-width:100%!important;position:relative;font-size:15px;line-height:1.6;white-space:pre-wrap}
+#asklog .a::before{content:"";position:absolute;left:2px;top:6px;width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,#4f46e5,#0e7490);box-shadow:0 3px 10px rgba(79,70,229,.25)}
+#asklog .a.think{color:transparent!important;min-height:30px}
+#asklog .a.think::after{content:"";position:absolute;left:36px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--mut,#94a3b8);box-shadow:12px 0 0 var(--mut,#94a3b8),24px 0 0 var(--mut,#94a3b8);animation:uidots 1.2s infinite ease-in-out}
+@keyframes uidots{0%,100%{opacity:.25}50%{opacity:1}}
+.uiin{animation:uifade .28s ease-out both}
+@keyframes uifade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.uidown{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--uidock-h,130px) + 12px);z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.uidown[hidden]{display:none}
+.uidown svg{width:20px;height:20px}
+.sheetbody.chat{position:relative}
+
+/* typing: the conversation keeps the room */
+.sheetbody.chat.typing .uidock .askbtns,.sheetbody.chat.typing .uidock .uinote,.sheetbody.chat.typing .grab{display:none!important}
+.sheetbody.chat.typing .sheethead{padding:6px 16px 4px}
+.sheetbody.chat.typing .sheethead h2,.sheetbody.chat.typing .sheethead h3{font-size:16px}
+.sheetbody.chat.typing .uidock #askin{max-height:96px}
+.sheetbody.chat.typing .uidock{padding-top:8px;padding-bottom:8px}
+@media (max-height:520px){.sheetbody.chat{height:100dvh!important;border-radius:0!important}.sheetbody.chat .sheethead{padding:4px 16px}}
+
+/* On phones the Ask chat is a full screen of its own, with Back at the top left */
+@media (max-width:699px){
+  #sheet .sheetbody.chat{top:0;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding-top:env(safe-area-inset-top)!important}
+  #sheet .sheetbody.chat .grab{display:none}
+  #sheet .sheetbody.chat .sheethead{justify-content:flex-start;gap:10px;padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+}
+.uiback{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;min-width:0!important;height:40px!important;padding:0 14px 0 8px!important;border-radius:999px!important;font:600 15px/1 Inter,system-ui,sans-serif!important;order:-1}
+.uiback svg{width:20px;height:20px}
+.uiback:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
+@media (min-width:700px){.uiback span{display:none}.uiback{order:0;padding:0 8px!important}}
+/* tables: never break a word letter by letter */
+.pane table td,.pane table th{word-break:normal!important;overflow-wrap:normal!important;hyphens:manual}
+.pane table td:nth-child(2),.pane table th:nth-child(2){min-width:5.5em}
+/* parts photo card */
+.uipartcard{margin:14px 0 4px;padding:14px;border-radius:18px;border:1px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#4f46e5,#0e7490) border-box;display:flex;flex-direction:column;gap:10px}
+.uipartcard[hidden]{display:none}
+.uipartcard b{display:block;font-size:15px;margin-bottom:3px}
+.uipartcard span{font-size:13.5px;line-height:1.45;color:var(--mut,#64748b)}
+
+.uiparts{display:flex;flex-direction:column;gap:8px}
+.uipart{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14.5px/1.3 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.uipart svg{width:20px;height:20px;flex:0 0 auto;color:#4f46e5}
+.uipart .uipn{flex:1 1 auto}
+.uipart .uipt{flex:0 0 auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:light-dark(#eef0fb,#272c45);color:#4f46e5}
+.uipart.ok .uipt{background:light-dark(#e7f6ec,#163322);color:light-dark(#177245,#6ee7a0)}
+.uipart.diff .uipt{background:light-dark(#fff4e0,#3a2a10);color:light-dark(#9a5b00,#fbbf24)}
+.uipart.ok{border-color:light-dark(#bfe6cc,#1f5135)}
+.uipart.diff{border-color:light-dark(#f5d49a,#6b4a12)}
+
+.uipick{margin:0 0 10px;padding:12px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow-2);max-height:46dvh;overflow-y:auto;animation:uifade .2s ease-out both}
+.uipick[hidden]{display:none}
+.uipickt{font-weight:700;font-size:14.5px;margin:0 2px 10px}
+.uipick .uipart{background:var(--surface)}
+
+.uiquick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.uiquick[hidden]{display:none}
+.uiwirechk{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#4f46e5,#0e7490) border-box;color:var(--ink);font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer}.uiwirechk[hidden]{display:none}.uiwirechk::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.uiquick button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer;animation:uifade .2s ease-out both}
+.uiquick button.go{background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(79,70,229,.25)}
+#asklog .a.uiguide{color:var(--ink)}
+#asklog .a.uiguide::before{background:linear-gradient(135deg,#0e7490,#4f46e5)}
+
+#asklog .a.md{white-space:normal}
+#asklog .a.md p{margin:0 0 8px}
+#asklog .a.md p:last-child{margin-bottom:0}
+#asklog .a.md .mdh{font-weight:700;margin-top:4px}
+#asklog .a.md ul,#asklog .a.md ol{margin:4px 0 8px;padding-left:22px}
+#asklog .a.md li{margin:2px 0}
+#asklog .a.md code{font:13.5px/1.4 ui-monospace,Menlo,Consolas,monospace;background:light-dark(#eef0f5,#1e2433);padding:1px 5px;border-radius:6px}
+.uireset{align-self:flex-start;border:0;background:none;padding:2px;color:var(--mut,#64748b);font:600 12.5px/1 Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.uireset[hidden]{display:none}
+
+.uifield{position:relative;flex:1 1 auto;display:flex;min-width:0}
+.uifield #askin{flex:1 1 auto;padding-right:52px!important}
+.uidock #askmic.uimic:not([hidden]){display:inline-flex!important}
+.uimic{position:absolute;right:6px;bottom:6px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mut,#64748b);align-items:center;justify-content:center;cursor:pointer}
+.uimic svg{width:21px;height:21px}
+.uimic.on{background:#ef4444;color:#fff;animation:uipulse 1.2s infinite}
+@keyframes uipulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
+.uidock .askbtns #guidemic.uioff{display:none!important}
+.uipartfoot{margin:2px 2px 0;font-size:12.5px;color:var(--mut,#64748b)}
+.uiphoto2{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;font:600 14.5px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(79,70,229,.28)}
+.uiphoto2 svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.uiin,#asklog .a.think::after{animation:none}}
+
+</style>
+<script>
+(function(){
+  // One key per build, shared by all its tabs (the one-page view's title), so checks made on any tab count everywhere
+  function buildKey(){ var t = ''; try{ if(window.parent !== window) t = window.parent.document.title || ''; }catch(e){}
+    if(!t){ try{ t = (JSON.parse(document.getElementById('spec').textContent) || {}).title || ''; }catch(e){} }
+    return 'mbg:' + String(t || document.title || 'build').slice(0, 80); }
+  function readJ(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } }
+  function writeJ(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  // Every question carries what the person's own build check found, on every step and every tab
+  window.__mbgCtx = function(){
+    var ticks = readJ(buildKey() + ':partchecks', {}), chk = readJ(buildKey() + ':check', null), lines = [];
+    Object.keys(ticks || {}).forEach(function(n){ lines.push('- ' + n + ': ' + (ticks[n] === 'ok' ? 'matches the guide' : 'DIFFERS from the guide') + ' (checked from a photo of their real part)'); });
+    if(chk && chk.results) chk.results.forEach(function(r){ if(!ticks[r.name]) lines.push('- ' + r.name + ': ' + r.status + (r.note ? ' (' + r.note + ')' : '')); });
+    if(!lines.length && !(chk && chk.summary)) return '';
+    return "\n\nWHAT THIS PERSON'S OWN BUILD CHECK FOUND (from photos of their real parts; where it differs from the standard guide, their real parts win, and remind them of any update still to make):\n" + lines.join('\n') + (chk && chk.summary ? '\nSummary of their last full check: ' + String(chk.summary).slice(0, 1500) : '');
+  };
+  function svg(p){ return '<svg class="uii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+  var inHub = false; try{ inHub = window.top !== window.self; }catch(e){ inHub = true; }
+  if(inHub){ document.documentElement.classList.add('inhub'); var ib = document.getElementById('infobtn'), st = document.getElementById('stage'); if(ib && st){ ib.classList.add('stageinfo'); st.appendChild(ib); } }
+  // Bottom bar icons
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  if(prev && !prev.querySelector('svg')) prev.insertAdjacentHTML('afterbegin', svg('<path d="M15 6l-6 6 6 6"/>'));
+  if(next && !next.querySelector('svg')){ var watchNext = function(){ if(!next.querySelector('svg.uii')) next.insertAdjacentHTML('beforeend', svg('<path d="M9 6l6 6-6 6"/>')); }; watchNext();
+    try{ new MutationObserver(watchNext).observe(next, {childList:true}); }catch(e){} }
+
+  // Ask panel: header, scrolling conversation, and a dock with the box and buttons pinned at the bottom
+  var body = document.querySelector('#sheet .sheetbody'), ui = document.getElementById('askui');
+  if(!body || !ui || body.classList.contains('chat')) return;
+  body.classList.add('chat');
+  var head = body.querySelector('.sheethead'), grab = body.querySelector('.grab');
+  var scroll = document.createElement('div'); scroll.className = 'uiscroll';
+  [].slice.call(body.children).forEach(function(n){ if(n !== head && n !== grab) scroll.appendChild(n); });
+  body.appendChild(scroll);
+  var dock = document.createElement('div'); dock.className = 'uidock'; body.appendChild(dock);
+  var composer = ui.querySelector('.composer'), btns = ui.querySelector('.askbtns'), prevImg = document.getElementById('askprev'), read = document.getElementById('askread'), go = document.getElementById('guidego');
+  if(prevImg) dock.appendChild(prevImg);
+  if(composer) dock.appendChild(composer);
+  if(btns){ dock.appendChild(btns);
+    if(go){ btns.appendChild(go); var mark = function(){ go.classList.toggle('on', /Stop/i.test(go.textContent)); }; mark(); try{ new MutationObserver(mark).observe(go, {childList:true, characterData:true, subtree:true}); }catch(e){} }
+    if(read){ read.style.marginTop = '0'; btns.appendChild(read); read.textContent = 'Read aloud'; }
+    var clr = document.getElementById('askclear'); if(clr){ clr.style.margin = '0'; btns.appendChild(clr); clr.textContent = 'Clear chat'; }
+    var mic = document.getElementById('guidemic'); if(mic && !mic.querySelector('svg')) mic.insertAdjacentHTML('afterbegin', svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'));
+  }
+  var ho = document.getElementById('handoff'); if(ho && ho.parentNode && ho.parentNode.classList) ho.parentNode.classList.add('uihand');
+  // Show "dock" only when questions are switched on
+  function syncDock(){ dock.hidden = ui.hidden; try{ body.style.setProperty('--uidock-h', dock.offsetHeight + 'px'); }catch(e){} }
+  try{ new ResizeObserver(function(){ body.style.setProperty('--uidock-h', dock.offsetHeight + 'px'); }).observe(dock); }catch(e){} syncDock(); try{ new MutationObserver(syncDock).observe(ui, {attributes:true, attributeFilter:['hidden']}); }catch(e){}
+  // The small print moves under the box, shorter
+  var small = ui.querySelectorAll('#guidebox > p.small'); if(small.length){ var last = small[small.length-1]; var n = document.createElement('p'); n.className = 'uinote'; n.textContent = 'Claude can be wrong: check answers against the steps and safety checks.'; dock.appendChild(n); last.hidden = true; }
+  var help = document.getElementById('guidehelp'); if(help) help.textContent = 'Type or speak a question, or take a photo and circle the part you mean. Guide mode talks you through each step.';
+
+  // Send button: an arrow
+  var send = document.getElementById('asksend'); if(send){ send.setAttribute('aria-label','Send'); send.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'; }
+
+  // The box grows with what you type; short placeholder that always fits; Enter sends, Shift+Enter makes a new line
+  var box = document.getElementById('askin');
+  if(box){ box.setAttribute('placeholder', 'Ask about this build…'); box.rows = 1;
+    var grow = function(){ box.style.height = 'auto'; box.style.height = Math.min(150, Math.max(48, box.scrollHeight + 2)) + 'px'; };
+    box.addEventListener('input', grow); setTimeout(grow, 0);
+    try{ var desc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value'); Object.defineProperty(box, 'value', {get:function(){ return desc.get.call(box); }, set:function(v){ desc.set.call(box, v); setTimeout(grow, 0); }}); }catch(e){}
+    box.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia && window.matchMedia('(pointer:fine)').matches){ e.preventDefault(); if(send) send.click(); } });
+  }
+
+  // A friendly start: what you can ask, as one-tap suggestions
+  var log = document.getElementById('asklog');
+  if(log){
+    var empty = document.createElement('div'); empty.className = 'uiempty';
+    empty.innerHTML = '<div class="uibadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div><div><b>Ask about this build</b><span>Answers know your parts, wiring and step.</span></div>';
+    var sug = document.createElement('div'); sug.className = 'uisuggest';
+    var page = /preview/i.test(document.title) ? 'preview' : (document.getElementById('next') ? 'guide' : 'other');
+    var picks = page === 'preview' ? ['What will it do when it is finished?', 'What parts do I need?', 'How long will the battery last?']
+      : ['Explain this step more simply', 'Which pins does this step use?', 'What could go wrong here?', 'Where can I buy these parts?'];
+    picks.forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function(){ if(box){ box.value = t; } if(send) send.click(); }); sug.appendChild(b); });
+    // Photos of the person's own parts: one tap opens the camera with the question ready, then they can circle the part and send
+    var cam = document.getElementById('guidecam'), camIn = document.getElementById('guidefile');
+    if(cam && camIn && page !== 'preview'){
+      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'uiphoto';
+      pb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>Check my part matches the guide</b><small>Any part with pins or wires (sensor, driver, display, servo, motor): Claude reads its pin names, order and wire colours</small></span>';
+      pb.addEventListener('click', function(){ if(box) box.value = 'Does this part match the guide? Read its printed pin names and their order, and its wire colours.'; try{ camIn.click(); }catch(e){} });
+      sug.insertBefore(pb, sug.firstChild);
+      var syncPb = function(){ pb.hidden = !!cam.hidden; }; syncPb(); try{ new MutationObserver(syncPb).observe(cam, {attributes:true, attributeFilter:['hidden']}); }catch(e){}
+    }
+    log.parentNode.insertBefore(empty, log); log.parentNode.insertBefore(sug, log);
+
+    // Calm scrolling, like the Claude app: a new question glides to the top and its answer writes itself out below it.
+    // Nothing jumps while the answer streams; scroll up freely and a small arrow brings you back to the latest message.
+    var spacer = document.createElement('div'); spacer.className = 'uispacer'; log.parentNode.insertBefore(spacer, log.nextSibling);
+    var down = document.createElement('button'); down.type = 'button'; down.className = 'uidown'; down.hidden = true; down.setAttribute('aria-label', 'Go to the latest message');
+    down.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
+    body.insertBefore(down, dock);
+    var lastQ = null;
+    function nearBottom(){ var l = log.lastElementChild; if(!l) return true; return l.getBoundingClientRect().bottom <= scroll.getBoundingClientRect().bottom + 12; }
+    function topOf(n){ return n.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop; }
+    function fitSpacer(){ if(!lastQ || !lastQ.isConnected){ spacer.style.height = '0px'; return; }
+      var l = log.lastElementChild, below = l ? (l.getBoundingClientRect().bottom - lastQ.getBoundingClientRect().top) : 0;
+      spacer.style.height = Math.max(0, scroll.clientHeight - below - 16) + 'px'; }
+    function toBottom(smooth){ var l = log.lastElementChild; var y = l ? Math.max(0, topOf(l) + l.offsetHeight - scroll.clientHeight + 24) : scroll.scrollHeight; try{ scroll.scrollTo({top: y, behavior: smooth ? 'smooth' : 'auto'}); }catch(e){ scroll.scrollTop = y; } }
+    function syncDown(){ down.hidden = !log.children.length || nearBottom(); }
+    scroll.addEventListener('scroll', syncDown, {passive:true});
+    down.addEventListener('click', function(){ toBottom(true); });
+    function markThinking(a){ if(a && a.classList && a.classList.contains('a')) a.classList.toggle('think', /^\s*Thinking/.test(a.textContent) && a.textContent.length < 20); }
+    var syncEmpty = function(muts){
+      var has = log.children.length > 0; empty.hidden = has; sug.hidden = has;
+      (muts || []).forEach(function(m){
+        [].forEach.call(m.addedNodes || [], function(n){
+          if(n.nodeType !== 1) return;
+          n.classList.add('uiin');
+          if(n.classList.contains('q')){ lastQ = n; fitSpacer(); setTimeout(function(){ var y = Math.max(0, topOf(n) - 12); try{ scroll.scrollTo({top: y, behavior:'smooth'}); }catch(e){ scroll.scrollTop = y; } }, 30); }
+          markThinking(n);
+        });
+        var t = m.target && (m.target.nodeType === 1 ? m.target : m.target.parentElement); if(t) markThinking(t.closest ? t.closest('.a') : null);
+      });
+      fitSpacer(); syncDown();
+    };
+    syncEmpty(); try{ new MutationObserver(syncEmpty).observe(log, {childList:true, subtree:true, characterData:true}); }catch(e){}
+    if(!log.children.length) scroll.scrollTop = 0;
+    window.addEventListener('resize', fitSpacer);
+  }
+
+
+  // Close button becomes "‹ Back" (top left); while the chat is open on a phone, the page's header folds away
+  var closeBtn = head && head.querySelector('[data-close]');
+  if(closeBtn){ closeBtn.classList.add('uiback'); closeBtn.setAttribute('aria-label', 'Back to the guide');
+    closeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span>'; }
+  var sheetEl = document.getElementById('sheet');
+  if(sheetEl){ var tell = function(){ var open = !sheetEl.hidden && window.matchMedia && window.matchMedia('(max-width:699px)').matches; try{ if(window.parent !== window) window.parent.postMessage({mbg:'typing', on:open}, '*'); }catch(e){} };
+    try{ new MutationObserver(tell).observe(sheetEl, {attributes:true, attributeFilter:['hidden']}); }catch(e){} }
+
+  // Mic inside the box, at the right end (like the Claude app): what you say is typed into the box, then you send it
+  (function(){
+    var amic = document.getElementById('askmic'), bx = document.getElementById('askin'); if(!amic || !bx || !composer) return;
+    var wrap = document.createElement('div'); wrap.className = 'uifield'; bx.parentNode.insertBefore(wrap, bx); wrap.appendChild(bx); wrap.appendChild(amic);
+    amic.classList.add('uimic');
+    var micSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+    var paint = function(){ var t = amic.textContent.trim(); if(!t) return; var on = /stop/i.test(t);
+      amic.classList.toggle('on', on); amic.setAttribute('aria-label', on ? 'Stop listening' : 'Speak your question'); amic.title = on ? 'Stop listening' : 'Speak'; amic.innerHTML = micSvg; };
+    paint(); try{ new MutationObserver(paint).observe(amic, {childList:true, characterData:true, subtree:true}); }catch(e){}
+    // the "Speak" button in the row (speaks and sends at once) is for hands-free guide mode only
+    var gm = document.getElementById('guidemic'), go2 = document.getElementById('guidego');
+    if(gm && go2){ var syncGm = function(){ gm.classList.toggle('uioff', !/Stop/i.test(go2.textContent)); }; syncGm(); try{ new MutationObserver(syncGm).observe(go2, {childList:true, characterData:true, subtree:true}); }catch(e){} }
+  })();
+  // While typing (phone keyboard up), give the conversation the room: hide the button row and small print, shrink the header
+  if(box){
+    var typing = function(on){ body.classList.toggle('typing', on); try{ if(window.parent !== window) window.parent.postMessage({mbg:'typing', on:on}, '*'); }catch(e){} if(on) setTimeout(function(){ if(log && log.children.length && typeof toBottom === 'function') toBottom(false); }, 250); };
+    box.addEventListener('focus', function(){ typing(true); });
+    box.addEventListener('blur', function(){ setTimeout(function(){ if(document.activeElement !== box){ body.classList.remove('typing'); var sh = document.getElementById('sheet'); var keep = sh && !sh.hidden && window.matchMedia && window.matchMedia('(max-width:699px)').matches; try{ if(window.parent !== window) window.parent.postMessage({mbg:'typing', on:!!keep}, '*'); }catch(e){} } }, 150); });
+  }
+  // Parts tab: a checklist of the parts worth a photo, named as in this build; tap one, photograph it, and it gets ticked
+  (function(){
+    var pane = document.getElementById('pane-parts'), cam2 = document.getElementById('guidecam'), camIn2 = document.getElementById('guidefile'), help = document.querySelector('[data-help]');
+    if(!pane || !cam2 || !camIn2) return;
+    var names = [], SP = {};
+    try{ SP = JSON.parse(document.getElementById('spec').textContent) || {}; }catch(e){ SP = {}; }
+    try{ (SP.parts || []).forEach(function(p){ var n = String(typeof p === 'string' ? p : (p && p.name) || '').trim(); if(n) names.push(n); }); }catch(e){}
+    var WANT = /(sensor|driver|module|servo|motor|display|screen|lcd|oled|relay|amplifier|\bamp\b|max98357|pca9685|dfplayer|hc-sr|\bpir\b|camera|dht|bme|mpu|soil|pump|keypad|rfid|gps|l298|tb6612|ws2812|neopixel)/i;
+    var SKIP = /(raspberry pi|esp32|arduino|breadboard|jumper|battery|power bank|standoff|chassis|puppet|\bbox\b|printed|extension lead|resistor|push button|caster|usb mini microphone|cable ties|tape)/i;
+    var parts = names.filter(function(n){ return WANT.test(n) && !SKIP.test(n); });
+    if(!parts.length) return;
+    var KEY = buildKey() + ':partchecks', state = {};
+    try{ state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ state = {}; }
+    function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+    var card = document.createElement('div'); card.className = 'uipartcard';
+    card.innerHTML = '<div><b>Already have your parts?</b><span>Make this guide match them. Tap a part, then take a photo with its pin labels readable and a coin beside it. Claude checks the pin names, their order, wire colours and size. The board and simple parts (resistors, LEDs, buttons) need no photo.</span></div>';
+    var list = document.createElement('div'); list.className = 'uiparts'; card.appendChild(list);
+    var foot = document.createElement('p'); foot.className = 'uipartfoot'; card.appendChild(foot);
+    var camSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    function render(){
+      list.innerHTML = ''; var done = 0, diff = 0;
+      parts.forEach(function(n){
+        var st = state[n], b = document.createElement('button'); b.type = 'button'; b.className = 'uipart' + (st ? ' ' + st : '');
+        var label = document.createElement('span'); label.className = 'uipn'; label.textContent = n;
+        var tag = document.createElement('span'); tag.className = 'uipt'; tag.textContent = st === 'ok' ? '✓ Matches' : st === 'diff' ? '⚠ Differs' : 'Photo';
+        b.innerHTML = camSvg; b.appendChild(label); b.appendChild(tag);
+        b.setAttribute('aria-label', n + (st === 'ok' ? ', checked, matches the guide' : st === 'diff' ? ', checked, differs from the guide' : ', take a photo'));
+        b.addEventListener('click', function(){ if(help) help.click(); var b2 = document.getElementById('askin');
+          if(b2) b2.value = 'This is my ' + n + '. Does it match the guide? Read its printed pin names and their order, its wire colours, and its size from the coin.';
+          try{ camIn2.click(); }catch(e){} });
+        list.appendChild(b); if(st) done++; if(st === 'diff') diff++;
+      });
+      if(typeof rst !== 'undefined') rst.hidden = !done;
+      foot.textContent = done ? (done + ' of ' + parts.length + ' checked' + (diff ? '. ' + diff + ' differ' + (diff > 1 ? '' : 's') + ': the answer in Ask has a message to paste into the Claude chat where this page was made, to update the guide.' : '.')) : 'Optional. Parts you skip use the standard version.';
+    }
+    function start(n){ var b2 = document.getElementById('askin'); if(b2) b2.value = 'This is my ' + n + '. Does it match the guide? Read its printed pin names and their order, its wire colours, and its size from the coin.'; try{ camIn2.click(); }catch(e){} }
+    var listeners = []; var render0 = render; render = function(){ render0(); listeners.forEach(function(fn){ try{ fn(); }catch(e){} }); };
+    window.__mbgParts = {parts: parts, state: function(){ return state; }, start: start, onChange: function(fn){ listeners.push(fn); }, set: function(n, v){ if(parts.indexOf(n) >= 0 && state[n] !== v){ state[n] = v; save(); render(); } }};
+    var rst = document.createElement('button'); rst.type = 'button'; rst.className = 'uireset'; rst.textContent = 'Reset checks';
+    rst.addEventListener('click', function(){ state = {}; save(); try{ localStorage.removeItem(buildKey() + ':check'); }catch(e){} render(); });
+    card.appendChild(rst);
+    window.addEventListener('storage', function(e){ if(e.key === KEY){ try{ state = JSON.parse(e.newValue || '{}') || {}; }catch(x){ state = {}; } render(); } });
+    render(); pane.appendChild(card);
+    var sync2 = function(){ card.hidden = !!cam2.hidden; }; sync2(); try{ new MutationObserver(sync2).observe(cam2, {attributes:true, attributeFilter:['hidden']}); }catch(e){}
+    // Read the answers: a part question followed by a finished answer gets a tick (or a warning when Claude asked for an update)
+    var lg = document.getElementById('asklog'), t2 = null;
+    function scan(){
+      if(!lg) return; var qs = lg.querySelectorAll('.q'), changed = false;
+      [].forEach.call(qs, function(q){
+        var m = /^(?:Guided check: )?This is my (.+?)\. Does it match the guide\?/.exec(q.textContent || ''); if(!m || parts.indexOf(m[1]) < 0) return;
+        var a = q.nextElementSibling; while(a && !a.classList.contains('a')) a = a.nextElementSibling;
+        if(!a || a.classList.contains('think')) return; var txt = a.textContent || ''; if(txt.length < 20 || /could not be answered/i.test(txt)) return;
+        var head = txt.trim().slice(0, 80); var v = /^not checked/i.test(head) ? null : (/^it differs/i.test(head) || /please update my build/i.test(txt)) ? 'diff' : /^it matches/i.test(head) ? 'ok' : null; if(v && state[m[1]] !== v){ state[m[1]] = v; changed = true; }
+      });
+      if(changed){ save(); render(); }
+    }
+    if(lg){ try{ new MutationObserver(function(){ clearTimeout(t2); t2 = setTimeout(scan, 1500); }).observe(lg, {childList:true, subtree:true, characterData:true}); }catch(e){} setTimeout(scan, 500); }
+  })();
+
+  // The same part checklist inside the Ask chat: the card in an empty chat and a "Check a part" button under the box
+  (function(){
+    var P = window.__mbgParts, cam3 = document.getElementById('guidecam'); if(!P || !P.parts.length || !cam3 || !btns) return;
+    var pick = document.createElement('div'); pick.className = 'uipick'; pick.hidden = true;
+    var title = document.createElement('div'); title.className = 'uipickt'; title.textContent = 'Which part is in your photo?'; pick.appendChild(title);
+    var rows = document.createElement('div'); rows.className = 'uiparts'; pick.appendChild(rows);
+    dock.insertBefore(pick, dock.firstChild);
+    var camSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    function fill(){ rows.innerHTML = ''; var st = P.state();
+      P.parts.forEach(function(n){ var v = st[n], b = document.createElement('button'); b.type = 'button'; b.className = 'uipart' + (v ? ' ' + v : '');
+        var l = document.createElement('span'); l.className = 'uipn'; l.textContent = n; var t = document.createElement('span'); t.className = 'uipt'; t.textContent = v === 'ok' ? '✓ Matches' : v === 'diff' ? '⚠ Differs' : 'Photo';
+        b.innerHTML = camSvg; b.appendChild(l); b.appendChild(t); b.addEventListener('click', function(){ pick.hidden = true; P.start(n); }); rows.appendChild(b); }); }
+    function toggle(){ fill(); pick.hidden = !pick.hidden; if(!pick.hidden) try{ pick.scrollIntoView({block:'nearest'}); }catch(e){} }
+    P.onChange(function(){ if(!pick.hidden) fill(); });
+    var chip = document.createElement('button'); chip.type = 'button'; chip.innerHTML = camSvg.replace('<svg ', '<svg style="width:18px;height:18px" ') + 'Check a part';
+    btns.insertBefore(chip, btns.children[1] || null); chip.addEventListener('click', toggle);
+    var syncChip = function(){ chip.hidden = !!cam3.hidden; }; syncChip(); try{ new MutationObserver(syncChip).observe(cam3, {attributes:true, attributeFilter:['hidden']}); }catch(e){}
+    var card0 = document.querySelector('.uisuggest .uiphoto'); if(card0){ var c2 = card0.cloneNode(true); card0.parentNode.replaceChild(c2, card0); c2.addEventListener('click', toggle); c2.hidden = !!cam3.hidden;
+      try{ new MutationObserver(function(){ c2.hidden = !!cam3.hidden; }).observe(cam3, {attributes:true, attributeFilter:['hidden']}); }catch(e){} }
+    document.addEventListener('click', function(e){ if(!pick.hidden && !pick.contains(e.target) && e.target !== chip && !chip.contains(e.target) && !(e.target.closest && e.target.closest('.uiphoto'))) pick.hidden = true; }, true);
+  })();
+
+  // ---------- Guided check: Claude walks through each part (and the body and battery), asks when unsure, then one summary ----------
+  (function(){
+    var P = window.__mbgParts, cam4 = document.getElementById('guidecam'), camIn4 = document.getElementById('guidefile'), help4 = document.querySelector('[data-help]');
+    if(!P || !P.parts.length || !cam4 || !camIn4 || !log || !btns) return;
+    var SP4 = {}; try{ SP4 = JSON.parse(document.getElementById('spec').textContent) || {}; }catch(e){}
+    var all = []; try{ (SP4.parts || []).forEach(function(p){ var n = String(typeof p === 'string' ? p : (p && p.name) || '').trim(); if(n) all.push(n); }); }catch(e){}
+    var items = P.parts.map(function(n){ return {name:n, kind:'part'}; });
+    var body = all.filter(function(n){ return /(chassis|puppet|plush|toy|body|shell|case|enclosure|\bbox\b)/i.test(n); })[0];
+    var batt = all.filter(function(n){ return /(battery|power bank|batteries)/i.test(n); })[0];
+    if(body) items.push({name:body, kind:'body'});
+    if(batt) items.push({name:batt, kind:'battery'});
+    var G = null; // {i, results:[{name, kind, status, note}], waiting}
+    function ask4(text){ var b = document.getElementById('askin'); if(b) b.value = text; }
+    function promptFor(it){
+      if(it.kind === 'body') return {say:'Next: your ' + it.name + '. Take a photo of it with a ruler or tape measure along its longest side, so I can check the size and the fit.', q:'Guided check: This is my ' + it.name + '. Does it match the guide? Check its size against the guide using the ruler, and whether the parts will fit.'};
+      if(it.kind === 'battery') return {say:'Next: your ' + it.name + '. Take a photo of its label, so I can check the voltage and type.', q:'Guided check: This is my ' + it.name + '. Does it match the guide? Read its label: voltage, capacity and type.'};
+      return {say:'Next: your ' + it.name + '. Take a photo of the side with the pin labels, close enough to read them, with a coin beside it.', q:'Guided check: This is my ' + it.name + '. Does it match the guide? Read its printed pin names and their order, its wire colours, and its size from the coin.'};
+    }
+    // quick replies above the box
+    var quick = document.createElement('div'); quick.className = 'uiquick'; quick.hidden = true; dock.insertBefore(quick, composer || dock.firstChild);
+    function buttons(list){ quick.innerHTML = ''; list.forEach(function(x){ var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; if(x[2]) b.className = x[2]; b.addEventListener('click', x[1]); quick.appendChild(b); }); quick.hidden = !list.length; }
+    function say(text){ var d = document.createElement('div'); d.className = 'a uiguide'; d.textContent = text; log.appendChild(d); }
+    function progress(){ return 'Check ' + (G.i + 1) + ' of ' + items.length; }
+    function current(){ return items[G.i]; }
+    function snap(){ var it = current(); ask4(promptFor(it).q); try{ camIn4.click(); }catch(e){} }
+    function saveCheck(){ if(G) writeJ(buildKey() + ':check', {results:G.results, summary:'', when:new Date().toISOString().slice(0, 10)}); }
+    function record(status, note){ var it = current(); if(it.kind === 'part' && (status === 'matches' || status === 'differs')) try{ P.set(it.name, status === 'matches' ? 'ok' : 'diff'); }catch(e){} G.results.push({name:it.name, kind:it.kind, status:status, note:(note || '').slice(0, 400)}); saveCheck(); G.i++; next(); }
+    function next(){
+      if(!G) return;
+      if(G.i >= items.length){ finish(); return; }
+      var it = current(), p = promptFor(it);
+      say(progress() + ' · ' + p.say);
+      G.waiting = 'photo';
+      var bl = [['Take photo', snap, 'go'], ['Skip', function(){ say('Skipped. The guide will use the standard ' + it.name + '.'); record('skipped'); }], ["Don't have it yet", function(){ say('No problem. Check it when it arrives.'); record('not yet'); }], ['Stop check', stop]];
+      if(G.resumed){ G.resumed = false; bl.push(['Start over', function(){ start(true); }]); }
+      buttons(bl);
+    }
+    function start(fresh){
+      if(help4 && document.getElementById('sheet').hidden) help4.click();
+      var sv = fresh === true ? null : readJ(buildKey() + ':check', null);
+      if(sv && sv.results && sv.results.length && !sv.summary && sv.results.length < items.length){
+        G = {i:sv.results.length, results:sv.results, waiting:null, resumed:true};
+        say('Continuing your check where you left off: ' + sv.results.length + ' of ' + items.length + ' done.');
+        next(); return; }
+      G = {i:0, results:[], waiting:null};
+      say("Let's check your build against the guide, one part at a time. I'll ask for " + items.length + ' photo' + (items.length > 1 ? 's' : '') + ' and ask you a question if anything is unclear. At the end you get one summary.');
+      next();
+    }
+    function stop(){ G = null; buttons([]); say('Check stopped. Your ticks so far are saved in the Parts list.'); }
+    function finish(){
+      var r = G.results; G.waiting = 'summary'; buttons([]);
+      var lines = r.map(function(x){ return '- ' + x.name + ': ' + x.status + (x.note ? ' (' + x.note.replace(/\s+/g, ' ') + ')' : ''); }).join('\n');
+      window.__mbgNote = '\n\n[GUIDED CHECK RESULTS]\n' + lines;
+      ask4('Guided check finished. Please summarise what differs from the guide and what I should do.');
+      var send4 = document.getElementById('asksend'); if(send4) send4.click();
+    }
+    // Watch Claude's answers while a check runs
+    var tW = null;
+    function lastA(){ var as = log.querySelectorAll('.a'); return as.length ? as[as.length-1] : null; }
+    function onAnswer(){
+      if(!G || G.waiting === 'summary'){ if(G && G.waiting === 'summary'){ var la = lastA(); if(la && !la.classList.contains('think') && !la.classList.contains('uiguide') && la.textContent.length > 10){ var c0 = readJ(buildKey() + ':check', {results:G.results}); c0.summary = la.textContent.slice(0, 2000); writeJ(buildKey() + ':check', c0); G = null; buttons([['Check again', function(){ start(true); }], ['Ask something else', function(){ buttons([]); var b = document.getElementById('askin'); if(b) b.focus(); }]]); } } return; }
+      var a = lastA(); if(!a || a.classList.contains('think') || a.classList.contains('uiguide')) return;
+      var q = a.previousElementSibling; while(q && !q.classList.contains('q')) q = q.previousElementSibling;
+      if(!q || a.__mbgSeen) return; a.__mbgSeen = true;
+      var txt = (a.textContent || '').trim(), head = txt.slice(0, 80);
+      if(/^it matches/i.test(head)){ record('matches', ''); return; }
+      if(/^it differs/i.test(head)){ record('differs', txt.replace(/^it differs from the guide\.?\s*/i, '')); return; }
+      if(/^not checked/i.test(head)){ G.waiting = 'retake'; buttons([['Take photo again', snap, 'go'], ['Skip', function(){ record('skipped'); }], ['Stop check', stop]]); return; }
+      if(/\?\s*$/.test(txt)){ G.waiting = 'answer';
+        var reply = function(t){ return function(){ buttons([]); ask4(t); var s4 = document.getElementById('asksend'); if(s4) s4.click(); }; };
+        buttons([['Yes', reply('Yes.')], ['No', reply('No.')], ["I'm not sure", reply("I'm not sure.")], ['Take another photo', snap]]);
+        return; }
+      // anything else: treat as checked without a clear verdict
+      record('checked', txt.slice(0, 200));
+    }
+    try{ new MutationObserver(function(){ clearTimeout(tW); tW = setTimeout(onAnswer, 1300); }).observe(log, {childList:true, subtree:true, characterData:true}); }catch(e){}
+    // Entry points: a "Check my build" button under the box, the card in an empty chat, and the Parts tab
+    var chip = document.createElement('button'); chip.type = 'button'; chip.className = 'uicheck';
+    chip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Check my build';
+    chip.addEventListener('click', function(){ start(); }); btns.insertBefore(chip, btns.children[1] || null);
+    var card5 = document.querySelector('.uisuggest .uiphoto'); if(card5){ var c5 = card5.cloneNode(true); card5.parentNode.replaceChild(c5, card5);
+      c5.querySelector('b').textContent = 'Check my build, step by step'; c5.querySelector('small').textContent = 'Claude asks for a photo of each part (and the body and battery), asks if anything is unclear, then gives one summary';
+      c5.addEventListener('click', function(){ start(); }); }
+    var pc = document.querySelector('.uipartcard'); if(pc){ var gb = document.createElement('button'); gb.type = 'button'; gb.className = 'uiphoto2'; gb.textContent = 'Check all, step by step'; gb.addEventListener('click', function(){ start(); }); pc.insertBefore(gb, pc.querySelector('.uiparts')); }
+    var syncC = function(){ var h = !!cam4.hidden; chip.hidden = h; }; syncC(); try{ new MutationObserver(syncC).observe(cam4, {attributes:true, attributeFilter:['hidden']}); }catch(e){}
+    window.__mbgGuided = {start:start, stop:stop};
+  })();
+
+  // ---------- Check my wiring: photos of the real wiring, compared with the guide's wire list ----------
+  (function(){
+    var camW = document.getElementById('guidecam'), camInW = document.getElementById('guidefile'), helpW = document.querySelector('[data-help]');
+    if(!camW || !camInW || !log || !btns) return;
+    var SPW = {}; try{ SPW = JSON.parse(document.getElementById('spec').textContent) || {}; }catch(e){}
+    var src = (SPW.steps || []).some(function(s){ return s && s.wires && s.wires.length; }) ? SPW : (SPW.circuit && typeof SPW.circuit === 'object' ? SPW.circuit : {});
+    var ALL = (src.steps || []), WS = ALL.filter(function(s){ return s && s.wires && s.wires.length; });
+    if(!WS.length) return;
+    var onBench = src === SPW && ALL.length === WS.length;   // the wiring page: its steps are the wires, one by one
+    function line(s, i){ return (i + 1) + '. ' + (s.color ? s.color + ' wire. ' : '') + String(s.text || s.title || '').replace(/\s+/g, ' ').slice(0, 320); }
+    var W = null; // {n: wire number or 0 for all, waiting}
+    function note(){
+      var upto = W && W.n ? WS.slice(0, W.n) : WS;
+      return '\n\n[WIRING CHECK. The viewer has unplugged the power and sent photo(s) of their real wiring to compare with the guide. '
+        + (W && W.n ? 'They have just placed wire ' + W.n + ': check that one first, then any earlier wires you can see. ' : 'Check every wire you can see. ')
+        + 'The guide\'s wire list' + (W && W.n ? ' up to wire ' + W.n : '') + ':\n' + upto.map(line).join('\n')
+        + '\nFor each wire compare both ends (the board pin, or the breadboard row and column) with the list. Wire colour is only a help: a different colour on the right holes is fine, so say so rather than calling it a problem. '
+        + 'Begin your answer with exactly one of: "Wiring looks right." (every wire you were asked about is on the right holes), "Found problems:" (then one short line per problem: the wire by its number in the list, where its end is now, where it should go, and to unplug power before moving it), or "Not checked:" (too blurry, dark, at an angle, or wires hide each other; say exactly which photo to take, such as straight down over the left half). '
+        + 'After the verdict, list by number any wires you could not see clearly, and say that a photo cannot show whether a wire is pushed fully in. '
+        + 'Point out anything unsafe first: 5V, 3.3V or a battery wired straight to ground, a part in backwards, battery leads swapped, bare metal touching. '
+        + 'If one detail decides it and you cannot see it, ask ONE short yes/no question ending with a question mark instead of a verdict.]';
+    }
+    // The note goes with the photo the viewer sends from the marking screen, and with replies during the check
+    function hook(){ var o = window.mbgSendMarked; if(!o || o.__wchk) return; var w = function(clip){ if(W && clip && /^Wiring check/.test(clip.question || '')) window.__mbgNote = note(); return o(clip); }; w.__wchk = true; window.mbgSendMarked = w; }
+    var quickW = document.createElement('div'); quickW.className = 'uiquick'; quickW.hidden = true; dock.insertBefore(quickW, composer || dock.firstChild);
+    function buttons(list){ quickW.innerHTML = ''; list.forEach(function(x){ var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; if(x[2]) b.className = x[2]; b.addEventListener('click', x[1]); quickW.appendChild(b); }); quickW.hidden = !list.length; }
+    function say(text){ var d = document.createElement('div'); d.className = 'a uiguide'; d.textContent = text; log.appendChild(d); try{ d.scrollIntoView({block:'end'}); }catch(e){} }
+    function question(){ return W.n ? 'Wiring check: I have placed wire ' + W.n + '. Is it on the right holes?' : 'Wiring check: Here is my wiring. Is every wire on the right holes?'; }
+    function snap(){ var b = document.getElementById('askin'); if(b) b.value = question(); hook(); try{ camInW.click(); }catch(e){} }
+    function reply(t){ return function(){ buttons([]); var b = document.getElementById('askin'); if(b) b.value = t; window.__mbgNote = note(); var s = document.getElementById('asksend'); if(s) s.click(); }; }
+    function stop(){ W = null; buttons([]); }
+    function start(n){
+      if(window.__mbgGuided && window.__mbgGuided.stop && document.querySelector('.uiquick:not([hidden])') && document.querySelector('.uiquick:not([hidden])') !== quickW) try{ window.__mbgGuided.stop(); }catch(e){}
+      if(helpW && document.getElementById('sheet') && document.getElementById('sheet').hidden) helpW.click();
+      W = {n: n || 0, waiting: 'photo'};
+      say(n ? 'Checking wire ' + n + '. Unplug the power first. Then take a photo straight down over where wire ' + n + ' goes, close enough to read the row and column numbers on the breadboard and the pin labels on the board, in good light.'
+            : 'Checking all ' + WS.length + ' wires. Unplug the power first. Then take a photo straight down over the whole breadboard and board, in good light, so every wire end shows. If it is crowded, add a close-up of each half with the + button before you send.');
+      say('Beta: also check the wires yourself.'); log.lastChild.style.cssText = 'font-size:11px;line-height:1.3;opacity:.7;background:none;border:0;box-shadow:none;padding:0 4px;margin:2px 0';
+      buttons([['Take photo', snap, 'go'], ['Cancel', function(){ stop(); say('Wiring check cancelled.'); }]]);
+    }
+    function lastA(){ var as = log.querySelectorAll('.a'); return as.length ? as[as.length - 1] : null; }
+    var tW = null;
+    function onAnswer(){
+      if(!W) return;
+      var a = lastA(); if(!a || a.classList.contains('think') || a.classList.contains('uiguide') || a.__mbgW) return;
+      var q = a.previousElementSibling; while(q && !q.classList.contains('q')) q = q.previousElementSibling; if(!q) return;
+      var txt = (a.textContent || '').trim(); if(txt.length < 8) return; a.__mbgW = true;
+      var head = txt.slice(0, 60), nx = document.getElementById('next');
+      if(/^wiring looks right/i.test(head)){
+        var good = W.n; W = null;
+        var bl = [];
+        if(good && nx && !nx.disabled) bl.push(['Next wire', function(){ buttons([]); nx.click(); }, 'go']);
+        if(!good){ var inHubW = false; try{ inHubW = window.top !== window.self; }catch(e){ inHubW = true; }
+          if(inHubW) bl.push(['Go to the Code tab', function(){ buttons([]); try{ parent.postMessage({mbg:'tab', id:'code'}, '*'); }catch(e){} }, 'go']); }
+        bl.push(['Done', function(){ buttons([]); }]);
+        buttons(bl); return; }
+      if(/^found problems/i.test(head)){ W.waiting = 'fix'; buttons([['I fixed it, check again', snap, 'go'], ['Ask about it', function(){ buttons([]); W = null; var b = document.getElementById('askin'); if(b) b.focus(); }], ['Stop check', stop]]); return; }
+      if(/^not checked/i.test(head)){ W.waiting = 'retake'; buttons([['Take photo again', snap, 'go'], ['Stop check', stop]]); return; }
+      if(/\?\s*$/.test(txt)){ W.waiting = 'answer'; buttons([['Yes', reply('Yes.')], ['No', reply('No.')], ["I'm not sure", reply("I'm not sure.")], ['Take another photo', snap]]); return; }
+      buttons([['Check again', snap, 'go'], ['Done', stop]]);
+    }
+    try{ new MutationObserver(function(){ clearTimeout(tW); tW = setTimeout(onAnswer, 1300); }).observe(log, {childList:true, subtree:true, characterData:true}); }catch(e){}
+    // Entry points: "Check my wiring" under the Ask box, and on the wiring page a button under each wire step and on the finished step
+    var chipW = document.createElement('button'); chipW.type = 'button'; chipW.className = 'uicheck';
+    chipW.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px"><path d="M4 7h6l4 10h6"/><circle cx="4" cy="7" r="1.6"/><circle cx="20" cy="17" r="1.6"/></svg>Check my wiring';
+    chipW.addEventListener('click', function(){ start(0); }); btns.insertBefore(chipW, btns.children[2] || null);
+    var sb = null, cnt = document.getElementById('count'), stx = document.getElementById('stext');
+    if(onBench && cnt && stx){
+      sb = document.createElement('button'); sb.type = 'button'; sb.className = 'uiwirechk';
+      stx.parentNode.insertBefore(sb, stx.nextSibling);
+      var syncS = function(){ var m = /^Wire (\d+) of (\d+)/.exec(cnt.textContent || ''), fin = /^Finished/.test(cnt.textContent || '');
+        sb.__n = m ? +m[1] : 0; sb.textContent = m ? 'Check wire ' + m[1] + ' with a photo' : 'Check all my wiring with a photo';
+        sb.hidden = !!camW.hidden || !(m || fin); };
+      sb.addEventListener('click', function(){ start(sb.__n); });
+      syncS(); try{ new MutationObserver(syncS).observe(cnt, {childList:true, characterData:true, subtree:true}); new MutationObserver(syncS).observe(camW, {attributes:true, attributeFilter:['hidden']}); }catch(e){}
+    }
+    var syncW = function(){ chipW.hidden = !!camW.hidden; }; syncW(); try{ new MutationObserver(syncW).observe(camW, {attributes:true, attributeFilter:['hidden']}); }catch(e){}
+    window.__mbgWiring = {start: start, stop: stop};
+  })();
+
+  // ---------- Back and Next, and coming back to this tab, always show the 3D view and the step text ----------
+  (function(){
+    function toStep(){ if((window.scrollY || document.documentElement.scrollTop || 0) > 4){ try{ window.scrollTo({top: 0, behavior: 'auto'}); }catch(e){ window.scrollTo(0, 0); } } }
+    ['prev', 'next'].forEach(function(id){ var b = document.getElementById(id); if(b) b.addEventListener('click', function(){ setTimeout(toStep, 0); }); });
+    window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'shown' && e.source === window.parent) toStep(); }); window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'ref' && e.source === window.parent && !document.getElementById('mbgref')){ var st = document.getElementById('stage'); if(st && st.parentNode){ var n = document.createElement('p'); n.id = 'mbgref'; n.textContent = 'You wire this build in the Build guide. Use this page to look up a connection.'; n.style.cssText = 'margin:0 2px 8px;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#64748b'; st.parentNode.insertBefore(n, st); } } }); (function(){ var tabs = document.querySelector('nav.tabs'), bar = document.querySelector('.bar'); if(!tabs || !bar) return; try{ if(sessionStorage.getItem('mbgMore') === '1') return; }catch(e){} var labels = [].slice.call(tabs.querySelectorAll('.tab')).filter(function(x){ return !x.hidden; }).map(function(x){ return x.textContent.trim(); }); if(!labels.length) return; var css = document.createElement('style'); css.textContent = 'body.fsopen #mbgmore{display:none}'; document.head.appendChild(css); var b = document.createElement('button'); b.type = 'button'; b.id = 'mbgmore'; b.textContent = labels.slice(0, 3).join(', ') + (labels.length > 3 ? ' and more' : '') + ' below \u2193'; b.style.cssText = 'position:fixed;transform:translateX(-50%);z-index:19;border:0;border-radius:99px;padding:7px 14px;font:600 12px/1.2 Inter,system-ui,sans-serif;background:rgba(15,23,42,.86);color:#fff;box-shadow:0 4px 14px rgba(15,23,42,.25);cursor:pointer;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; function place(){ var r = bar.getBoundingClientRect(); b.style.left = (r.left + r.width / 2) + 'px'; b.style.bottom = (window.innerHeight - r.top + 10) + 'px'; } function done(){ if(b.parentNode) b.parentNode.removeChild(b); try{ sessionStorage.setItem('mbgMore', '1'); }catch(e){} window.removeEventListener('scroll', chk); window.removeEventListener('resize', place); } function chk(){ if(tabs.getBoundingClientRect().top < bar.getBoundingClientRect().top - 30) done(); } b.addEventListener('click', function(){ done(); tabs.scrollIntoView({behavior: 'smooth', block: 'start'}); }); setTimeout(function(){ place(); document.body.appendChild(b); chk(); window.addEventListener('scroll', chk, {passive: true}); window.addEventListener('resize', place); }, 700); })();
+    window.__mbgToStep = toStep;
+  })();
+
+  // Answers: show **bold**, lists, headings and `code` cleanly instead of raw symbols
+  (function(){
+    var lg = document.getElementById('asklog'); if(!lg) return;
+    function inline(parent, text){
+      var re = /(\*\*[^*\n]+\*\*|`[^`\n]+`)/g, last = 0, m;
+      while((m = re.exec(text))){ if(m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var tok = m[0], el2 = document.createElement(tok[0] === '`' ? 'code' : 'strong'); el2.textContent = tok[0] === '`' ? tok.slice(1, -1) : tok.slice(2, -2); parent.appendChild(el2); last = m.index + tok.length; }
+      if(last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    }
+    function format(a){
+      var text = a.textContent; if(!/(\*\*|`|^\s*[-*•] |^\s*\d+[.)] |^#{1,4} )/m.test(text)){ a.__fmt = text; return; }
+      var frag = document.createDocumentFragment(), lines = text.split('\n'), list = null, para = null;
+      lines.forEach(function(line){
+        var ul = /^\s*[-*•]\s+(.*)$/.exec(line), ol = /^\s*(\d+)[.)]\s+(.*)$/.exec(line), h = /^#{1,4}\s+(.*)$/.exec(line);
+        if(ul || ol){ var kind = ul ? 'UL' : 'OL'; if(!list || list.tagName !== kind){ list = document.createElement(kind.toLowerCase()); frag.appendChild(list); } para = null;
+          var li = document.createElement('li'); inline(li, ul ? ul[1] : ol[2]); list.appendChild(li); return; }
+        list = null;
+        if(!line.trim()){ para = null; return; }
+        if(h){ var hd = document.createElement('p'); hd.className = 'mdh'; inline(hd, h[1]); frag.appendChild(hd); para = null; return; }
+        if(!para){ para = document.createElement('p'); frag.appendChild(para); } else para.appendChild(document.createElement('br'));
+        inline(para, line);
+      });
+      a.classList.add('md'); a.textContent = ''; a.appendChild(frag); a.__fmt = a.textContent;
+    }
+    var busyFmt = false, tF = null;
+    function run(){ if(busyFmt) return; busyFmt = true;
+      [].forEach.call(lg.querySelectorAll('.a'), function(a){ if(a.classList.contains('think') || a.__fmt === a.textContent) return; a.classList.remove('md'); format(a); });
+      busyFmt = false; }
+    try{ new MutationObserver(function(){ if(busyFmt) return; clearTimeout(tF); tF = setTimeout(run, 250); }).observe(lg, {childList:true, subtree:true, characterData:true}); }catch(e){}
+    setTimeout(run, 300);
+  })();
+  // Opening the panel: at the start when empty, otherwise at the latest message (no animation)
+  document.addEventListener('click', function(e){ var t = e.target && e.target.closest && e.target.closest('[data-help],[data-fs="ask"]'); if(t) setTimeout(function(){ if(log && log.children.length){ if(typeof toBottom === 'function') toBottom(false); else scroll.scrollTop = scroll.scrollHeight; } else scroll.scrollTop = 0; if(typeof syncDown === 'function') syncDown(); }, 60); }, true);
+})();
+</script>

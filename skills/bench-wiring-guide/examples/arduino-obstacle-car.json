@@ -1,0 +1,670 @@
+{
+ "title": "Obstacle-avoiding robot car: wiring guide",
+ "goal": "A two-wheel robot car that drives around on its own and turns away before it hits anything",
+ "board": "arduino-nano",
+ "power_label": "5V USB power bank (Nano only)",
+ "parts": [
+  {
+   "name": "Arduino Nano (ATmega328P) with header pins",
+   "buy": "Arduino Nano A000005",
+   "check": "Mini-USB version with pins already soldered, ATmega328P chip.",
+   "options": [
+    {
+     "title": "Arduino Nano (official, A000005)",
+     "shop": "Arduino Store USA",
+     "specs": "ATmega328P, 5V, Mini-B USB, pins soldered",
+     "price": "$25.70",
+     "url": "https://store-usa.arduino.cc/products/arduino-nano"
+    }
+   ],
+   "why": "The brain: reads the distance sensor and drives the motors. Starts in a second, no operating system."
+  },
+  {
+   "name": "HC-SR04 ultrasonic distance sensor",
+   "buy": "HC-SR04 ultrasonic sensor 5V",
+   "check": "5V version, pins labelled VCC, Trig, Echo, Gnd.",
+   "options": [
+    {
+     "title": "Adafruit HC-SR04 Ultrasonic Sonar Distance Sensor (ID 3942)",
+     "shop": "Adafruit",
+     "specs": "5V, pins VCC, Trig, Echo, GND, with 2 x 10K resistors (not needed on the Nano)",
+     "price": "$3.95",
+     "url": "https://www.adafruit.com/product/3942"
+    }
+   ],
+   "why": "Measures the distance to whatever is in front. Its 5V signals suit the Nano."
+  },
+  {
+   "name": "TB6612FNG motor driver board",
+   "buy": "TB6612FNG motor driver with headers",
+   "check": "The 16-pin breakout board, pins labelled VM, VCC, GND, AO1 and so on. Pick one with the pins already soldered.",
+   "options": [
+    {
+     "title": "SparkFun Motor Driver - Dual TB6612FNG, with Headers (ROB-14450)",
+     "shop": "SparkFun",
+     "specs": "Pins already soldered, VM up to 15V, 1.2A per motor, same pins as this guide",
+     "price": "$14.50",
+     "url": "https://www.sparkfun.com/sparkfun-motor-driver-dual-tb6612fng-with-headers.html"
+    },
+    {
+     "title": "SparkFun Motor Driver - Dual TB6612FNG (ROB-14451)",
+     "shop": "SparkFun",
+     "specs": "Same board, same pins",
+     "price": "$14.77",
+     "url": "https://www.sparkfun.com/sparkfun-motor-driver-dual-tb6612fng-1a.html",
+     "note": "Comes without header pins: they need soldering. Pick ROB-14450 if you do not solder."
+    }
+   ],
+   "why": "Lets the Nano's small signals switch the motors' bigger current, in both directions."
+  },
+  {
+   "name": "2 x TT gear motors",
+   "why": "Drive the car. Yellow 3-6V hobby motors.",
+   "buy": "TT gear motor 3-6V 200RPM",
+   "check": "Yellow 3-6V TT gearbox motor with its two wires already attached.",
+   "options": [
+    {
+     "title": "Adafruit DC Gearbox \"TT Motor\" 200RPM, 3 to 6V (ID 3777)",
+     "shop": "Adafruit",
+     "specs": "3-6V, wires with pins already attached. You need 2.",
+     "price": "$2.95 each",
+     "url": "https://www.adafruit.com/product/3777"
+    }
+   ]
+  },
+  {
+   "name": "2 x TT motor wheels",
+   "why": "Press onto the motor shafts.",
+   "buy": "TT motor wheel 65mm",
+   "options": [
+    {
+     "title": "Adafruit Orange and Clear TT Motor Wheel (ID 3766)",
+     "shop": "Adafruit",
+     "specs": "63 mm, press-fit onto TT motors. Sold singly: you need 2.",
+     "price": "$1.50 each",
+     "url": "https://www.adafruit.com/product/3766"
+    }
+   ]
+  },
+  {
+   "name": "4 x AA battery holder with switch",
+   "buy": "4 AA battery holder with switch",
+   "check": "Holds four AA cells (6V), has an on/off switch, red and black wires.",
+   "options": [
+    {
+     "title": "Adafruit 4 x AA Battery Holder with On/Off Switch (ID 830)",
+     "shop": "Adafruit",
+     "specs": "6V with alkaline cells, on/off switch, wires with pins on the ends",
+     "price": "$2.95",
+     "url": "https://www.adafruit.com/product/830"
+    }
+   ],
+   "why": "Powers the motors on their own, so they never pull power from the Nano."
+  },
+  {
+   "name": "4 x AA batteries (alkaline)",
+   "why": "Go in the battery holder: the holder comes empty.",
+   "buy": false,
+   "note": "Any supermarket or hardware store: four fresh alkaline AA batteries."
+  },
+  {
+   "name": "Full-size breadboard (830 holes)",
+   "why": "Test everything before it goes onto the car.",
+   "buy": "830 tie point breadboard",
+   "options": [
+    {
+     "title": "Adafruit Full Sized Premium Breadboard, 830 Tie Points (ID 239)",
+     "shop": "Adafruit",
+     "specs": "830 holes, two power rails each side, sticky back",
+     "price": "$5.95",
+     "url": "https://www.adafruit.com/product/239"
+    }
+   ]
+  },
+  {
+   "name": "Male-to-male jumper wires",
+   "why": "The wires for every step on the breadboard.",
+   "buy": "male to male jumper wires 6 inch",
+   "options": [
+    {
+     "title": "Adafruit Premium Male/Male Jumper Wires, 40 x 6\" (ID 758)",
+     "shop": "Adafruit",
+     "specs": "40 wires, 10 colours, 150 mm, pins on both ends",
+     "price": "$3.95",
+     "url": "https://www.adafruit.com/product/758"
+    }
+   ]
+  },
+  {
+   "name": "USB power bank that stays on at low power",
+   "why": "Powers the Nano on the move. Most power banks switch themselves off when only a small board is drawing power.",
+   "buy": "always on USB power bank",
+   "check": "Says \"Always On\" or has a low-current mode.",
+   "options": [
+    {
+     "title": "Voltaic Systems V25 USB Battery Pack",
+     "shop": "Voltaic Systems",
+     "specs": "6,700 mAh, Always On on both USB-A ports (no low-power shut-off)",
+     "price": "$45.00",
+     "url": "https://voltaicsystems.com/V25",
+     "note": "Any power bank with an always-on or low-current mode works too."
+    }
+   ]
+  },
+  {
+   "name": "Mini-USB cable (USB-A to Mini-B)",
+   "why": "Uploads the code from your computer, then powers the Nano from the power bank.",
+   "buy": "USB A to Mini B cable",
+   "check": "Mini-B plug (the older, thicker small plug), not Micro-USB or USB-C.",
+   "options": [
+    {
+     "title": "SparkFun USB Mini-B Cable, 6 Foot (CAB-11301)",
+     "shop": "SparkFun",
+     "specs": "USB-A to Mini-B, 1.8 m: easy to reach your computer",
+     "price": "$5.50",
+     "url": "https://www.sparkfun.com/sparkfun-usb-mini-b-cable-6-foot.html"
+    },
+    {
+     "title": "Adafruit USB cable, 6\" A/Mini-B (ID 899)",
+     "shop": "Adafruit",
+     "specs": "USB-A to Mini-B, 15 cm: tidy on the car",
+     "price": "$2.95",
+     "url": "https://www.adafruit.com/product/899"
+    }
+   ]
+  }
+ ],
+ "place": [
+  {
+   "id": "sonar",
+   "type": "module",
+   "col": 25,
+   "label": "Distance sensor",
+   "pins": [
+    "VCC",
+    "TRIG",
+    "ECHO",
+    "GND"
+   ],
+   "roles": {
+    "VCC": "power",
+    "TRIG": "signal",
+    "ECHO": "signal",
+    "GND": "gnd"
+   },
+   "max_v": {
+    "VCC": 5.5
+   },
+   "color": "blue",
+   "ma": 15,
+   "metal": true,
+   "tall": 12
+  },
+  {
+   "id": "drv",
+   "type": "module",
+   "col": 38,
+   "label": "Motor driver",
+   "pins": [
+    "VM",
+    "VCC",
+    "GND",
+    "AO1",
+    "AO2",
+    "BO2",
+    "BO1",
+    "GND2",
+    "PWMA",
+    "AIN2",
+    "AIN1",
+    "STBY",
+    "BIN1",
+    "BIN2",
+    "PWMB",
+    "GND3"
+   ],
+   "roles": {
+    "VM": "power",
+    "VCC": "power",
+    "GND": "gnd",
+    "AO1": "load",
+    "AO2": "load",
+    "BO2": "load",
+    "BO1": "load",
+    "GND2": "free",
+    "PWMA": "signal",
+    "AIN2": "signal",
+    "AIN1": "signal",
+    "STBY": "signal",
+    "BIN1": "signal",
+    "BIN2": "signal",
+    "PWMB": "signal",
+    "GND3": "free"
+   },
+   "max_v": {
+    "VCC": 5.5,
+    "VM": 13.5
+   },
+   "color": "red",
+   "ma": 5,
+   "rows": 2,
+   "row_gap": 0.5
+  },
+  {
+   "id": "batt",
+   "type": "device",
+   "label": "AA battery pack (6V)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "source:6",
+    "-": "gnd"
+   },
+   "shape": "battery",
+   "size": [
+    56,
+    16,
+    30
+   ],
+   "max_a": 2.5
+  },
+  {
+   "id": "ml",
+   "type": "device",
+   "label": "Left motor",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 1000,
+   "size": [
+    64,
+    22,
+    22
+   ]
+  },
+  {
+   "id": "mr",
+   "type": "device",
+   "label": "Right motor",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 1000,
+   "size": [
+    64,
+    22,
+    22
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Ground to the bottom rail",
+   "color": "black",
+   "text": "Nano GND (the one beside VIN) to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "board": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "5V to the bottom rail",
+   "color": "red",
+   "text": "Nano 5V to the bottom 5V rail. It feeds the sensor and the driver's logic side.",
+   "wires": [
+    {
+     "from": {
+      "board": "5V"
+     },
+     "to": {
+      "rail": "5V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver logic power",
+   "color": "red",
+   "text": "Bottom 5V rail to driver VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "5V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver ground",
+   "color": "black",
+   "text": "Driver GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver switched on",
+   "color": "red",
+   "text": "Bottom 5V rail to driver STBY. This keeps the driver awake.",
+   "wires": [
+    {
+     "from": {
+      "rail": "5V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "STBY"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor direction A",
+   "color": "green",
+   "text": "Nano D7 to driver AIN1.",
+   "wires": [
+    {
+     "from": {
+      "board": "D7"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor direction B",
+   "color": "blue",
+   "text": "Nano D8 to driver AIN2.",
+   "wires": [
+    {
+     "from": {
+      "board": "D8"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor speed",
+   "color": "yellow",
+   "text": "Nano D5 to driver PWMA. D5 can give PWM, which sets the left motor's speed.",
+   "wires": [
+    {
+     "from": {
+      "board": "D5"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMA"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor direction A",
+   "color": "green",
+   "text": "Nano D9 to driver BIN1.",
+   "wires": [
+    {
+     "from": {
+      "board": "D9"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor direction B",
+   "color": "blue",
+   "text": "Nano D10 to driver BIN2.",
+   "wires": [
+    {
+     "from": {
+      "board": "D10"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor speed",
+   "color": "yellow",
+   "text": "Nano D6 to driver PWMB. D6 can give PWM too.",
+   "wires": [
+    {
+     "from": {
+      "board": "D6"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMB"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor power",
+   "color": "red",
+   "text": "Bottom 5V rail to the distance sensor's VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "5V"
+     },
+     "to": {
+      "part": "sonar",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor ground",
+   "color": "black",
+   "text": "Distance sensor GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "sonar",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor trigger",
+   "color": "purple",
+   "text": "Nano D3 to the distance sensor's TRIG pin.",
+   "wires": [
+    {
+     "from": {
+      "board": "D3"
+     },
+     "to": {
+      "part": "sonar",
+      "pin": "TRIG"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor echo",
+   "color": "teal",
+   "text": "Nano D4 to the distance sensor's ECHO pin. Its 5V echo is fine for the Nano.",
+   "wires": [
+    {
+     "from": {
+      "board": "D4"
+     },
+     "to": {
+      "part": "sonar",
+      "pin": "ECHO"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Left motor",
+   "color": "orange",
+   "text": "Driver AO1 to the left motor's red wire, AO2 to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO1"
+     },
+     "to": {
+      "part": "ml",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO2"
+     },
+     "to": {
+      "part": "ml",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Right motor",
+   "color": "orange",
+   "text": "Driver BO1 to the right motor's red wire, BO2 to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO1"
+     },
+     "to": {
+      "part": "mr",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO2"
+     },
+     "to": {
+      "part": "mr",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Battery ground joins the Nano's",
+   "color": "black",
+   "text": "Battery pack black wire to the bottom ground rail. The Nano and the battery must share ground or the motors won't respond.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "-"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Motor power (last)",
+   "color": "red",
+   "text": "With the battery switch OFF, battery pack red wire to driver VM. Never connect it to the 5V rail or the Nano.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "+"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VM"
+     }
+    }
+   ]
+  }
+ ],
+ "extra_checks": [
+  {
+   "status": "watch",
+   "text": "Lift the car so the wheels spin freely the first time you run the sketch."
+  },
+  {
+   "status": "watch",
+   "text": "If a wheel turns the wrong way, swap that motor's two wires at the driver."
+  }
+ ],
+ "code_intro": "Drives forward. When something is closer than 20 cm it stops, backs up a little and turns right on the spot, then carries on.",
+ "install": [
+  "Boards Manager: \"Arduino AVR Boards\" (already installed in the Arduino IDE).",
+  "Tools > Board: \"Arduino Nano\". Tools > Processor: \"ATmega328P\" (for most clone boards: \"ATmega328P (Old Bootloader)\").",
+  "Tools > Port: the port that appears when you plug the Nano in (on Windows a COM port)."
+ ],
+ "code": "// Obstacle car: drives forward and turns away from anything closer than 20 cm.\nconst int PWMA = 5;    // left motor speed\nconst int AIN1 = 7;\nconst int AIN2 = 8;\nconst int PWMB = 6;    // right motor speed\nconst int BIN1 = 9;\nconst int BIN2 = 10;\nconst int TRIG = 3;    // distance sensor\nconst int ECHO = 4;\nconst int SPEED = 160; // 0 to 255\nconst int NEAR_CM = 20;\n\nvoid motor(int pwm, int in1, int in2, int speed) {\n  digitalWrite(in1, speed > 0 ? HIGH : LOW);\n  digitalWrite(in2, speed < 0 ? HIGH : LOW);\n  analogWrite(pwm, abs(speed));\n}\n\nvoid drive(int left, int right) {\n  motor(PWMA, AIN1, AIN2, left);\n  motor(PWMB, BIN1, BIN2, right);\n}\n\nlong distanceCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long us = pulseIn(ECHO, HIGH, 30000);   // no echo within 30 ms: nothing near\n  return us == 0 ? 999 : us / 58;\n}\n\nvoid setup() {\n  pinMode(PWMA, OUTPUT); pinMode(AIN1, OUTPUT); pinMode(AIN2, OUTPUT);\n  pinMode(PWMB, OUTPUT); pinMode(BIN1, OUTPUT); pinMode(BIN2, OUTPUT);\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n  delay(2000);                            // two seconds to put it down\n}\n\nvoid loop() {\n  if (distanceCm() < NEAR_CM) {\n    drive(0, 0);            delay(200);   // stop\n    drive(-SPEED, -SPEED);  delay(400);   // back up a little\n    drive(SPEED, -SPEED);   delay(450);   // turn right on the spot\n  } else {\n    drive(SPEED, SPEED);                  // forward\n  }\n  delay(50);\n}\n",
+ "code_note": "Nothing moves? Check the battery switch is on, STBY is on 5V, and the battery black wire is on the ground rail. Upload fails on a clone Nano? Choose the Old Bootloader processor, or install the CH340 USB driver.",
+ "shop_checked": "December 2026",
+ "works_when": "Switch the battery on and put the car on the floor: it drives forward, and when you hold your hand about 20 cm in front of the sensor it stops, backs up a little and turns, then drives on.",
+ "upload_power": "switch the AA battery pack OFF",
+ "run_power": "Unplug the mini-USB cable from the computer and plug it into the power bank, then switch the AA battery pack ON.",
+ "shop_region": "us"
+}
