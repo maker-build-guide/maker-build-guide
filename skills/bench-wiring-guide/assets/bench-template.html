@@ -45,6 +45,7 @@ button:focus-visible,label:focus-within,.tab:focus-visible{outline:3px solid var
 #stage canvas{display:block;position:absolute;inset:0;width:100%!important;height:100%!important}
 #fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--mut)}
 .hint{position:absolute;left:12px;bottom:12px;font-size:.72rem;color:#fff;background:var(--glass);padding:5px 10px;border-radius:99px;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hint{transition:opacity .6s ease}.hint.gone{opacity:0}
 .play{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:9px 15px 9px 11px;background:var(--glass);color:#fff;font-weight:700;font-size:.9rem;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .play::before{content:"";width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2)) center/cover;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3C/svg%3E");flex:none;box-shadow:inset 0 0 0 7px transparent}
 .play::after{content:"";position:absolute;left:19px;top:50%;margin-top:-5px;border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
@@ -147,7 +148,7 @@ svg.sch{width:100%;height:auto;color:var(--ink)}svg.sch text{font:11px Inter,sys
 <section class="viewer">
   <div id="stage" aria-label="3D view of the Raspberry Pi, breadboard and parts with the current wire highlighted">
     <div id="fallback">The 3D view could not load. The written steps still work.</div>
-    <div class="hint">Drag to turn · pinch to zoom</div>
+    <div class="hint">Drag to turn · pinch to zoom</div><script>(function(){ var h = document.currentScript && document.currentScript.previousElementSibling; if(!h || !h.classList || !h.classList.contains("hint")) return; var st = h.parentNode; function gone(){ h.classList.add("gone"); } setTimeout(gone, 5000); if(st) ["pointerdown","wheel","touchstart"].forEach(function(e){ st.addEventListener(e, gone, {once:true, passive:true}); }); })();</script>
     <button id="tour" class="play" type="button">Watch the build</button>
   </div>
 </section>
@@ -472,12 +473,15 @@ __SPEC__
       var d = Math.sqrt(Math.pow(pr[0].x - pr[1].x, 2) + Math.pow(pr[0].z - pr[1].z, 2)), n = Math.max(1, Math.round(d / 2.54)), mm = Math.round(d);
       out.push(n + ' hole' + (n === 1 ? '' : 's') + ' apart (about ' + mm + ' mm): take the pre-cut wire that spans ' + n + ' hole' + (n === 1 ? '' : 's') + ', or cut solid wire ' + (mm + 12) + ' mm long, strip 6 mm at each end and bend both ends straight down'); });
     return out.length ? ' Flat wire: ' + out.join('; ') + '. Press it flat against the board.' : ''; }
-  function wireSwitch(stage, count){ if(!count || !stage) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'mbgwsw';
-    b.textContent = FLATW ? 'Wires: flat · use jumpers' : 'Wires: jumpers · use flat';
-    b.setAttribute('aria-label', FLATW ? 'Show jumper wires with plugs instead of flat wires' : 'Show flat pre-cut wires that lie on the board instead of jumper wires');
-    b.style.cssText = 'position:absolute;left:12px;bottom:52px;z-index:3;border:0;border-radius:99px;padding:7px 12px;font:600 12px/1 Inter,system-ui,sans-serif;color:#fff;background:rgba(18,22,28,.72);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
-    b.addEventListener('click', function(){ try{ localStorage.setItem('mbg-wires', FLATW ? 'jumper' : 'flat'); }catch(e){} location.reload(); });
-    stage.appendChild(b); }
+  function wireSwitch(stage, count){ if(!count) return; var host = document.getElementById('infopanel'); if(!host) return;
+    var row = document.createElement('div'); row.className = 'mbgwsw'; row.style.cssText = 'margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap';
+    var lab = document.createElement('span'); lab.textContent = 'Wires in the 3D view:'; lab.style.fontWeight = '600'; row.appendChild(lab);
+    ['jumper', 'flat'].forEach(function(m){ var on = (m === 'flat') === FLATW, b = document.createElement('button'); b.type = 'button';
+      b.textContent = m === 'flat' ? 'Flat wires' : 'Jumper wires'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.style.cssText = 'border:1px solid var(--line,#ccd);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;' + (on ? 'background:var(--acc,#4f46e5);color:var(--accink,#fff);border-color:transparent' : 'background:transparent;color:inherit');
+      b.addEventListener('click', function(){ if(on) return; try{ localStorage.setItem('mbg-wires', m); }catch(e){} location.reload(); }); row.appendChild(b); });
+    var note = document.createElement('div'); note.style.cssText = 'flex-basis:100%;font-size:12px;opacity:.75'; note.textContent = 'Flat wires lie on the board like a pre-cut wire kit; each step then gives the length to cut.'; row.appendChild(note);
+    row.style.margin = '0 0 10px'; host.insertBefore(row, host.firstChild); }
 
   // ---------- Resolve placed parts into named pins ----------
   var DEF_LABEL = {max98357a:'Amplifier', inmp441:'Microphone', button:'Button', led:'LED', servo:'Servo', speaker:'Speaker', module:'Module', device:'Device', dfplayer:'MP3 player', resistor:'Resistor'};

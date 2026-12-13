@@ -45,6 +45,7 @@ button:focus-visible,label:focus-within,.tab:focus-visible{outline:3px solid var
 #stage canvas{display:block;position:absolute;inset:0;width:100%!important;height:100%!important}
 #fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--mut)}
 .hint{position:absolute;left:12px;bottom:12px;font-size:.72rem;color:#fff;background:var(--glass);padding:5px 10px;border-radius:99px;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hint{transition:opacity .6s ease}.hint.gone{opacity:0}
 .play{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:9px 15px 9px 11px;background:var(--glass);color:#fff;font-weight:700;font-size:.9rem;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .play::before{content:"";width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2)) center/cover;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3C/svg%3E");flex:none;box-shadow:inset 0 0 0 7px transparent}
 .play::after{content:"";position:absolute;left:19px;top:50%;margin-top:-5px;border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
@@ -151,7 +152,7 @@ svg.sch{width:100%;height:auto;color:var(--ink)}svg.sch text{font:11px Inter,sys
 <section class="viewer">
   <div id="stage" aria-label="3D view of the base box with the electronics, the post, and the servos and speaker in the body">
     <div id="fallback">The 3D view could not load. The written steps still work.</div>
-    <div class="hint">Drag to turn · pinch to zoom</div>
+    <div class="hint">Drag to turn · pinch to zoom</div><script>(function(){ var h = document.currentScript && document.currentScript.previousElementSibling; if(!h || !h.classList || !h.classList.contains("hint")) return; var st = h.parentNode; function gone(){ h.classList.add("gone"); } setTimeout(gone, 5000); if(st) ["pointerdown","wheel","touchstart"].forEach(function(e){ st.addEventListener(e, gone, {once:true, passive:true}); }); })();</script>
     <button id="tour" class="play" type="button">Watch the build</button>
   </div>
 </section>

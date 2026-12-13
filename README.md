@@ -63,7 +63,7 @@ Every page has the same simple layout: the 3D view, the current step in large ty
 
 Every guide page also has:
 
-- **Jumper or flat wires:** a switch on the 3D view shows the wires as jumper wires with plugs, or as flat pre-cut wires lying on the board. In flat mode every step also gives the length: how many holes the wire spans, and how long to cut it.
+- **Jumper or flat wires:** a switch in the (i) panel of the 3D view shows the wires as jumper wires with plugs, or as flat pre-cut wires lying on the board. In flat mode every step also gives the length: how many holes the wire spans, and how long to cut it.
 - **Glowing rings:** the two holes for the current wire are ringed in the 3D view, so you see at once where it goes.
 - **Narrated walkthrough:** plays every step in order like a build video, with subtitles over the 3D view and a voice where the app supports one.
 - **Question box:** ask about the build or anything related to it, by typing, or by voice where the app supports it. The shop links are in the parts list; the question box itself does not look up prices or stock, so for buying questions it gives web-search buttons.
