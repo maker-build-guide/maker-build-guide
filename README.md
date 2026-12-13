@@ -12,6 +12,8 @@ Describe a small Raspberry Pi, Pico, ESP32 or Arduino project in plain words and
 
 Describe anything you want to build: a toy, a robot, a car, a walking robot, a pet feeder, a gadget. It picks the board that suits the job (a Raspberry Pi for speech, AI and cameras; an ESP32 for Wi-Fi, Bluetooth and battery gadgets; an Arduino for simple, instant control of motors, servos and sensors) and says why. It gives you everything the build needs, on one page you can open on a phone: a parts list with shop links, the circuit, a 3D guide that adds one wire per step, beginner code steps, and help when you get stuck. Toys and robots also get a real body found online with a fit check, an install guide, an animated preview with sound, and printable parts.
 
+**Already have a circuit?** Send a photo or screenshot of a schematic, a KiCad netlist, or an LTspice or SPICE netlist instead of an idea. Claude lists every part and connection it read and waits for you to confirm or correct it, then builds the same checked guide, code and parts list from it. Chips such as the 555 timer, transistors, capacitors and diodes are placed on the breadboard too.
+
 The page opens on a **Start** tab: five stops from parts to a working build, with a tick for each. Every step has a **Not working?** helper, and nothing is switched on before a short safety check. You can try the code in a free online simulator (Wokwi) before the parts arrive, and print the whole build as a checklist.
 
 **Parts and shop links.** The shopping list names every part with what to check before you buy (voltage, pins, what is included). Parts with a checked listing open that exact product page, where you add it to your cart as usual; the rest open a ready-made shop search. You tick each part as it arrives, parts you probably have at home are listed separately, and "Copy the parts list" gives you the whole list to paste anywhere. **Can't find it?** on each part asks Claude for a replacement that will still work.
@@ -26,7 +28,7 @@ No made-up bodies: animal and plush exteriors are never drawn as fake 3D shapes.
 
 A good AI chat can describe a project, but it gives you text, and nothing checks that the wiring is safe or that the code matches the wires. This plugin adds what a chat alone does not:
 
-- **Checked before you see it.** A checker script tests every design and refuses to build the guide until mistakes are fixed: 5V going into a 3.3V pin, a pin used twice, code that uses a pin with no wire, a ground rail not joined to the board, a coil without its protection diode, motors drawing more than the supply can give. Unsafe requests (mains wiring, loose lithium cells) are refused with a safer option.
+- **Checked before you see it.** A checker script tests every design and refuses to build the guide until mistakes are fixed: 5V going into a 3.3V pin, a pin used twice, code that uses a pin with no wire, a ground rail not joined to the board, an LED with no resistor, an LED or electrolytic capacitor wired the wrong way round, a chip whose power pin has no wire, a coil without its protection diode, motors drawing more than the supply can give. Unsafe requests (mains wiring, loose lithium cells) are refused with a safer option.
 - **A 3D guide, not a wall of text.** One wire per step, with the exact holes named, realistic parts and a narrated walkthrough.
 - **Everything on one page.** Parts with shop links, the build guide, code steps for your exact board, the circuit and a preview, and the page remembers your progress.
 - **Help that already knows your build.** The Ask box knows your parts, your wiring and the step you are on, so you never explain your project again; circle a part on a photo and ask.
@@ -61,6 +63,8 @@ Every page has the same simple layout: the 3D view, the current step in large ty
 
 Every guide page also has:
 
+- **Jumper or flat wires:** a switch on the 3D view shows the wires as jumper wires with plugs, or as flat pre-cut wires lying on the board. In flat mode every step also gives the length: how many holes the wire spans, and how long to cut it.
+- **Glowing rings:** the two holes for the current wire are ringed in the 3D view, so you see at once where it goes.
 - **Narrated walkthrough:** plays every step in order like a build video, with subtitles over the 3D view and a voice where the app supports one.
 - **Question box:** ask about the build or anything related to it, by typing, or by voice where the app supports it. The shop links are in the parts list; the question box itself does not look up prices or stock, so for buying questions it gives web-search buttons.
 - **Photo check:** when stuck, add a photo of the real build to a question, and circle or tap the part you mean. It compares the photo with the guide, says what looks right or wrong, and asks for another angle when it cannot tell. It can misjudge small details such as which pin a wire is on.
@@ -108,6 +112,9 @@ The first question in the Ask box asks you to let the page use Claude; choose Al
 - Building pages needs a session that can run code. The body search and checked shop links need web search; without it, parts get shop search links only.
 - Builds are sized for a breadboard: a typical table build is about 15 to 20 cm long, cars and toy bodies are bigger. Very small soldered builds (perfboard or a custom circuit board) are not designed yet.
 - The simulator step covers the code and wiring; it cannot test your own Wi-Fi network.
+- Schematics from photos can be misread, most often hand drawings; that is why Claude shows what it read and waits for you to confirm. KiCad (.kicad_sch) and LTspice (.asc) drawing files give the parts only: send the netlist export for the connections.
+- A schematic with no board in it (a 555 blinker, say) is built around an Arduino Nano used as its 5V USB supply, for circuits up to 5V and about 400 mA.
+- Flat wires are drawn for wires that run from hole to hole on the breadboard; wires to boards and parts off the breadboard stay jumper wires.
 
 ## Not in this version
 
@@ -115,6 +122,18 @@ The first question in the Ask box asks you to let the page use Claude; choose Al
 - Whether a walker balances or a mechanism is strong enough is not checked.
 - Downloadable video files.
 - Compact soldered layouts for tiny gadgets.
+
+## Gallery
+
+Pages the plugin made for its example builds (designed and checked by software, not built for real yet):
+
+| Robot car: 3D build guide (flat wires) | Robot car: preview | Plant waterer: flat wires |
+|---|---|---|
+| ![Robot car 3D build guide](docs/gallery/robot-car-build-guide.jpg) | ![Robot car preview](docs/gallery/robot-car-preview.jpg) | ![Plant waterer with flat wires](docs/gallery/plant-waterer-flat-wires.jpg) |
+| **Plant waterer: Code tab** | **Pet feeder: Start tab** | **Pet feeder: preview** |
+| ![Plant waterer Code tab](docs/gallery/plant-waterer-code.jpg) | ![Pet feeder Start tab](docs/gallery/pet-feeder-start.jpg) | ![Pet feeder preview](docs/gallery/pet-feeder-preview.jpg) |
+
+Built something with it? Open an [issue](../../issues) with a photo and the build you asked for, and it can be added here.
 
 ## Feedback
 

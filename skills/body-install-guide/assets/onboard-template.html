@@ -474,6 +474,23 @@ __SPEC__
     return new THREE.CatmullRomCurve3(pts.map(function(p){ return new THREE.Vector3(p.x,p.y,p.z); }));
   }
   /* BOARD-TABLES:END */
+
+  // ---------- Flat wires (optional): breadboard-to-breadboard wires lie flush on the board, like a pre-cut wire kit ----------
+  var FLATW = (function(){ try{ return localStorage.getItem('mbg-wires') === 'flat'; }catch(e){ return false; } })();
+  function onBB(e){ return !!e && Math.abs(e.y - TOP) < 0.5 && !e.offboard && !e.fp && !e.flat; }
+  function flushCurve(a, b){ var y = TOP + 0.75, dx = b.x - a.x, dz = b.z - a.z, d = Math.sqrt(dx*dx + dz*dz) || 1, t = Math.min(0.45, 1.6/d);
+    var pts = [[a.x, TOP - 0.4, a.z], [a.x, y - 0.25, a.z], [a.x + dx*t, y, a.z + dz*t], [b.x - dx*t, y, b.z - dz*t], [b.x, y - 0.25, b.z], [b.x, TOP - 0.4, b.z]];
+    return new THREE.CatmullRomCurve3(pts.map(function(p){ return new THREE.Vector3(p[0], p[1], p[2]); }), false, 'centripetal', 0.5); }
+  function flatText(ends){ if(!FLATW) return ''; var out = []; (ends || []).forEach(function(pr){ if(!pr || !onBB(pr[0]) || !onBB(pr[1])) return;
+      var d = Math.sqrt(Math.pow(pr[0].x - pr[1].x, 2) + Math.pow(pr[0].z - pr[1].z, 2)), n = Math.max(1, Math.round(d / 2.54)), mm = Math.round(d);
+      out.push(n + ' hole' + (n === 1 ? '' : 's') + ' apart (about ' + mm + ' mm): take the pre-cut wire that spans ' + n + ' hole' + (n === 1 ? '' : 's') + ', or cut solid wire ' + (mm + 12) + ' mm long, strip 6 mm at each end and bend both ends straight down'); });
+    return out.length ? ' Flat wire: ' + out.join('; ') + '. Press it flat against the board.' : ''; }
+  function wireSwitch(stage, count){ if(!count || !stage) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'mbgwsw';
+    b.textContent = FLATW ? 'Wires: flat · use jumpers' : 'Wires: jumpers · use flat';
+    b.setAttribute('aria-label', FLATW ? 'Show jumper wires with plugs instead of flat wires' : 'Show flat pre-cut wires that lie on the board instead of jumper wires');
+    b.style.cssText = 'position:absolute;left:12px;bottom:52px;z-index:3;border:0;border-radius:99px;padding:7px 12px;font:600 12px/1 Inter,system-ui,sans-serif;color:#fff;background:rgba(18,22,28,.72);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
+    b.addEventListener('click', function(){ try{ localStorage.setItem('mbg-wires', FLATW ? 'jumper' : 'flat'); }catch(e){} location.reload(); });
+    stage.appendChild(b); }
   var NCOL = LY.deck.ncol||66, BBX0 = -85, BBW = NCOL===66 ? 170 : (colX(NCOL)+4.5+85), BANK = {x:LY.deck.bank_x||82, z:-78};
   var PIN_NAME = {1:'3.3V',2:'5V',3:'GPIO2 SDA',4:'5V',5:'GPIO3 SCL',6:'GND',7:'GPIO4',8:'GPIO14',9:'GND',10:'GPIO15',11:'GPIO17',12:'GPIO18',13:'GPIO27',14:'GND',15:'GPIO22',16:'GPIO23',17:'3.3V',18:'GPIO24',19:'GPIO10',20:'GND',21:'GPIO9',22:'GPIO25',23:'GPIO11',24:'GPIO8',25:'GND',26:'GPIO7',27:'GPIO0',28:'GPIO1',29:'GPIO5',30:'GND',31:'GPIO6',32:'GPIO12',33:'GPIO13',34:'GND',35:'GPIO19',36:'GPIO16',37:'GPIO26',38:'GPIO20',39:'GND',40:'GPIO21'};
   function rotY(v, r){ var c=Math.cos(r), s=Math.sin(r); return {x:v.x*c+v.z*s, y:v.y, z:-v.x*s+v.z*c}; }
@@ -618,7 +635,7 @@ __SPEC__
     var parts2 = String(s.key).split(':'), f = GEO[parts2[0]], arg = parts2[1], g = f ? f(parts2[0]==='mount' ? arg : parseInt(arg||'0',10)) : null;
     if(!g){ errors.push('Unknown step "'+s.key+'".'); return null; }
     var wi = (parts2[0] === 'w') ? parseInt(arg||'0',10) : -1, dx = (s.text||'');
-    if(wi >= 0 && CI.steps[wi]){ dx = placeText(CI.steps[wi].wires) + dx + holesText((CW[wi]||[]).map(function(x){ return [x.a, x.b]; }), (CW[wi]||[]).map(function(x){ return {from:x.from, to:x.to}; })); }
+    if(wi >= 0 && CI.steps[wi]){ dx = placeText(CI.steps[wi].wires) + dx + holesText((CW[wi]||[]).map(function(x){ return [x.a, x.b]; }), (CW[wi]||[]).map(function(x){ return {from:x.from, to:x.to}; })) + flatText((CW[wi]||[]).filter(function(x){ return !x.off; }).map(function(x){ return [x.a, x.b]; })); }
     return {key:s.key, stage:(s.stage===2?2:1), t:s.title, d:dx, c:K[s.color]?s.color:'cable', pts:g.pts, la:s.la||g.la||'', lb:s.lb||g.lb||'', g:g};
   }).filter(Boolean);
   var N = S.length, k = 0;
@@ -1826,16 +1843,18 @@ __SPEC__
     function plug(g,e){ if(!e.housing) return; var hs = new THREE.Mesh(new THREE.BoxGeometry(2.45,10.5,2.45), BLACKP); hs.position.set(e.x,e.y+5.9,e.z); hs.castShadow = true; g.add(hs); }
     CW.forEach(function(ws,i){
       var col = K[(CI.steps[i]||{}).color] || '#999999';
-      var gd = new THREE.Group(), gt = new THREE.Group(), gr = new THREE.Group(), md = std(new THREE.Color(col).getHex(),0.42,0,{emissive:new THREE.Color(col).getHex(),emissiveIntensity:0});
+      function tube_flat(a, b){ var m = new THREE.Mesh(new THREE.TubeGeometry(flushCurve(a, b), 48, 0.6, 10), md); m.castShadow = true; return m; }
+      var gd = new THREE.Group(), gt = new THREE.Group(), gr = new THREE.Group(), md = std(new THREE.Color(col).getHex(),0.3,0,{emissive:new THREE.Color(col).getHex(),emissiveIntensity:0,envMapIntensity:0.35,toneMapped:false});
       ws.forEach(function(w,j){
         var h = 14 + (i%5)*4.5;
         function one(g,a,b,lift){
           if(a.fp || b.fp){ var f = a.fp ? a : b, o = a.fp ? b : a, e = f.fp[f.fp.length-1], O = {x:o.x, y:o.y+(o.housing?11:0), z:o.z};
-            var fpts = f.fp.concat(hump(e, O, lift).slice(1)); if(f === b) fpts.reverse(); g.add(tube(fpts, 0.5, md)); plug(g, o); return; }   // the same flat wire, in the car
+            var fpts = f.fp.concat(hump(e, O, lift).slice(1)); if(f === b) fpts.reverse(); g.add(tube(fpts, 0.6, md)); plug(g, o); return; }   // the same flat wire, in the car
+          if(FLATW && g === gd && onBB(a) && onBB(b)){ g.add(tube_flat(a, b)); return; }   // flat-wire mode: flush on the board, no plugs
           if(a.flat || b.flat){ var ua0 = (a.housing && !(b.flat && Math.abs(a.y-TOP) < 0.5)) ? 11 : 0, ub0 = (b.housing && !(a.flat && Math.abs(b.y-TOP) < 0.5)) ? 11 : 0;
-            var fm = new THREE.Mesh(new THREE.TubeGeometry(flatCurve(a,b,ua0,ub0,lift),48,0.5,10),md); fm.castShadow = true; g.add(fm); if(ua0) plug(g,a); if(ub0) plug(g,b); return; }   // a flat pre-cut wire under the ESP32
+            var fm = new THREE.Mesh(new THREE.TubeGeometry(flatCurve(a,b,ua0,ub0,lift),48,0.6,10),md); fm.castShadow = true; g.add(fm); if(ua0) plug(g,a); if(ub0) plug(g,b); return; }   // a flat pre-cut wire under the ESP32
           var ua=a.housing?11:0, ub=b.housing?11:0; var A={x:a.x,y:a.y+ua,z:a.z}, B={x:b.x,y:b.y+ub,z:b.z};
-          g.add(tube(hump(A,B,lift),(a.housing||b.housing)?0.72:0.5,md)); plug(g,a); plug(g,b); }
+          g.add(tube(hump(A,B,lift),(a.housing||b.housing)?0.85:0.7,md)); plug(g,a); plug(g,b); }
         var span = Math.sqrt((w.a.x-w.b.x)*(w.a.x-w.b.x)+(w.a.z-w.b.z)*(w.a.z-w.b.z));
         if(!w.off) one(gd, w.a, w.b, Math.min(h, 4+span*0.3));
         else { one(gt, w.a, w.b, Math.min(h+10, 6+span*0.3)); one(gr, w.ca, w.cb, 16 + j*3); }
@@ -1843,6 +1862,7 @@ __SPEC__
       gd.visible = gt.visible = gr.visible = false; DECKO.add(gd); scene.add(gt); scene.add(gr);
       DW.push({g:gd, m:md}); TW.push(gt); RW.push(gr);
     });
+    wireSwitch(stage, CW.reduce(function(n, ws){ return n + ws.filter(function(w){ return !w.off && onBB(w.a) && onBB(w.b); }).length; }, 0));
 
     // an ESP32 with flat wires under it goes in after the last of them: until then it waits above its place
     var SEAT = -1; CW.forEach(function(ws,i){ if(ws.some(function(w){ return w.a.flat || w.b.flat; }) && WIRE_AT[i] != null) SEAT = Math.max(SEAT, WIRE_AT[i]); });
@@ -1907,7 +1927,7 @@ __SPEC__
         var ws1 = on(idx, WIRE_AT[i]);
         var cur = S[idx] && (S[idx].g.wire===i || S[idx].g.rewire===i), wstep = S[idx] && (S[idx].g.wire != null || S[idx].g.rewire != null);
         DW[i].g.visible = ws1; DW[i].m.emissiveIntensity = cur ? 0.5 : 0;
-        var fade = wstep && !cur && idx < N; DW[i].m.transparent = fade; DW[i].m.opacity = fade ? 0.3 : 1; DW[i].m.depthWrite = !fade; DW[i].m.needsUpdate = true;   // focus on the wire of this step
+        var fade = wstep && !cur && idx < N; DW[i].m.transparent = fade; DW[i].m.opacity = fade ? 0.42 : 1; DW[i].m.depthWrite = !fade; DW[i].m.needsUpdate = true;   // focus on the wire of this step
         TW[i].visible = ws1 && !on(idx, AT.unplug);
         RW[i].visible = on(idx, REWIRE_AT[i]);
       });

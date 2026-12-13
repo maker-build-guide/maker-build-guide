@@ -4,7 +4,8 @@ description: >
   This skill should be used first whenever the user describes anything they want to build with a Raspberry Pi,
   a Raspberry Pi Pico, an ESP32 or an Arduino, or any small electronics build where the board is not chosen yet, whatever it is: a toy,
   robot, vehicle, walking robot, pet feeder, plant waterer, lamp, door opener, gadget, "I want to make", "can you
-  design", "how do I build". It chooses the board, decides which parts of the plugin to use and in what order, so
+  design", "how do I build". Also use it when the user sends a schematic to build: a photo or screenshot of a circuit diagram,
+  a KiCad, LTspice or SPICE file, "build this circuit", "help me wire this schematic". It chooses the board, decides which parts of the plugin to use and in what order, so
   every build gets the full set: circuit, body, install guide, finished preview and printable parts.
 metadata:
   version: "0.3.0"
@@ -100,6 +101,7 @@ In the delivery message, say the level, what else they need (from `ALSO NEEDED:`
 - **Not working?** under every step, with the usual causes for that kind of step and an Ask button that names the step. A checkpoint note appears every six wires.
 - **Can't find it?** beside every part (Parts list and Start tab): asks Claude for a replacement that keeps the wiring.
 - **3D focus:** finished wires fade back so the new one stands out.
+- **Jumper or flat wires:** a switch on the 3D view (bench guide and on-board table test) shows hole-to-hole wires as flat pre-cut wires lying on the board, and each step then gives the span in holes and the length to cut. The choice is remembered on the device. Mention it in the delivery message for builds with many breadboard wires.
 - **Try it in a simulator first:** for Arduino Uno/Nano, ESP32 (DevKit, S3, XIAO C3) and Pico builds, the scripts make a Wokwi diagram (`SIMULATOR:` line) and the Code tab's first, optional step shows how to run the code in Wokwi's free online simulator before the parts arrive. Parts Wokwi lacks (motors, drivers, amplifiers) are left out and named.
 - **Print or save as PDF / Copy the parts list** at the top of the Parts list (and on the Start tab): a printable build sheet with tick boxes for every part and step, plus the code; the parts list copies as rows to paste into a spreadsheet.
 - **Wire colours by role:** a ground wire drawn red becomes black and a power wire drawn black becomes red (`COLOURS:` line).
@@ -111,6 +113,7 @@ In the delivery message, say the level, what else they need (from `ALSO NEEDED:`
 - **Jumper ends are worked out for you** (`JUMPERS:` line). A male end goes into a breadboard hole or a socket (Uno headers, a servo plug); a female end goes onto a male pin (the Pi's GPIO header, a module's header pins off the breadboard). Steps that need a female-to-male or female-to-female jumper say so, and the parts list gets the count of each kind. A part's own lead or a screw terminal needs no jumper; say "terminal" in the step text when a module pin is a screw terminal.
 - **Leads that meet two or more wires off the breadboard** get a lever connector (Wago 221) step and a parts entry (`PART ADDED:`); screw terminals get a how-to line.
 - **Every placed part needs a parts entry**, or the Parts tab never tells the builder to buy it.
+- **LEDs, polarity and power**: a two-pin LED `device` with no resistor in its net, an LED or electrolytic capacitor with its `+`/`A` pin on ground and its `-`/`K` pin on a supply or signal, and a `module` or `device` whose power pins have no wire at all (skipped for parts with `"from"`) are refused with a plain message.
 - **Libraries**: every `#include` the Library Manager provides is added to `"libraries"` automatically (`LIBRARY ADDED:`). Fix any `UNKNOWN INCLUDE` by naming its library.
 - **Real sizes on the breadboard**: modules are drawn like the real boards, often wider than their pins. When boards would sit on top of each other, the script prints one column plan for all of them: apply it (wires follow, since they name pins).
 - **Holes in every step**: the pages add the exact holes to each wire step ("Holes: b6 to g48") and a placement sentence the first time a part is used ("First press the MP3 player in: row e, columns 18 to 25..."). Do not write hole numbers into the step text yourself.
@@ -151,6 +154,23 @@ When photos arrive:
 
 Photos are used only to read these details; do not describe the person's room or anything else in them.
 Photos sent later, after the page exists, are handled the same way: update the specs, re-run the same `build_all.py` command, republish the same page.
+
+## Start from a schematic, a photo or a circuit file
+
+Some people already have the circuit: a diagram from a book or website, a photo of a hand drawing, or a KiCad or LTspice file. Use it instead of designing from an idea, then give them everything else the plugin gives (checks, 3D guide, code, parts with shop links, Ask box).
+
+1. **Read it.**
+   - A file (`.net` KiCad netlist export, `.cir`/`.sp`/`.spice` or LTspice netlist text, `.kicad_sch`, `.asc`): run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/build-anything/scripts/read_schematic.py <file> /tmp/schematic.json`. It prints every part and, for netlists, every connection. For `.kicad_sch` and `.asc` it can read the parts but not the connections: ask once for the netlist export it names (KiCad: File > Export > Netlist; LTspice: View > SPICE Netlist, copied into a text file), or a clear photo.
+   - A photo or screenshot: read it yourself. List every part with its reference and value, and every connection pin to pin. Follow dots: crossing lines without a dot do not connect. Never guess a value or pin you cannot read clearly; list it as unclear.
+2. **Check with the person before building (one message).** Show what was read as a short numbered list in plain words ("R1 220 ohm: from D13 to LED1's long leg"), then the unclear items, and ask them to reply "looks right" or correct any line. Do not build until they confirm. This is the step that catches misreads.
+3. **Turn it into the build spec.** Use the board in the schematic when it is a supported one (map its pin names); a different board gets the closest supported one, said once. A circuit with no board (a 555 blinker, a transistor switch) still needs one of the supported boards: use an Arduino Nano as its 5V USB supply when the circuit runs on 5V or less and draws under 400 mA, and say so; otherwise tell the person this version always builds around a board. Map the parts:
+   - Resistors: `"type": "resistor"` with their `"value"`.
+   - LEDs: the `led` part (it has its 330 ohm resistor) when the schematic has one resistor in series with the LED; otherwise a two-pin `device` labelled with "LED" and pins `+` `-`, plus its resistor.
+   - Chips in a DIP package (NE555, ULN2003, 74HC595, L293D): a `module` with `"rows": 2` and `"row_gap": 0.3`, `"label"` its part number. With the notch on the left, the far row holds pins N down to N/2+1 (left to right) and the near row pins 1 to N/2, so list them that way: an 8-pin chip is `["8","7","6","5","1","2","3","4"]`, using the pin names from its datasheet (`VCC`, `DIS`, `THR`, `CV`, `GND`, `TRIG`, `OUT`, `RESET` for a 555). Say in the step that the notch points left.
+   - Transistors and voltage regulators: a three-pin `module` labelled with the part number, pins in the order printed on the flat face (for a 2N2222 in TO-92: E, B, C), and say which way the flat face points.
+   - Capacitors and diodes: a two-pin `device` labelled with the value ("10 uF electrolytic capacitor", "1N4007 diode"), pins `+` `-` (or `A` `K`).
+   - Sensors, displays, drivers and anything on a module board: the usual parts from the bench guide.
+4. **Build and deliver as usual** with `build_all.py`. The checker then also catches what a drawing can hide: an LED with no resistor, an LED or electrolytic capacitor wired the wrong way round, a chip whose power pin has no wire, 5V into a 3.3V pin. If it reports one of these, tell the person plainly that their schematic has it and how the guide fixes it.
 
 ## Before the design: one short scope line
 

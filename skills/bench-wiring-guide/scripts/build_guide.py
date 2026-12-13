@@ -1506,6 +1506,37 @@ def check(spec):
             errors.append('%s has %s on %s and %s on ground: as a switch it would short the supply when pressed. Wire its signal pin to a%s pin instead.'
                           % (q['label'], hot[0], net_of[('part', pid, hot[0])]['volts'], low[0], ' GPIO' if PI_B else AN[1:]))
 
+    # a chip or module whose power pins have no wire at all gets no power, and nothing on it works
+    for pid, q in parts.items():
+        if q['spec']['type'] not in ('module', 'device') or q['spec'].get('from') or q['rules'].get('source'):
+            continue
+        pw_ = [pn for pn in q['rules']['power'] if pn in q['pins']]
+        if pw_ and not any(('part', pid, pn) in net_of for pn in pw_):
+            errors.append('%s has no power: none of its power pins (%s) is wired. Add a step that wires %s to the supply it needs.'
+                          % (q['label'], ', '.join(pw_), pw_[0]))
+    # a bare LED needs a resistor in series, and an LED or an electrolytic capacitor must not be wired the wrong way round
+    def _members(pid, pn):
+        return (net_of.get(('part', pid, pn)) or {}).get('members') or []
+    for pid, q in parts.items():
+        if q['spec']['type'] not in ('module', 'device'):
+            continue
+        lab_ = str(q['label'])
+        names = {str(pn).lower(): pn for pn in q['pins']}
+        plus = next((names[k] for k in ('+', 'a', 'anode', 'pos', 'positive') if k in names), None)
+        minus = next((names[k] for k in ('-', 'k', 'cathode', 'neg', 'negative') if k in names), None)
+        is_led = re.search(r'\bLED\b', lab_, re.I) and not re.search(r'strip|ring|matrix|neopixel|ws2812|module|panel|bar|driver|7.?seg', lab_, re.I) and len(q['pins']) == 2
+        is_cap = re.search(r'electrolytic|\d+ ?(u|\u00b5)F', lab_, re.I) and not re.search(r'ceramic', lab_, re.I) and len(q['pins']) == 2
+        if (is_led or is_cap) and plus and minus:
+            pn_, mn_ = net_of.get(('part', pid, plus)) or {}, net_of.get(('part', pid, minus)) or {}
+            if pn_.get('gnd') and (mn_.get('volts') or mn_.get('gpio')):
+                errors.append('%s is the wrong way round: its %s pin is on ground and its %s pin on %s. Swap its two pins (%s).'
+                              % (lab_, plus, minus, mn_.get('volts') or 'a signal pin', 'the longer leg is +' if is_led else 'the stripe marks the - side'))
+        if is_led:
+            ok_r = any(parts.get(m[1], {}).get('spec', {}).get('type') in ('resistor', 'led') or re.search(r'resistor|ohm|\d+ ?[kK]?\u03a9', str(parts.get(m[1], {}).get('label', '')), re.I)
+                       for pn in q['pins'] for m in _members(pid, pn) if m[0] == 'part' and m[1] != pid)
+            if not ok_r:
+                errors.append('%s has no resistor in series: an LED wired straight to a pin or supply burns out. Use the "led" part (it has its 330 ohm resistor), '
+                              'or put a "resistor" (220 to 1k ohm) between the pin and the LED.' % lab_)
     # a solenoid, lock, valve or bare relay coil switched by a MOSFET needs a flyback diode across it, or the switch dies
     coil = [q['label'] for q in parts.values() if q['spec']['type'] == 'device' and re.search(r'solenoid|door lock|electric lock|electromagnet|\bvalve\b', q['label'], re.I)]
     have_d = re.search(r'diode|1N ?400\d|1N ?58\d\d|flyback|SS[13]4', ' '.join(str(e.get('name', '')) + ' ' + str(e.get('buy', '')) for e in spec.get('parts') or [] if isinstance(e, dict))

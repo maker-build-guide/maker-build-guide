@@ -462,6 +462,23 @@ __SPEC__
   }
   /* BOARD-TABLES:END */
 
+  // ---------- Flat wires (optional): breadboard-to-breadboard wires lie flush on the board, like a pre-cut wire kit ----------
+  var FLATW = (function(){ try{ return localStorage.getItem('mbg-wires') === 'flat'; }catch(e){ return false; } })();
+  function onBB(e){ return !!e && Math.abs(e.y - TOP) < 0.5 && !e.offboard && !e.fp && !e.flat; }
+  function flushCurve(a, b){ var y = TOP + 0.75, dx = b.x - a.x, dz = b.z - a.z, d = Math.sqrt(dx*dx + dz*dz) || 1, t = Math.min(0.45, 1.6/d);
+    var pts = [[a.x, TOP - 0.4, a.z], [a.x, y - 0.25, a.z], [a.x + dx*t, y, a.z + dz*t], [b.x - dx*t, y, b.z - dz*t], [b.x, y - 0.25, b.z], [b.x, TOP - 0.4, b.z]];
+    return new THREE.CatmullRomCurve3(pts.map(function(p){ return new THREE.Vector3(p[0], p[1], p[2]); }), false, 'centripetal', 0.5); }
+  function flatText(ends){ if(!FLATW) return ''; var out = []; (ends || []).forEach(function(pr){ if(!pr || !onBB(pr[0]) || !onBB(pr[1])) return;
+      var d = Math.sqrt(Math.pow(pr[0].x - pr[1].x, 2) + Math.pow(pr[0].z - pr[1].z, 2)), n = Math.max(1, Math.round(d / 2.54)), mm = Math.round(d);
+      out.push(n + ' hole' + (n === 1 ? '' : 's') + ' apart (about ' + mm + ' mm): take the pre-cut wire that spans ' + n + ' hole' + (n === 1 ? '' : 's') + ', or cut solid wire ' + (mm + 12) + ' mm long, strip 6 mm at each end and bend both ends straight down'); });
+    return out.length ? ' Flat wire: ' + out.join('; ') + '. Press it flat against the board.' : ''; }
+  function wireSwitch(stage, count){ if(!count || !stage) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'mbgwsw';
+    b.textContent = FLATW ? 'Wires: flat · use jumpers' : 'Wires: jumpers · use flat';
+    b.setAttribute('aria-label', FLATW ? 'Show jumper wires with plugs instead of flat wires' : 'Show flat pre-cut wires that lie on the board instead of jumper wires');
+    b.style.cssText = 'position:absolute;left:12px;bottom:52px;z-index:3;border:0;border-radius:99px;padding:7px 12px;font:600 12px/1 Inter,system-ui,sans-serif;color:#fff;background:rgba(18,22,28,.72);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
+    b.addEventListener('click', function(){ try{ localStorage.setItem('mbg-wires', FLATW ? 'jumper' : 'flat'); }catch(e){} location.reload(); });
+    stage.appendChild(b); }
+
   // ---------- Resolve placed parts into named pins ----------
   var DEF_LABEL = {max98357a:'Amplifier', inmp441:'Microphone', button:'Button', led:'LED', servo:'Servo', speaker:'Speaker', module:'Module', device:'Device', dfplayer:'MP3 player', resistor:'Resistor'};
   var DFP = ['VCC','RX','TX','DAC_R','DAC_L','SPK_1','GND','SPK_2','IO_1','GND_2','IO_2','ADKEY_1','ADKEY_2','USB+','USB-','BUSY'];   // DFPlayer Mini pins 1 to 16
@@ -552,7 +569,7 @@ __SPEC__
   var S = (SPEC.steps||[]).map(function(s){
     var wires = (s.wires||[]).map(function(w){ var a=resolve(w.from,w.to), b=resolve(w.to,w.from); return (a&&b)?[a,b]:null; }).filter(Boolean);
     var w0 = (s.wires||[])[0] || {from:{},to:{}};
-    var okw = (s.wires||[]).filter(function(w, i){ return true; }), pre = placeText(s.wires), hz = holesText(wires, (s.wires||[]).length === wires.length ? s.wires : []);
+    var okw = (s.wires||[]).filter(function(w, i){ return true; }), pre = placeText(s.wires), hz = holesText(wires, (s.wires||[]).length === wires.length ? s.wires : []) + flatText(wires);
     return {t:s.title||'', d:pre + (s.text||'') + hz, c:K[s.color]?s.color:'grey', w:wires, la:(s.labels&&s.labels[0])||describe(w0.from), lb:(s.labels&&s.labels[1])||describe(w0.to)};
   }).filter(function(s){ return s.w.length; });
   var N = S.length, k = 0;
@@ -1664,20 +1681,22 @@ __SPEC__
     Object.keys(parts).forEach(function(id){ var p=parts[id]; TOPY = 0; ZMAX = -1e9; PLAB = []; EXT = []; if(DRAW[p.type]){ DRAW[p.type](p); seatLabel(p); } });
 
     // Jumper wires with plug housings
-    var groups = [];
+    var groups = []; var NFLAT = 0;
     S.forEach(function(s,i){
-      var g = new THREE.Group(), h = 14 + (i%5)*4.5, wm = std(K[s.c],0.42,0,{emissive:K[s.c],emissiveIntensity:0});
+      var g = new THREE.Group(), h = 14 + (i%5)*4.5, wm = std(K[s.c],0.3,0,{emissive:K[s.c],emissiveIntensity:0,envMapIntensity:0.35,toneMapped:false});
       s.w.forEach(function(pair){
         var a=pair[0], b=pair[1];
+        if(FLATW && onBB(a) && onBB(b)){ var fw = new THREE.Mesh(new THREE.TubeGeometry(flushCurve(a, b), 48, 0.6, 10), wm); fw.castShadow = true; g.add(fw); NFLAT++; return; }   // flat-wire mode: flush on the board, no plugs
         if(a.flat || b.flat){ var o0 = a.flat ? b : a; if(Math.abs(o0.y-TOP) < 0.5 && o0.housing) o0.housing = false; }   // a flat pre-cut wire has no plug housings
         var ua=a.housing?11:0, ub=b.housing?11:0;
         var span=Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.z-b.z)*(a.z-b.z)), lift=Math.min(h, 4+span*0.3), top=Math.max(a.y+ua,b.y+ub)+lift;
         var c = (a.flat || b.flat) ? flatCurve(a, b, ua, ub, lift) : new THREE.CatmullRomCurve3([new THREE.Vector3(a.x,a.y+ua,a.z), new THREE.Vector3(a.x,a.y+ua+lift*0.6,a.z), new THREE.Vector3((a.x+b.x)/2,top,(a.z+b.z)/2), new THREE.Vector3(b.x,b.y+ub+lift*0.6,b.z), new THREE.Vector3(b.x,b.y+ub,b.z)]);
-        var m = new THREE.Mesh(new THREE.TubeGeometry(c,40,(a.housing||b.housing)?0.72:0.5,10), wm); m.castShadow = true; g.add(m);
+        var m = new THREE.Mesh(new THREE.TubeGeometry(c,48,(a.housing||b.housing)?0.85:0.7,12), wm); m.castShadow = true; g.add(m);
         [a,b].forEach(function(e){ if(!e.housing) return; var hs = new THREE.Mesh(new THREE.BoxGeometry(2.45,10.5,2.45), BLACKP); hs.position.set(e.x,e.y+5.9,e.z); hs.castShadow = true; g.add(hs); });
       });
       g.userData.mat = wm; g.visible = false; scene.add(g); groups.push(g);
     });
+    wireSwitch(stage, S.reduce(function(n, s){ return n + s.w.filter(function(pr){ return onBB(pr[0]) && onBB(pr[1]); }).length; }, 0));
     // an ESP32 with flat wires under it goes in after the last of them: until then it waits above its place
     var SEAT = -1; S.forEach(function(s,i){ if(s.w.some(function(pr){ return pr[0].flat || pr[1].flat; })) SEAT = i; });
     var la=null, lb=null;
@@ -1700,7 +1719,7 @@ __SPEC__
     }
     function show(idx){
       groups.forEach(function(g,i){ g.visible = (i<=idx) || idx===N; g.userData.mat.emissiveIntensity = (i===idx)?0.55:0;
-        var fade = idx < N && i < idx, wm0 = g.userData.mat; wm0.transparent = fade; wm0.opacity = fade ? 0.3 : 1; wm0.depthWrite = !fade; wm0.needsUpdate = true; });   // focus: the wires already done fade back, the new one stands out
+        var fade = idx < N && i < idx, wm0 = g.userData.mat; wm0.transparent = fade; wm0.opacity = fade ? 0.42 : 1; wm0.depthWrite = !fade; wm0.needsUpdate = true; });   // focus: the wires already done fade back, the new one stands out
       if(BG) BG.position.y = (SEAT >= 0 && idx <= SEAT && idx < N) ? 26 : 0;
       if(la){ scene.remove(la); la.material.map.dispose(); la=null; }
       if(lb){ scene.remove(lb); lb.material.map.dispose(); lb=null; }
