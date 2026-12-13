@@ -22,6 +22,16 @@ Every moving part is described as a hinge, a spin, a slide or a linkage, so any 
 
 No made-up bodies: animal and plush exteriors are never drawn as fake 3D shapes. Install guides show a faint outline of the space; previews show real mechanisms (cars, walkers, arms, gadgets), and a toy's bought body only as a see-through outline around what moves.
 
+## Why not just ask a chat?
+
+A good AI chat can describe a project, but it gives you text, and nothing checks that the wiring is safe or that the code matches the wires. This plugin adds what a chat alone does not:
+
+- **Checked before you see it.** A checker script tests every design and refuses to build the guide until mistakes are fixed: 5V going into a 3.3V pin, a pin used twice, code that uses a pin with no wire, a ground rail not joined to the board, a coil without its protection diode, motors drawing more than the supply can give. Unsafe requests (mains wiring, loose lithium cells) are refused with a safer option.
+- **A 3D guide, not a wall of text.** One wire per step, with the exact holes named, realistic parts and a narrated walkthrough.
+- **Everything on one page.** Parts with shop links, the build guide, code steps for your exact board, the circuit and a preview, and the page remembers your progress.
+- **Help that already knows your build.** The Ask box knows your parts, your wiring and the step you are on, so you never explain your project again; circle a part on a photo and ask.
+- **The same quality every time.** A chat's answer changes with how you word the prompt. The plugin runs the same tested process for every build: about 60 realistic part models, pin maps for each supported board, and fixes from many rounds of testing.
+
 ## Install
 
 - **Claude app:** download `maker-build-guide.plugin` from the latest [Release](../../releases) and add it to Claude as a plugin.
@@ -79,7 +89,7 @@ The first question in the Ask box asks you to let the page use Claude; choose Al
 
 - Boards: Raspberry Pi with the 40-pin header, drawn as a Pi Zero 2 W (the default); Raspberry Pi Pico W and Pico 2 W; ESP32 DevKit V1 (30 pins), ESP32-S3 DevKitC-1 and Seeed XIAO ESP32C3; Arduino Nano and Uno R3; Arduino UNO R4 WiFi. Each is drawn to its real size with its pins labelled as printed, and checked with its own rules (3.3V or 5V pins, input-only and flash pins, analogue inputs, current limits). ESP32 and Arduino builds get an Arduino sketch and Arduino IDE set-up steps (Pico builds too); Pi builds get Python.
 - Talking toys on a stand (the base-box design) use the Pi. Two boards working together are not designed yet.
-- Bench parts drawn in detail: I2S amplifier, I2S microphone, DFPlayer Mini MP3 module, push button, LED with resistor, micro servo, speaker. Common modules are ready to use: ultrasonic distance sensors, OLED screens, PIR motion sensors, temperature sensors, soil moisture sensors, potentiometers and light sensors, relays, buzzers, motor drivers (TB6612FNG, DRV8833, L298N type), servo drivers (PCA9685), stepper motors, MOSFET switches, pumps and fans, and addressable LED strips and rings. Other single-row plug-in modules are drawn as a labelled board.
+- Bench parts drawn in detail: I2S amplifier, I2S microphone, DFPlayer Mini MP3 module, push button, LED with resistor, micro servo, speaker. About 60 common modules have realistic 3D models, including: ultrasonic and laser distance sensors, PIR and radar motion sensors, temperature, humidity and pressure sensors, soil, water, gas, light, sound and line sensors, motion sensors (MPU6050), GPS, RFID readers, keypads, joysticks, rotary encoders, touch buttons, load cells (HX711), current sensors, clocks, SD card readers, Bluetooth and LoRa radios, screens (OLED, LCD, TFT, e-paper, 7-segment, LED matrix), relays, buzzers, motor and stepper drivers (L298N, TB6612FNG, DRV8833, A4988, ULN2003), servo drivers (PCA9685), MOSFET switches, buck converters, and addressable LED strips and rings. Other single-row plug-in modules are drawn as a labelled board.
 - Any other part: boards, motors, pumps, fans and battery packs are described by their pins and what each pin does, and the checker applies the same safety rules to them.
 - Install designs: a toy on a stand (1 to 3 servos and a speaker in the body, electronics in a base box), or everything on board for things that move (robot cars and rovers: motors and battery on the floor, the board and breadboard on a deck).
 - Sound: the toy repeats what it hears, plays its own sound, or repeats you and then makes its own sound, as asked. It starts from a push button or a PIR motion sensor. The preview has eight synthesized calls (bark, meow, squawk, chirp, growl, roar, quack, beep) and speech.
