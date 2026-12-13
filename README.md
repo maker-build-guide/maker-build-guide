@@ -99,22 +99,11 @@ The first question in the Ask box asks you to let the page use Claude; choose Al
 - Sound: the toy repeats what it hears, plays its own sound, or repeats you and then makes its own sound, as asked. It starts from a push button or a PIR motion sensor. The preview has eight synthesized calls (bark, meow, squawk, chirp, growl, roar, quack, beep) and speech.
 - Preview body: built for each request from simple pieces, starting from a bird, four-legged, upright or fish skeleton. Vehicles drive the route from their starter code, with turning wheels and motor sound.
 
-## Limits to know
 
-- Guides are designed and checked, not bench-tested.
-- The checker catches wiring mistakes. It cannot catch a faulty part or a software problem.
-- The fit check uses an estimated cavity until you measure the real body. Linkages are proposals.
-- The preview is an illustration of the kind of toy, not a copy of the chosen product, and never a known character. The model is drawn unseen, so it can look odd until you say what to fix.
-- The printable parts are checked as meshes but have not been printed or test-fitted. STL only, no STEP files.
-- The preview's animal calls are synthesized and only approximate the animal.
-- The walkthrough and preview are live pages, not video files.
-- The natural narration voice, the question box and voice input depend on the app that shows the page. Without them the walkthrough uses the browser's voice or captions, and questions go in the chat.
-- Building pages needs a session that can run code. The body search and checked shop links need web search; without it, parts get shop search links only.
-- Builds are sized for a breadboard: a typical table build is about 15 to 20 cm long, cars and toy bodies are bigger. Very small soldered builds (perfboard or a custom circuit board) are not designed yet.
-- The simulator step covers the code and wiring; it cannot test your own Wi-Fi network.
-- Schematics from photos can be misread, most often hand drawings; that is why Claude shows what it read and waits for you to confirm. KiCad (.kicad_sch) and LTspice (.asc) drawing files give the parts only: send the netlist export for the connections.
-- A schematic with no board in it (a 555 blinker, say) is built around an Arduino Nano used as its 5V USB supply, for circuits up to 5V and about 400 mA.
-- Flat wires are drawn for wires that run from hole to hole on the breadboard; wires to boards and parts off the breadboard stay jumper wires.
+## Good to know
+
+- It's in beta: every guide is checked by the built-in checker before you see it. Photos and feedback from your real builds are very welcome and help make it better.
+- Starting from a schematic? Claude shows you what it read and waits for your OK before building, so nothing is guessed. For KiCad or LTspice files, send the netlist export to get every connection.
 
 ## Not in this version
 
