@@ -36,7 +36,7 @@ A good AI chat can describe a project, but it gives you text, and nothing checks
 
 ## Install
 
-- **Claude app:** download `maker-build-guide.plugin` from the latest [Release](../../releases) and add it to Claude as a plugin.
+- **Claude on the web (claude.ai) or Claude Desktop:** [download maker-build-guide.plugin](https://github.com/maker-build-guide/maker-build-guide/releases/latest/download/maker-build-guide.plugin) (one tap starts the download). In Claude, open **Customize**, go to **Plugins** and upload the file. Keep code execution and web search turned on in Settings, since the plugin uses them to build your page and find parts.
 - **Claude Code:** run these two commands in Claude Code:
 
 ```
