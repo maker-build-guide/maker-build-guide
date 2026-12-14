@@ -620,7 +620,7 @@ __SPEC__
     return ''; }
   function holesText(ends, ws){ var out = []; ends.forEach(function(pr, i){ var a = holeOf(pr[0]), b = holeOf(pr[1]), w = (ws || [])[i] || {}; if(a || b) out.push((a || (w.from ? describe(w.from) : 'the part')) + ' to ' + (b || (w.to ? describe(w.to) : 'the part'))); });
     return out.length ? ' Holes: ' + out.join('; ') + '.' : ''; }
-  var PLACED = {};
+  var PLACED = {}, PINTIP = 0;
   function placeText(wires){ var out = [];
     (wires || []).forEach(function(w){ [w.from, w.to].forEach(function(e){ if(!e || !e.part || PLACED[e.part]) return; var o = parts[e.part]; if(!o) return;
       var bb = Object.keys(o.pins).filter(function(n){ return o.pins[n].kind === 'bb'; }); if(!bb.length) return; PLACED[e.part] = 1; var c = o.col, t = o.type;
@@ -632,7 +632,7 @@ __SPEC__
         var q0 = o.pins[bb[0]], lr = Math.max(0, Math.min(4, (q0.first || 1) - 1)), rf = 'edcba'[o.legs ? o.legs[0] : lr], rn = 'fghij'[o.legs ? o.legs[1] : lr];   // the legs sit one row in from the first free hole
         var where = (far.length ? 'row ' + rf + ', ' + span(far) : '') + (far.length && near.length ? ', and row ' + rn + ', ' : near.length ? 'row ' + rn + ', ' : '') + (near.length ? span(near) : '');
         var p1 = (o.spec.pins && o.spec.pins[0]) || (t === 'dfplayer' ? 'VCC (pin 1)' : '');
-        out.push('First press the ' + o.label + ' in: its pins go in ' + where + (far.length && near.length ? ', across the centre gap' : '') + (p1 ? ', with ' + p1 + ' at column ' + c : '') + '.'); }
+        out.push('First press the ' + o.label + ' in: its pins go in ' + where + (far.length && near.length ? ', across the centre gap' : '') + (p1 ? ', with ' + p1 + ' at column ' + c : '') + '.' + (PINTIP ? '' : (PINTIP = 1, ' Boards from other brands can order their pins differently: if yours does, go by the pin names printed on the board, not the hole numbers.'))); }
     }); });
     return out.length ? out.join(' ') + ' ' : ''; }
   var S = (SPEC.steps||[]).map(function(s){
