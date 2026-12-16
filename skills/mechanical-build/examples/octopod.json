@@ -1,0 +1,5 @@
+{"kind":"custom","title":"Eight-legged walker: mechanics","servo":"mg90s","stands":"legs","bed_mm":220,"plate":{"w_mm":90,"l_mm":200},"payload_g":180,
+ "chains":[{"at":[-28,84],"parts":[{"type":"bracket","range":[-18,18]},{"type":"link","len_mm":60,"range":[-18,18]}]},{"at":[28,84],"parts":[{"type":"bracket","range":[-18,18]},{"type":"link","len_mm":60,"range":[-18,18]}]},
+ {"at":[-30,28],"parts":[{"type":"bracket","range":[-18,18]},{"type":"link","len_mm":60,"range":[-18,18]}]},{"at":[30,28],"parts":[{"type":"bracket","range":[-18,18]},{"type":"link","len_mm":60,"range":[-18,18]}]},
+ {"at":[-30,-28],"parts":[{"type":"bracket","range":[-18,18]},{"type":"link","len_mm":60,"range":[-18,18]}]},{"at":[30,-28],"parts":[{"type":"bracket","range":[-18,18]},{"type":"link","len_mm":60,"range":[-18,18]}]},
+ {"at":[-28,-84],"parts":[{"type":"bracket","range":[-18,18]},{"type":"link","len_mm":60,"range":[-18,18]}]},{"at":[28,-84],"parts":[{"type":"bracket","range":[-18,18]},{"type":"link","len_mm":60,"range":[-18,18]}]}]}

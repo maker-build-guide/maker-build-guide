@@ -1,0 +1,1 @@
+{"title": "Talking parrot: beak and wing joints", "kind": "joint", "servo": "sg90", "mount": "rod", "shaft": "across", "rod_mm": 6, "count": 3, "link_mm": [60, 100, 100], "payload_g": 15, "bed_mm": 180, "clearance_mm": 0.3, "material": "PETG"}

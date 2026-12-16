@@ -6,7 +6,7 @@ The spec is one JSON object. `scripts/build_guide.py` checks it and writes it in
 
 | Field | Required | Meaning |
 |---|---|---|
-| `board` | no | The board: `"pi-zero-2w"` (Raspberry Pi Zero 2 W, the default), `"esp32-devkit"` (ESP32 DevKit V1, DOIT, 30 pins), `"arduino-nano"`, `"arduino-uno"` (Uno R3), `"arduino-uno-r4"` (UNO R4 WiFi; the R4 Minima has the same sockets), `"esp32-s3"` (ESP32-S3 DevKitC-1 and its 44-pin copies), `"xiao-esp32c3"` (Seeed Studio XIAO ESP32C3) or `"pico-w"` (Raspberry Pi Pico W or Pico 2 W; the plain Pico and Pico 2 have the same pins). Any other value is refused. |
+| `board` | no | The board: `"pi-zero-2w"` (Raspberry Pi Zero 2 W, the default), `"esp32-devkit"` (ESP32 DevKit V1, DOIT, 30 pins), `"arduino-nano"`, `"arduino-uno"` (Uno R3), `"arduino-uno-r4"` (UNO R4 WiFi; the R4 Minima has the same sockets), `"esp32-s3"` (ESP32-S3 DevKitC-1 and its 44-pin copies), `"xiao-esp32c3"` (Seeed Studio XIAO ESP32C3), `"lolin-s2-mini"` (LOLIN / Wemos S2 Mini, ESP32-S2), `"nano-shield"` (an Arduino Nano on a Nano I/O shield, XD-212 style; see parts-library.md) or `"pico-w"` (Raspberry Pi Pico W or Pico 2 W; the plain Pico and Pico 2 have the same pins). Any other value is refused. |
 | `wifi` | no | `true` when the ESP32 sketch uses Wi-Fi. Then an analogue sensor on an ADC2 pin is an error (ADC2 stops while Wi-Fi is on). |
 | `title` | yes | Page title, for example "Talking parrot: wiring guide". |
 | `goal` | yes | The person's goal in their own words. Shown under the title. |
@@ -15,6 +15,7 @@ The spec is one JSON object. `scripts/build_guide.py` checks it and writes it in
 | `edits` | no | Lines telling the person what to change in the code before uploading, such as "Put your Wi-Fi name and password in WIFI_NAME and WIFI_PASS.". The Code tab also finds lines like `"YOUR_WIFI"` by itself. |
 | `works_when` | no | One or two sentences on what the person sees when the code works, such as "The car drives forward and turns away when your hand is 20 cm in front of the sensor." The Code tab's last check uses it (else `code_intro`). |
 | `tune` | no | Steps for adjusting the build after it runs, one sentence each, such as "Hold the sensor in the air and note the Soil number, then in a glass of water; set DRY halfway between them and upload again." Each becomes a Fine-tune step at the end of the Code tab. |
+| `board_usb` | no | The board's USB socket when the one you list differs from the board's usual one, such as `"micro-USB"` for a Nano copy with a Micro-USB socket. The Code tab names it for the cable. |
 | `upload_power` | no | What to switch off or unplug while uploading, as a phrase, such as "unplug the pump's 5V USB adapter". Without it the Code tab says it from the parts (battery, motors, pump). |
 | `run_power` | no | How to power the build to run it, as full sentences, such as "Plug the Nano's cable into the power bank, then switch the AA battery pack on." |
 | `difficulty` | no | Overrides the Easy, Medium or Hard label on the build page: `{"level": "Medium", "why": ["reason", "reason"]}`. Without it the label is worked out from the board, sound parts, toy body, wire count, soldering and Wi-Fi. |
@@ -85,7 +86,7 @@ Endpoints:
 | `{"board": "D25"}` | A board pin by the label printed on the board, on every board. Pi: a physical number as text (`"11"`), `"GPIO17"`, `"GND"`, `"3V3"` or `"5V"` (becomes `{"pi": n}`). ESP32: `"D23"` or `"GPIO23"`, `"TX2"`, `"VP"`, `"3V3"`, `"GND"`, `"VIN"`, `"EN"`. Nano: `"D2"` to `"D13"`, `"A0"` to `"A7"`, `"5V"`, `"3V3"`, `"VIN"`, `"GND"`, `"RST"`, `"RX0"`, `"TX1"`. Uno: the same names, plus `"SDA"`, `"SCL"`, `"IOREF"`. `"GND"` picks the next ground pin with room. On the ESP32 or Nano the wire lands in the free hole beside the pin, in the same column; on the Uno in its header socket. `{"pi": n}` on another board is refused. |
 | `{"part": "amp", "pin": "BCLK"}` | A pin of a placed part. On the breadboard the wire lands in the same column as the pin. |
 | `{"rail": "3.3V"}` | The 3.3V rail (top of the board). |
-| `{"rail": "5V"}` | The 5V rail (bottom of the board). |
+| `{"rail": "5V"}` | The 5V rail (bottom of the board). Fed by the board's 5V pin, or (ESP32, Pico and Arduino boards) by a 5V supply part such as a 5V 3A buck converter, when many servos need more than USB gives; the board then takes its own power from the rail through its VIN, 5V or VBUS pin. |
 | `{"rail": "GND"}` | A ground rail. Add `"side": "top"` or `"bottom"` when the other end is a Pi pin or a servo. From a part pin it picks the nearer rail. |
 
 A second wire to the same part pin lands one hole further along the same column, which is how a signal is shared between two parts (see the bit clock in the example).

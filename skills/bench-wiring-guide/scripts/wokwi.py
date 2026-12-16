@@ -20,6 +20,9 @@ BW = {'arduino-uno': 300, 'arduino-nano': 260, 'pico-w': 140, 'esp32-devkit': 16
 def board_pin(bid, name):
     n = str(name).strip()
     u = n.upper()
+    if bid == 'nano-shield':                 # the shield's rows are the Nano's own pins, its V pins its 5V
+        bid = 'arduino-nano'
+        u = '5V' if u.startswith('5V') else u
     if u in ('GND', 'G', '-') or u.startswith('GND'):
         return 'GND' if bid == 'xiao-esp32c3' else 'GND.1'
     if bid in ('arduino-uno', 'arduino-nano'):
@@ -127,9 +130,9 @@ def part_map(q):
 def diagram(spec, groups, parts):
     """Return {'board', 'url', 'diagram', 'left_out'} or None when the board is not in the simulator."""
     bid = spec.get('board')
-    if bid not in BOARDS:
+    if bid not in BOARDS and bid != 'nano-shield':
         return None
-    btype, path = BOARDS[bid]
+    btype, path = BOARDS['arduino-nano' if bid == 'nano-shield' else bid]
     out = {'version': 1, 'author': 'maker-build-guide', 'editor': 'wokwi',
            'parts': [{'type': btype, 'id': 'mcu', 'top': 0, 'left': 0, 'attrs': {}}], 'connections': []}
     mapped, left, stand, unm = {}, [], [], []

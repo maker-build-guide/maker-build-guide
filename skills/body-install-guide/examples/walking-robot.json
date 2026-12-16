@@ -2,21 +2,23 @@
  "title": "Four-legged walking robot: install guide",
  "goal": "A four-legged robot that walks forward and turns.",
  "body": {
-  "name": "walking robot body: printed or acrylic box 130 x 180 x 40 mm with 4 hip brackets",
+  "name": "the printed walker frame from the Mechanics tab (base plate, legs and deck)",
   "cavity_mm": [
    130,
    180,
    38
   ],
   "measured": false,
-  "word": "body",
+  "word": "frame",
   "floor_y": 62,
   "deck_y": 106,
   "deck_on_top": true,
-  "why": "Holds the battery inside and carries the deck on its back.",
-  "deck_note": "Screw four short standoffs to the top of the body and fix the deck plate on them, with the servo leads coming up through the slot.",
-  "base_note": "Set the body on a box so the legs can hang freely, front away from you.",
-  "first_run": "Hold the robot just above the table and run the code: check each leg swings the same way. Then set it down on a non-slip mat and run it again."
+  "why": "The printed frame carries the eight leg servos, and its deck carries the electronics.",
+  "deck_note": "Build the frame first, as far as \"Add the standoffs and the deck\" in the Mechanics tab: the printed deck then sits on four M3 standoffs above the base plate, with the servo leads coming up through its middle hole.",
+  "base_note": "Set the finished frame on a small box so the legs hang freely, front away from you.",
+  "first_run": "Hold the robot just above the table and run the code: check each leg swings the same way. Then set it down on a non-slip mat and run it again.",
+  "printed_frame": true,
+  "deck_turn": 0
  },
  "circuit_file": "../../bench-wiring-guide/examples/walking-robot.json",
  "placement": {
@@ -30,7 +32,7 @@
    "rz": -90,
    "outside": true,
    "name": "front left hip",
-   "note": "Screw the servo into the front left hip bracket so its shaft is the hip joint, then press the thigh onto its horn pointing straight down (servo at 90 degrees)."
+   "note": "This servo is already in the frame: it is the front left hip, fitted in the Mechanics tab. Find its lead by the name you wrote on its plug and bring it up to the deck, with a loose loop where it crosses a joint."
   },
   "knee_fl": {
    "at": [
@@ -42,7 +44,7 @@
    "rz": -90,
    "outside": true,
    "name": "front left knee",
-   "note": "Screw the knee servo to the bottom of the front left thigh so its shaft is the knee, then press the lower leg onto its horn pointing straight down."
+   "note": "This servo is already in the frame: it is the front left knee, fitted in the Mechanics tab. Find its lead by the name you wrote on its plug and bring it up to the deck, with a loose loop where it crosses a joint."
   },
   "hip_fr": {
    "at": [
@@ -53,7 +55,7 @@
    "rz": -90,
    "outside": true,
    "name": "front right hip",
-   "note": "Screw the servo into the front right hip bracket so its shaft is the hip joint, then press the thigh onto its horn pointing straight down (servo at 90 degrees)."
+   "note": "This servo is already in the frame: it is the front right hip, fitted in the Mechanics tab. Find its lead by the name you wrote on its plug and bring it up to the deck, with a loose loop where it crosses a joint."
   },
   "knee_fr": {
    "at": [
@@ -64,7 +66,7 @@
    "rz": -90,
    "outside": true,
    "name": "front right knee",
-   "note": "Screw the knee servo to the bottom of the front right thigh so its shaft is the knee, then press the lower leg onto its horn pointing straight down."
+   "note": "This servo is already in the frame: it is the front right knee, fitted in the Mechanics tab. Find its lead by the name you wrote on its plug and bring it up to the deck, with a loose loop where it crosses a joint."
   },
   "hip_bl": {
    "at": [
@@ -76,7 +78,7 @@
    "rz": -90,
    "outside": true,
    "name": "back left hip",
-   "note": "Screw the servo into the back left hip bracket so its shaft is the hip joint, then press the thigh onto its horn pointing straight down (servo at 90 degrees)."
+   "note": "This servo is already in the frame: it is the back left hip, fitted in the Mechanics tab. Find its lead by the name you wrote on its plug and bring it up to the deck, with a loose loop where it crosses a joint."
   },
   "knee_bl": {
    "at": [
@@ -88,7 +90,7 @@
    "rz": -90,
    "outside": true,
    "name": "back left knee",
-   "note": "Screw the knee servo to the bottom of the back left thigh so its shaft is the knee, then press the lower leg onto its horn pointing straight down."
+   "note": "This servo is already in the frame: it is the back left knee, fitted in the Mechanics tab. Find its lead by the name you wrote on its plug and bring it up to the deck, with a loose loop where it crosses a joint."
   },
   "hip_br": {
    "at": [
@@ -99,7 +101,7 @@
    "rz": -90,
    "outside": true,
    "name": "back right hip",
-   "note": "Screw the servo into the back right hip bracket so its shaft is the hip joint, then press the thigh onto its horn pointing straight down (servo at 90 degrees)."
+   "note": "This servo is already in the frame: it is the back right hip, fitted in the Mechanics tab. Find its lead by the name you wrote on its plug and bring it up to the deck, with a loose loop where it crosses a joint."
   },
   "knee_br": {
    "at": [
@@ -110,16 +112,20 @@
    "rz": -90,
    "outside": true,
    "name": "back right knee",
-   "note": "Screw the knee servo to the bottom of the back right thigh so its shaft is the knee, then press the lower leg onto its horn pointing straight down."
+   "note": "This servo is already in the frame: it is the back right knee, fitted in the Mechanics tab. Find its lead by the name you wrote on its plug and bring it up to the deck, with a loose loop where it crosses a joint."
   },
   "batt": {
    "at": [
     0,
-    62,
-    -5
+    77,
+    74
    ],
-   "name": "inside the body",
-   "note": "Strap the battery pack in the middle of the body floor with hook-and-loop, its plug toward the back so you can reach it."
+   "on_deck": [
+    0,
+    74
+   ],
+   "name": "rear of the deck",
+   "note": "Stand the battery pack on its long edge across the rear of the printed deck and strap it down with two cable ties through the deck's two rear slots, its plug toward the middle."
   },
   "ubec": {
    "at": [

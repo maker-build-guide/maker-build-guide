@@ -176,6 +176,7 @@ svg.sch{width:100%;height:auto;color:var(--ink)}svg.sch text{font:11px Inter,sys
 </div>
 <div class="bar"><div class="in">
   <button id="play" class="btn primary" type="button">Play with sound</button>
+  <button id="pause" class="btn" type="button" hidden>Pause</button>
   <button class="btn helpbtn" type="button" data-help aria-label="Ask Claude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.4M12 16.6v.1"/></svg><span>Ask</span></button>
 </div></div>
 
@@ -202,7 +203,7 @@ svg.sch{width:100%;height:auto;color:var(--ink)}svg.sch text{font:11px Inter,sys
           <button id="asksend" class="btn primary" type="button">Ask</button>
         </div>
         <div class="askbtns">
-          <label id="guidecam" class="bigbtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo<input type="file" id="guidefile" accept="image/*" capture="environment"></label>
+          <label id="guidecam" class="bigbtn" title="Take a photo or choose one from your gallery or files" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo<input type="file" id="guidefile" accept="image/*"></label>
           <button id="guidemic" class="bigbtn" type="button" hidden>Speak</button>
           <label id="askphoto" hidden><input type="file" id="askfile" accept="image/*"></label>
           <button id="askmic" type="button" hidden>Speak</button>
@@ -232,7 +233,10 @@ __SPEC__
   var stage = el('stage'), cap = el('cap'), playBtn = el('play');
   var SPEC; try{ SPEC = JSON.parse(el('spec').textContent); }catch(e){ SPEC = {}; }
   // the build's board: a Raspberry Pi (the default), an ESP32 DevKit V1, an Arduino Nano or an Arduino Uno
-  var BRD = ({'esp32-devkit':{short:'ESP32', name:'ESP32', the:'the ESP32'}, 'arduino-nano':{short:'Nano', name:'Arduino Nano', the:'the Nano'}, 'arduino-uno':{short:'Uno', name:'Arduino Uno', the:'the Uno'}})[SPEC.board] || null;
+  var BRD = ({'esp32-devkit':{short:'ESP32', name:'ESP32', the:'the ESP32'}, 'arduino-nano':{short:'Nano', name:'Arduino Nano', the:'the Nano'}, 'nano-shield':{short:'Nano', name:'Arduino Nano on a Nano I/O shield', the:'the Nano'}, 'arduino-uno':{short:'Uno', name:'Arduino Uno', the:'the Uno'},
+              'arduino-uno-r4':{short:'Uno R4', name:'Arduino UNO R4 WiFi', the:'the Uno R4'}, 'esp32-s3':{short:'ESP32-S3', name:'ESP32-S3 DevKitC-1', the:'the ESP32-S3'},
+              'xiao-esp32c3':{short:'XIAO', name:'Seeed Studio XIAO ESP32C3', the:'the XIAO'}, 'pico-w':{short:'Pico', name:'Raspberry Pi Pico W or Pico 2 W', the:'the Pico'},
+              'lolin-s2-mini':{short:'S2 Mini', name:'LOLIN S2 Mini (ESP32-S2)', the:'the S2 Mini'}})[SPEC.board] || null;
   var MV = SPEC.moves || {}, MOVES = {beak: !!(MV.mouth || MV.beak), wings: !!(MV.limbs || MV.wings)}, WHO = SPEC.creature || 'Toy', SAID = SPEC.says || 'Hello! Hello!';
   var SND = SPEC.sound || {}, MODE = SND.mode || 'speech', CALL = SND.call || 'none', TIMES = Math.max(1, Math.min(4, SND.times || 2)), REPEATS = (SPEC.repeats_voice !== false) && MODE !== 'animal';
   var MOUTH = SPEC.mouth_word || 'mouth', LIMBS = SPEC.limb_word || 'limbs', MODEL = SPEC.model || {parts:[], joints:[]};
@@ -463,7 +467,7 @@ __SPEC__
     + 'When a photo is attached, the viewer is building this for real and wants it checked. When a question starts \"This is my <part>. Does it match the guide?\", begin the answer with exactly one of: \"It matches the guide.\" (pin names and order, wire colours and size all agree), \"It differs from the guide.\" (then explain and give the update message), or \"Not checked:\" (the photo is unclear, the labels cannot be read, or it shows a different part; say what photo to take). A question starting \"Guided check:\" is one item of a step-by-step check of the real build: answer only about that item, begin with \"It matches the guide.\", \"It differs from the guide.\" or \"Not checked:\" as above, keep it to a few sentences, and do NOT give an update message for a single item (the final summary does that once). If one detail you need cannot be seen (a blurry label, a hidden wire colour), ask ONE short question that can be answered yes/no or in a few words, ending with a question mark, instead of a verdict; after the reply give the verdict. When the question is \"Guided check finished\", write the final summary from the results given: start with \"All good.\" if nothing differs; otherwise list each difference in one short line; for differences that change only small things (a wire colour, a screw, how a part is mounted) end with a CHANGE: line for each; for anything that changes wiring, pin order, a size that affects the fit, a voltage or a part, give ONE message starting \"Please update my build:\" that covers all of them together, naming each part by the exact model printed on it, its board colour and its pins in order; mention skipped parts use the standard version. If a photo shows a module, sensor or servo whose printed pin names, pin order or wire colours differ from this guide, say so plainly first (this can mean wrong wiring), list the pins exactly as printed, and give the person a message to paste starting \"Please update my build:\" that names the part by the exact model printed on it (for example HC-SR04 or L298N), its board colour, and its pins in order. A MARKED PHOTO note means the viewer drew red circles, lines or tap rings on their photo to point at what they mean, so answer about the marked parts first and refer to photos by number when there are several. Compare the photo with the guide data and the step the viewer is on. Say what looks right, what looks wrong and how to fix it, and what you cannot tell from this photo. Do not guess at a pin or hole you cannot see clearly: ask for another photo and say exactly which view you need, such as straight down over the Pi header, a close-up of one part, or a side view. Tell them to unplug power before moving any wire. If the photo does not show this build, say so. '
     + 'Do not give advice on mains voltage or bare lithium cells: say to use a certified ready-made product. Guide data (JSON): ';
   if(BRD) RULES = RULES.replace('Use physical pin numbers.', 'Use the pin names printed on the board, such as D5, A0 or GND.').replace('straight down over the Pi header', 'straight down over the ' + BRD.short + ' and its pins').replace('(a different GPIO pin,', '(a different pin,')
-    .replace('Do not give advice on mains voltage', 'The ' + BRD.short + ' is programmed from the Arduino IDE: plug it in by USB, pick its board and port under Tools, click Upload' + (SPEC.board === 'esp32-devkit' ? '; if the upload stops at "Connecting...", hold the BOOT button' : '') + '. Do not give advice on mains voltage');
+    .replace('Do not give advice on mains voltage', 'The ' + BRD.short + ' is programmed from the Arduino IDE: plug it in by USB, pick its board and port under Tools, click Upload' + ((SPEC.board === 'esp32-devkit' || SPEC.board === 'esp32-s3') ? '; if the upload stops at "Connecting...", hold the BOOT button' : SPEC.board === 'lolin-s2-mini' ? '; the first time, or if no port shows, hold the 0 button, press and let go of RST, let go of 0, then upload and press RST' : SPEC.board === 'pico-w' ? '; the first time, hold BOOTSEL while plugging it in' : '') + '. Do not give advice on mains voltage');
   makeAssist(function(){ return RULES + JSON.stringify({page:'finished build preview (an animated illustration, not a build guide)', title:SPEC.title, body_note:SPEC.body_note, moves:MOVES, says:SAID, about:SPEC.about||''}); });
   makeHandoff(function(){
     var BW = BRD ? BRD.name : 'Raspberry Pi';
@@ -476,6 +480,8 @@ __SPEC__
 
   // ---------- Timeline (seconds from Play) ----------
   var T = {listen:0.6, wings:2.6, hello1:3.5, hello2:4.6, squawk:6.0, end:7.6};
+  (function(){ var ls = +SPEC.listen_s; if(ls > 0 && ls < 30){ var sh = ls - 2.0; ['wings','hello1','hello2','squawk','end'].forEach(function(k){ T[k] += sh; }); } })();   // as long as the code records
+  var SQL = SPEC.squawk_lifts == null ? 2 : Math.max(0, Math.min(2, +SPEC.squawk_lifts || 0));      // how many times the code lifts the limbs with the end call
   var HELLO = [[0,0],[0.06,0.8],[0.24,0.7],[0.30,0.25],[0.38,0.95],[0.60,0.7],[0.80,0]];
   function key(k,t){ if(t<=k[0][0]||t>=k[k.length-1][0]) return 0; for(var i=1;i<k.length;i++){ if(t<=k[i][0]){ var a=k[i-1], b=k[i]; return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]); } } return 0; }
   function bump(t,a,b){ if(t<a||t>b) return 0; return Math.sin(Math.PI*(t-a)/(b-a)); }
@@ -677,7 +683,20 @@ __SPEC__
       try{ if(ctx){ endSound(ctx.currentTime+0.4); } }catch(e){} }
     try{ CAP.tts.speak(SAID, {rate:1.1}).then(done, done); }catch(e){ done(); }
   }
+  // Pause holds the picture and the sound where they are; Play carries on from there
+  var paused = false, pausedAt = 0, pauseBtn = el('pause'), EMBED = false; try{ EMBED = /embed/.test(String(window.location.hash || '')); }catch(e){}
+  if(EMBED) document.body.classList.add('embed');
+  function setPaused(on){ on = !!on && playing; if(on === paused) return; paused = on;
+    if(on){ pausedAt = performance.now(); try{ if(ctx && ctx.suspend) ctx.suspend(); }catch(e){} try{ if(window.speechSynthesis) window.speechSynthesis.pause(); }catch(e){} }
+    else { window.__mbgShift = (window.__mbgShift || 0) + (performance.now() - pausedAt); startAt += performance.now() - pausedAt; try{ if(ctx && ctx.resume) ctx.resume(); }catch(e){} try{ if(window.speechSynthesis) window.speechSynthesis.resume(); }catch(e){} }
+    pauseBtn.textContent = paused ? 'Carry on' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(paused)); }
+  pauseBtn.addEventListener('click', function(){ setPaused(!paused); });
+  window.addEventListener('message', function(e){ var d = e.data; if(!d || d.mbg !== 'player' || e.source !== window.parent) return;
+    if(d.play === false) setPaused(true); else if(d.play === true){ if(paused) setPaused(false); else if(!playing) playBtn.click(); } });
+  if(EMBED) setTimeout(function(){ if(!playing) playBtn.click(); }, 900);      // the small player in a guide starts by itself
   playBtn.addEventListener('click', function(){
+    if(paused){ paused = false; pauseBtn.textContent = 'Pause'; pauseBtn.setAttribute('aria-pressed', 'false'); try{ if(ctx && ctx.resume) ctx.resume(); }catch(e){} }
+    pauseBtn.hidden = false;
     runId++; try{ if(CAP.tts) CAP.tts.stop(); }catch(e){} try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
     setTimeline(); soundOk = startSound(); playing = true; startAt = performance.now() + 60; lastCap = -1; playBtn.textContent = 'Play again';
   });
@@ -694,7 +713,7 @@ __SPEC__
     var renderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     renderer.outputEncoding = THREE.sRGBEncoding;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     stage.insertBefore(renderer.domElement, stage.firstChild);
     var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34,1,1,5000);
@@ -755,7 +774,10 @@ __SPEC__
       if(MODEL.stand === 'wall'){   // a painted wall behind the build, which hangs on it
         var wl = new THREE.Mesh(new THREE.BoxGeometry(900,700,10), new THREE.MeshStandardMaterial({color:0xe9e4da,roughness:0.9}));
         wl.position.set(0,150,(MODEL.wall_z||0)-5); wl.receiveShadow = true; scene.add(wl); return; }
-      var m = new THREE.Mesh(new THREE.BoxGeometry(900,10,700), new THREE.MeshStandardMaterial({map:t,roughness:0.55}));
+      // a build that drives or walks gets a floor big enough for its whole route and anything placed on it (a wall to stop at)
+      var big = MODEL.stand === 'ground', FW = big ? 2600 : 900, FD = big ? 2600 : 700;
+      if(big){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(FW/900, FD/700); }
+      var m = new THREE.Mesh(new THREE.BoxGeometry(FW,10,FD), new THREE.MeshStandardMaterial({map:t,roughness:0.78}));
       m.position.set(0,-5,0); m.receiveShadow = true; scene.add(m);
     })();
 
@@ -887,7 +909,8 @@ __SPEC__
       if(q.skin && !MODEL.ghost){ m = new THREE.Group(); }   // a decorative body (fur, feathers, plush) is never drawn: it could only look like a cartoon
       else if(q.skin){   // mechanism view: the body as a faint see-through outline, so the moving beak, head or wings show without pretending to be the real toy
         var gg = q.shape === 'box' ? roundBox(sz[0],sz[1],sz[2]) : q.shape === 'cylinder' ? new THREE.CylinderGeometry(0.5,0.5,1,40) : q.shape === 'cone' ? new THREE.ConeGeometry(0.5,1,36) : new THREE.SphereGeometry(0.5,40,24);
-        m = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({color:0xaeb8cc, roughness:0.6, transparent:true, opacity:0.3, depthWrite:false}));
+        var mv = (MODEL.joints||[]).some(function(j){ return j.part === q.id; });      // the parts a servo moves stand out from the outline of the rest
+        m = new THREE.Mesh(gg, new THREE.MeshStandardMaterial(mv ? {color:0x3f6fe0, roughness:0.5, transparent:true, opacity:0.78} : {color:0x8f9ab0, roughness:0.6, transparent:true, opacity:0.3, depthWrite:false}));
         m.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg, 30), new THREE.LineBasicMaterial({color:0x56627c, transparent:true, opacity:0.6})));
         if(q.shape !== 'box') m.scale.set(sz[0],sz[1],sz[2]); }
       else if(lm){ m = lm; }   // the real part, already at its size
@@ -933,15 +956,21 @@ __SPEC__
     root.updateMatrixWorld(true); var ONLEFT = {};
     Object.keys(NODE).forEach(function(id){ var wx = root.worldToLocal(new THREE.Vector3().setFromMatrixPosition(NODE[id].g.matrixWorld)).x;
       ONLEFT[id] = Math.abs(wx) > 1 ? wx > 0 : id.slice(-2) === '_r'; });
+    // the distance between the left and right wheels: a spin turn's speed comes from it, so the wheels roll without skidding
+    var TRACK = (function(){ var xs = []; Object.keys(NODE).forEach(function(id){ if(!(NODE[id].j || []).some(function(jt){ return jt.role === 'wheel' || jt.drive === 'spin'; })) return;
+      xs.push(root.worldToLocal(new THREE.Vector3().setFromMatrixPosition(NODE[id].g.matrixWorld)).x); });
+      return xs.length >= 2 ? Math.max(60, Math.max.apply(null, xs) - Math.min.apply(null, xs)) : (DRV.track_mm || 150); })();
     var car = {x:0, z:0, h:0}, spinA = {}, lastNow = 0, CUR = {}, LASTCUR = {}, gaitPh = 0, bob = 0;
+    window.__previewCar = function(){ return {x: car.x, z: car.z, h: car.h, track: typeof TRACK === 'number' ? TRACK : null, spin: JSON.parse(JSON.stringify(spinA))}; };      // for tests
     // trot for four legs (diagonal pairs together); tripod for six (front-left, middle-right, back-left together)
     var LEGPH = {fl:0, br:0, fr:Math.PI, bl:Math.PI};
     if((MODEL.joints||[]).some(function(j){ return j.leg === 'ml' || j.leg === 'mr'; })) LEGPH = {fl:0, mr:0, bl:0, fr:Math.PI, ml:Math.PI, br:Math.PI};
     var HEIGHT = Math.max(120, Math.min(420, (MODEL.height||topY||240)));
 
     // ---------- Camera ----------
-    var framed = false;
-    if(MODEL.ghost){ var gn = document.createElement('div'); gn.className = 'hint'; gn.style.cssText = 'top:12px;bottom:auto;max-width:58%;white-space:normal;line-height:1.35'; gn.textContent = 'See-through outline: it only shows what moves. Your real toy is the one you bought.'; stage.appendChild(gn); }
+    var framed = false, FOLLOW = new THREE.Vector3(0, 0, PZ/3);      // the view keeps the framing it started with (the car and the wall) as it follows the car
+    if(MODEL.ghost){ var gn = document.createElement('div'); gn.className = 'hint'; gn.style.cssText = 'top:auto;bottom:12px;max-width:calc(100% - 80px);white-space:normal;line-height:1.35'; gn.textContent = 'See-through outline: it only shows what moves. Your real toy is the one you bought.';
+      [].forEach.call(stage.querySelectorAll('.hint'), function(h){ h.classList.add('gone'); }); stage.appendChild(gn); setTimeout(function(){ gn.classList.add('gone'); }, 9000); }      // bottom left, clear of the buttons at the top; it fades, and the (i) panel keeps saying it
     // The way the build's screen (or display) faces, so the first view shows what the person will read on it
     // The piece a screen sits on (the smallest other piece around it): its centre tells which way the screen faces outward
     function hostCentre(sm, fallback){ var c = new THREE.Vector3().setFromMatrixPosition(sm.matrixWorld), best = null, bv = Infinity;
@@ -959,7 +988,7 @@ __SPEC__
       var TOPY = BARY + HEIGHT, MID = TOPY/2 + 10, vf=Math.tan(cam.fov*Math.PI/360), hf=vf*(w/h), d=Math.min(Math.max((TOPY/2+50)/vf,150/hf),1600);
       if(!framed){
         // Fit the whole build (every body, side by side or in a row), looking across its longest side and a little from above, so nothing hides behind anything else
-        var bb = null; try{ root.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(root); }catch(e){ bb = null; }
+        var bb = null; try{ root.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(root); if(world.children.length){ world.updateMatrixWorld(true); bb.union(new THREE.Box3().setFromObject(world)); } }catch(e){ bb = null; }   // and what stands on the floor with it (the wall it stops at)
         if(bb && !bb.isEmpty() && isFinite(bb.min.x)){
           var bc = new THREE.Vector3(), bs = new THREE.Vector3(); bb.getCenter(bc); bb.getSize(bs);
           var wide = Math.max(bs.x, bs.z), many = wide > Math.max(bs.y, 1)*1.4 || wide > 260;
@@ -967,7 +996,7 @@ __SPEC__
           var sn = screenNormal(bc); if(sn && Math.max(bs.x, bs.z) < 400){ var sd = new THREE.Vector3(-sn.z, 0, sn.x); if(sd.lengthSq() < 0.01) sd.set(1, 0, 0); sd.normalize(); dir = Math.abs(sn.y) > 0.8 ? new THREE.Vector3(0.3, 0.9, 0.75) : sn.clone().multiplyScalar(0.9).add(sd.multiplyScalar(0.32)).add(new THREE.Vector3(0, 0.3, 0)); dir.normalize(); }   // a screen facing up: look down at it at an angle, so the front shows too
           var fx = bs.x*Math.abs(dir.z) + bs.z*Math.abs(dir.x), fy = bs.y + (many ? Math.max(bs.x, bs.z)*0.45 : 0);
           var dist = Math.min(Math.max((fy/2 + 40)/vf, (fx/2 + 40)/hf, 150) + Math.max(bs.x, bs.z)*0.35, 2000);
-          controls.target.copy(bc); cam.position.copy(bc).addScaledVector(dir, dist);
+          controls.target.copy(bc); cam.position.copy(bc).addScaledVector(dir, dist); FOLLOW.set(bc.x - car.x, 0, bc.z - car.z);
         } else { controls.target.set(0,MID,PZ/3); cam.position.set(d*0.34,MID+d*0.12,PZ/3+d*0.93); }
         cam.lookAt(controls.target); framed = true; }   // later resizes (a phone's address bar) keep the person's view
     }
@@ -977,12 +1006,14 @@ __SPEC__
     var clock = performance.now(), TGT = new THREE.Vector3();
     (function loop(now){
       requestAnimationFrame(loop);
+      if(paused){ now = pausedAt; } else if(window.__mbgShift){ clock += window.__mbgShift; window.__mbgShift = 0; }
+      if(!playing && !pauseBtn.hidden){ pauseBtn.hidden = true; }
       var s = (now-clock)/1000, t = playing ? (now-startAt)/1000 : -1;
       var beak = 0, wingA = 0, listen = 0, look = 0, led = 0;
       if(playing && t>=0){
         caption(t);
         listen = (t>=T.listen && t<T.wings) ? 1 : 0;
-        wingA = 0.85*bump(t,T.wings,T.wings+0.8) + 1.0*bump(t,T.squawk,T.squawk+0.42) + 0.8*bump(t,T.squawk+0.42,T.squawk+0.84);
+        wingA = 0.85*bump(t,T.wings,T.wings+0.8) + (SQL > 0 ? 1.0*bump(t,T.squawk,T.squawk+0.42) : 0) + (SQL > 1 ? 0.8*bump(t,T.squawk+0.42,T.squawk+0.84) : 0);
         if(ttsMode && !ttsStarted && t >= T.hello1){ speakNow(); }
         var lv = soundOk ? level() : -1;
         if(speaking){ lv = Math.max(lv, 0.3 + 0.55*Math.abs(Math.sin(s*13))*(0.6+0.4*Math.sin(s*3.1))); }
@@ -996,7 +1027,7 @@ __SPEC__
       if(!MOVES.beak) beak = 0; if(!MOVES.wings) wingA = 0;
       beakS += (beak-beakS)*0.45; beak = beakS;
       // idle life: a small bob, then each joint adds its own rotation
-      var dt = lastNow ? Math.min(0.05, (now-lastNow)/1000) : 0; lastNow = now;
+      var dt = lastNow ? Math.min(0.25, (now-lastNow)/1000) : 0; lastNow = now;      // a slow phone still covers the route's real distance
       var vL = 0, vR = 0;
       if(ACT){
         var moving = false;
@@ -1009,9 +1040,10 @@ __SPEC__
             if(kind === 'light' && live && LIT[a.part]){ LIT[a.part].emissive.setHex(hx(a.color, 0xbfe3ff)); LIT[a.part].emissiveIntensity = 1.1*ramp; continue; }
             if(kind === 'move' || kind === 'slide'){ var pv = CUR[a.joint]||0; CUR[a.joint] = pv + ((a.to||0) - pv)*e; }
             else if(kind === 'spin' && live){ spinA[a.joint] = (spinA[a.joint]||0) + (a.speed||1)*2*Math.PI*dt*ramp; }
-            else if(kind === 'drive' && live){ var v = (a.speed||SPEED)*ramp, st = (a.steer||0);
+            else if(kind === 'drive' && live){ ramp = Math.max(0, Math.min(1, (t-at)/0.1, (at+du-t)/0.1)); var v = (a.speed||SPEED)*ramp, st = (a.steer||0);      // DC motors get up to speed in about a tenth of a second
               if(a.move === 'backward') v = -v;
-              if(a.move === 'left' || a.move === 'right'){ var sgn = a.move==='left' ? 1 : -1; vL = -sgn*v*0.5; vR = sgn*v*0.5; car.h += sgn*2.2*ramp*dt; }
+              if(a.move === 'stop') v = 0;      // the motors are off: it stands still
+              if(a.move === 'left' || a.move === 'right'){ var sgn = a.move==='left' ? 1 : -1; vL = -sgn*v; vR = sgn*v; car.h += (vR - vL)/TRACK*dt; }
               else { vL = vR = v; if(st){ car.h += v*Math.tan(st*D2R)/(DRV.wheelbase||150)*dt; } }
               (MODEL.joints||[]).forEach(function(j){ if(j.role === 'steer'){ CUR[j.id||j.part] = st*ramp + (CUR[j.id||j.part]||0)*(1-ramp); } });
               var fv = (vL+vR)/2; car.x += Math.sin(car.h)*fv*dt; car.z += Math.cos(car.h)*fv*dt; moving = true; }
@@ -1029,17 +1061,18 @@ __SPEC__
           LASTCUR = CUR;
         } else { CUR = LASTCUR; bob *= 0.9; for(var lq in LIT){ LIT[lq].emissiveIntensity = 0; } }
         root.position.set(car.x, BARY + (GROUND ? bob : Math.sin(s*1.6)*0.9), PZ+car.z); root.rotation.y = car.h;
-        if(GROUND){ TGT.set(car.x, controls.target.y, PZ/3+car.z).sub(controls.target).multiplyScalar(0.06); controls.target.add(TGT); cam.position.add(TGT); }
+        if(GROUND){ TGT.set(car.x + FOLLOW.x, controls.target.y, car.z + FOLLOW.z).sub(controls.target).multiplyScalar(0.06); controls.target.add(TGT); cam.position.add(TGT); }
       } else
       if(VEH){
         if(playing && t >= 0){ if(t < 0.05){ car.x = 0; car.z = 0; car.h = 0; }
           var mv = null; for(var si=0; si<SEG.length; si++){ if(t >= SEG[si].a && t < SEG[si].b){ mv = SEG[si]; break; } }
-          if(mv){ var ramp = Math.min(1, (t-mv.a)/0.25, (mv.b-t)/0.2), v = SPEED*ramp, w = 2.2*ramp;
+          if(mv){ var ramp = Math.min(1, (t-mv.a)/0.25, (mv.b-t)/0.2), v = SPEED*ramp;
             if(mv.m === 'forward'){ vL = vR = v; } else if(mv.m === 'backward'){ vL = vR = -v; }
-            else if(mv.m === 'left'){ vL = -v*0.5; vR = v*0.5; car.h += w*dt; } else if(mv.m === 'right'){ vL = v*0.5; vR = -v*0.5; car.h -= w*dt; }
+            else if(mv.m === 'left'){ vL = -v; vR = v; } else if(mv.m === 'right'){ vL = v; vR = -v; }      // a spin turn: both motors at full speed, opposite ways, as the starter code does
+            car.h += (vR - vL)/TRACK*dt;
             var fv = (vL+vR)/2; car.x += Math.sin(car.h)*fv*dt; car.z += Math.cos(car.h)*fv*dt; } }
         root.position.set(car.x, BARY, PZ+car.z); root.rotation.y = car.h;
-        TGT.set(car.x, controls.target.y, PZ/3+car.z).sub(controls.target).multiplyScalar(0.06); controls.target.add(TGT); cam.position.add(TGT);
+        TGT.set(car.x + FOLLOW.x, controls.target.y, car.z + FOLLOW.z).sub(controls.target).multiplyScalar(0.06); controls.target.add(TGT); cam.position.add(TGT);
       } else
       root.position.y = BARY + Math.sin(s*1.6)*0.9;
       for(var id in NODE){ var nd = NODE[id]; if(!nd.j.length) continue;
@@ -1096,6 +1129,8 @@ __SPEC__
 .fsbtn{position:absolute;right:12px;bottom:12px;z-index:4;width:40px;height:40px;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
   color:#fff;background:rgba(18,22,28,.72);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .fsbtn svg{width:22px;height:22px}
+.fsctl button.dimmed{opacity:.5}
+.fsov #swatch{margin-right:7px;vertical-align:-1px}
 .fsbtn:focus-visible,.fsctl button:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
 .fsov{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg,#f4f6fb);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .fsov #stage{flex:1 1 auto;height:auto!important;min-height:50%!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
@@ -1180,7 +1215,7 @@ body.fsopen .sheet{z-index:60}
       [['prev','prev'],['next','next'],['play', $('tour') ? 'tour' : 'play']].forEach(([k, id]) => {
         const src = $(id), b = ov.querySelector('[data-fs=' + k + ']'); if(!b) return;
         if(!src || (k === 'play' && stage.contains(src))){ b.hidden = true; return; }   // the 3D view already shows its own Watch button
-        b.hidden = src.hidden; b.disabled = src.disabled; b.textContent = src.textContent.trim() || b.textContent;
+        b.hidden = src.hidden; b.disabled = src.disabled; b.textContent = src.textContent.trim() || b.textContent; b.classList.toggle('dimmed', src.classList.contains('mbgnext'));
       });
     }
     function open(){
@@ -1227,8 +1262,14 @@ body.fsopen .sheet{z-index:60}
     btn.addEventListener('click', () => ov ? close() : open());
     document.addEventListener('fullscreenchange', () => { if(ov && !document.fullscreenElement) close(); });
     document.addEventListener('webkitfullscreenchange', () => { if(ov && !document.webkitFullscreenElement) close(); });
-    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov && !document.querySelector('.sheet:not([hidden])')) close(); });
+    // Escape closes only the top layer: when the Ask sheet was open, it closes that and full screen stays
+    let escSheet = false;
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') escSheet = !!document.querySelector('.sheet:not([hidden]), #mbgask:not([hidden])'); }, true);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov && !escSheet && !document.querySelector('.sheet:not([hidden]), #mbgask:not([hidden])')) close(); });
     window.addEventListener('resize', () => { if(ov){ updateSwitch(); if(want && orientNow() === want) hint(''); } });
+    // The 3D view can change size without the window changing (a sideways layout settling, the hub showing this tab): measure it again then
+    if(window.ResizeObserver){ let last = '', q = 0; new ResizeObserver(() => { const k = stage.clientWidth + 'x' + stage.clientHeight; if(k === last) return; last = k;
+      if(!q) q = requestAnimationFrame(() => { q = 0; try{ window.dispatchEvent(new Event('resize')); }catch(e){} }); }).observe(stage); }
   }
 }
 </script>
@@ -1275,7 +1316,7 @@ body.pmopen{overflow:hidden}
   var ov = document.createElement('div'); ov.className = 'pmov'; ov.hidden = true; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Mark your photo');
   ov.innerHTML =
     '<div class="pmstrip"><span class="pmthumbs" style="display:contents"></span>'
-    + '<label class="pmadd" title="Add another photo" aria-label="Add another photo">+<input type="file" accept="image/*" capture="environment"></label><span class="pmcount"></span></div>'
+    + '<label class="pmadd" title="Add another photo" aria-label="Add another photo">+<input type="file" accept="image/*"></label><span class="pmcount"></span></div>'
     + '<div class="pmview"><canvas aria-label="Your photo. Draw a circle around a part, or tap it, to point at it."></canvas>'
     + '<div class="pmtools"><button type="button" data-pm="undo">Undo</button><button type="button" data-pm="clear">Clear</button><button type="button" data-pm="del">Remove photo</button></div>'
     + '<div class="pmhint">Draw a circle around the part you mean, or tap it.</div></div>'
@@ -1401,7 +1442,8 @@ body{-webkit-tap-highlight-color:transparent}
   .screen>.seg button{min-height:34px!important;font-size:12.5px!important}
   .bar{left:calc(60% + 12px)!important;right:6px!important;bottom:6px!important;width:auto!important;border-radius:14px!important;padding:5px!important;box-shadow:0 4px 18px rgba(15,23,42,.14)!important}
   .bar .in{gap:5px!important;max-width:none!important}
-  .bar button{min-height:42px!important;font-size:13.5px!important;padding:0 10px!important}
+  .bar button{min-height:42px!important;font-size:13.5px!important;padding:0 8px!important;min-width:0!important;flex:1 1 0!important}
+  .bar #next{flex:1.6 1 0!important}.bar #prev{min-width:0!important}.bar .btn svg,.bar button svg{display:none!important}
 }
 .screen #stage{min-height:0!important;border-radius:var(--r-lg)!important;box-shadow:var(--shadow-1)}
 .screen .stepcard{height:auto!important;max-height:58%;flex:0 1 auto!important;min-height:0;overflow-y:auto;border-radius:var(--r-lg)!important;box-shadow:var(--shadow-1);border:1px solid var(--line)}
@@ -1554,6 +1596,20 @@ body{-webkit-tap-highlight-color:transparent}
 .uiphoto2 svg{width:20px;height:20px}
 @media (prefers-reduced-motion:reduce){.uiin,#asklog .a.think::after{animation:none}}
 
+
+body.embed header.top,body.embed .info,body.embed nav.tabs,body.embed .pane,body.embed .helpbtn,body.embed .hint,body.embed .eyebrow{display:none!important}
+
+.bar .btn[hidden]{display:none!important}
+body.embed .fshint,body.embed .fsctl,body.embed .fsbtn,body.embed #mbgmore,body.embed #mbgref{display:none!important}
+body.embed .app{padding:0!important;margin:0!important;max-width:none!important}
+body.embed .screen{display:block!important;position:static!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important}
+body.embed .screen>*{margin-left:0!important}
+body.embed .screen>.viewer{position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:86px!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;border-radius:0!important}
+body.embed .screen>.viewer #stage{height:100%!important;min-height:0!important;border-radius:0!important}
+body.embed .screen>.stepcard{position:fixed!important;left:0!important;right:0!important;bottom:52px!important;height:34px!important;max-height:34px!important;min-height:0!important;flex:none!important;overflow:hidden!important;padding:6px 10px!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
+body.embed #cap{font-size:.86rem!important;font-weight:500!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.embed .bar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:52px!important;box-sizing:border-box!important;padding:5px 8px!important;border-radius:0!important;box-shadow:none!important}
+body.embed .bar .btn{min-height:40px!important;padding:6px 14px!important}
 </style>
 <script>
 (function(){
@@ -1955,7 +2011,7 @@ body{-webkit-tap-highlight-color:transparent}
   (function(){
     function toStep(){ if((window.scrollY || document.documentElement.scrollTop || 0) > 4){ try{ window.scrollTo({top: 0, behavior: 'auto'}); }catch(e){ window.scrollTo(0, 0); } } }
     ['prev', 'next'].forEach(function(id){ var b = document.getElementById(id); if(b) b.addEventListener('click', function(){ setTimeout(toStep, 0); }); });
-    window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'shown' && e.source === window.parent) toStep(); }); window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'ref' && e.source === window.parent && !document.getElementById('mbgref')){ var st = document.getElementById('stage'); if(st && st.parentNode){ var n = document.createElement('p'); n.id = 'mbgref'; n.textContent = 'You wire this build in the Build guide. Use this page to look up a connection.'; n.style.cssText = 'margin:0 2px 8px;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#64748b'; st.parentNode.insertBefore(n, st); } } }); (function(){ var tabs = document.querySelector('nav.tabs'), bar = document.getElementById('stage') || document.querySelector('.bar'); if(!tabs || !bar) return; try{ if(sessionStorage.getItem('mbgMore') === '1') return; }catch(e){} var labels = [].slice.call(tabs.querySelectorAll('.tab')).filter(function(x){ return !x.hidden; }).map(function(x){ return x.textContent.trim(); }); if(!labels.length) return; var css = document.createElement('style'); css.textContent = 'body.fsopen #mbgmore{display:none}'; document.head.appendChild(css); var b = document.createElement('button'); b.type = 'button'; b.id = 'mbgmore'; b.textContent = labels.slice(0, 3).join(', ') + (labels.length > 3 ? ' and more' : '') + ' below \u2193'; b.style.cssText = 'position:fixed;transform:translateX(-50%);z-index:19;border:0;border-radius:99px;padding:7px 14px;font:600 12px/1.2 Inter,system-ui,sans-serif;background:rgba(15,23,42,.86);color:#fff;box-shadow:0 4px 14px rgba(15,23,42,.25);cursor:pointer;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; function place(){ var r = bar.getBoundingClientRect(); b.style.left = (r.left + r.width / 2) + 'px'; b.style.bottom = (bar.id === 'stage' ? (window.innerHeight - r.bottom + 54) : (window.innerHeight - r.top + 10)) + 'px'; } function done(){ if(b.parentNode) b.parentNode.removeChild(b); try{ sessionStorage.setItem('mbgMore', '1'); }catch(e){} window.removeEventListener('scroll', chk); window.removeEventListener('resize', place); } function chk(){ if(tabs.getBoundingClientRect().top < bar.getBoundingClientRect().top - 30) done(); } b.addEventListener('click', function(){ done(); tabs.scrollIntoView({behavior: 'smooth', block: 'start'}); }); setTimeout(function(){ place(); document.body.appendChild(b); chk(); window.addEventListener('scroll', chk, {passive: true}); window.addEventListener('resize', place); }, 700); })();
+    window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'shown' && e.source === window.parent) toStep(); }); window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'ref' && e.source === window.parent && !document.getElementById('mbgref')){ var st = document.getElementById('stage'); if(st && st.parentNode){ var n = document.createElement('p'); n.id = 'mbgref'; n.textContent = (typeof d.text === 'string' && d.text.length > 10 && d.text.length < 240) ? d.text : 'You wire this build in the Build guide. Use this page to look up a connection.'; n.style.cssText = 'margin:0 2px 8px;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#64748b'; st.parentNode.insertBefore(n, st); } } }); (function(){ var tabs = document.querySelector('nav.tabs'), bar = document.getElementById('stage') || document.querySelector('.bar'); if(!tabs || !bar) return; try{ if(sessionStorage.getItem('mbgMore') === '1') return; }catch(e){} var labels = [].slice.call(tabs.querySelectorAll('.tab')).filter(function(x){ return !x.hidden; }).map(function(x){ return x.textContent.trim(); }); if(!labels.length) return; var css = document.createElement('style'); css.textContent = 'body.fsopen #mbgmore{display:none}'; document.head.appendChild(css); var b = document.createElement('button'); b.type = 'button'; b.id = 'mbgmore'; b.textContent = labels.slice(0, 3).join(', ') + (labels.length > 3 ? ' and more' : '') + ' below \u2193'; b.style.cssText = 'position:fixed;transform:translateX(-50%);z-index:5;border:0;border-radius:99px;padding:7px 14px;font:600 12px/1.2 Inter,system-ui,sans-serif;background:#4f46e5;color:#fff;box-shadow:0 4px 14px rgba(15,23,42,.3);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; function place(){ var st = document.getElementById('stage'), r = (st || bar).getBoundingClientRect(); if(st && (r.bottom < 70 || r.top > window.innerHeight - 70)){ b.style.display = 'none'; return; } b.style.display = ''; b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + (st ? 58 : -40)) + 'px'; b.style.bottom = 'auto'; b.style.maxWidth = Math.max(120, r.width - 24) + 'px'; }      /* on the 3D view, under its top buttons: never over the step text or the bottom bar */ function done(){ if(b.parentNode) b.parentNode.removeChild(b); try{ sessionStorage.setItem('mbgMore', '1'); }catch(e){} window.removeEventListener('scroll', chk); window.removeEventListener('resize', place); } function chk(){ if(tabs.getBoundingClientRect().top < bar.getBoundingClientRect().top - 30) done(); } b.addEventListener('click', function(){ done(); tabs.scrollIntoView({behavior: 'smooth', block: 'start'}); }); setTimeout(function(){ place(); document.body.appendChild(b); chk(); window.addEventListener('scroll', chk, {passive: true}); window.addEventListener('scroll', place, {passive: true}); window.addEventListener('resize', place); }, 700); })();
     window.__mbgToStep = toStep;
   })();
 

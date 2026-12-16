@@ -40,7 +40,7 @@ body.pmopen{overflow:hidden}
   var ov = document.createElement('div'); ov.className = 'pmov'; ov.hidden = true; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Mark your photo');
   ov.innerHTML =
     '<div class="pmstrip"><span class="pmthumbs" style="display:contents"></span>'
-    + '<label class="pmadd" title="Add another photo" aria-label="Add another photo">+<input type="file" accept="image/*" capture="environment"></label><span class="pmcount"></span></div>'
+    + '<label class="pmadd" title="Add another photo" aria-label="Add another photo">+<input type="file" accept="image/*"></label><span class="pmcount"></span></div>'
     + '<div class="pmview"><canvas aria-label="Your photo. Draw a circle around a part, or tap it, to point at it."></canvas>'
     + '<div class="pmtools"><button type="button" data-pm="undo">Undo</button><button type="button" data-pm="clear">Clear</button><button type="button" data-pm="del">Remove photo</button></div>'
     + '<div class="pmhint">Draw a circle around the part you mean, or tap it.</div></div>'

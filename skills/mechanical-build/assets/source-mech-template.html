@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--ink:#1c2333;--mut:#5a6478;--line:#d9dfea;--accent:#2f5fd0;--ok:#1d8a55;--stage:#e9edf5}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--surface:#1b202b;--ink:#e8ecf4;--mut:#a3adc2;--line:#2c3445;--accent:#7ea2ff;--ok:#4cc38a;--stage:#232a38}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 40px}h1{font-size:1.3rem;margin:4px 0}h2{font-size:1.05rem;margin:0 0 8px}
+.mut{color:var(--mut);font-size:.92rem}.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+a{color:var(--accent)}#stage{position:relative;height:min(46vh,380px);min-height:220px;border-radius:14px;background:var(--stage);overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}#nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mut)}
+#names{position:absolute;left:8px;right:8px;bottom:6px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}
+#names span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:600}
+#names i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.num{color:var(--mut);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}#title{margin:2px 0 6px;font-size:1.1rem}#text{margin:0;white-space:pre-line}
+.uses{margin:10px 0 0;padding:0;list-style:none}.uses li{padding:3px 0;border-top:1px dashed var(--line);font-size:.95rem}
+.row{display:flex;gap:10px;margin-top:12px}.btn{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer;flex:1}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.see{display:inline-block;margin-top:10px;font-weight:600}.see[hidden]{display:none}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}.scroll{overflow-x:auto}.note{border-left:3px solid var(--accent);padding:8px 12px;background:rgba(47,95,208,.07);border-radius:0 10px 10px 0;margin:10px 0 0;font-size:.95rem}
+td input{width:20px;height:20px;accent-color:var(--ok)}
+.auth{color:var(--mut);font-size:.84rem;margin:0 0 4px}.auth a{font-weight:600}
+#names span.w{border-style:dashed}.stepcard #names span.w{white-space:normal}
+@media (orientation:landscape) and (max-height:540px){.stepcard #names{max-height:58px;overflow-y:auto!important}}#play{position:absolute;left:10px;bottom:10px;z-index:3;min-height:40px;flex:none;padding:6px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18)}#play[hidden]{display:none}
+#cap{position:absolute;left:10px;right:10px;top:8px;z-index:2;font-size:.85rem;color:var(--mut);text-align:center;pointer-events:none}
+body.pv .stepcard,body.pv .navbar,body.pv #modes,body.pv .card,body.pv h1{display:none!important}body.pv #stage{height:calc(100dvh - 28px)!important;max-height:none!important;flex:1 1 auto}body.pv .mscreen{height:calc(100dvh - 16px)!important;max-height:none!important;display:block!important}body.pv #cap{background:rgba(244,246,251,.82);border-radius:10px;padding:4px 8px;font-size:.8rem}
+@media (prefers-color-scheme:dark){body.pv #cap{background:rgba(27,32,43,.82)}}
+@media (min-width:900px) and (min-height:640px){body:not(.pv):not(.moving) .mscreen .stepcard{max-height:34dvh!important;overflow-y:auto!important;flex:0 1 auto!important}}body.pv .wrap{padding:8px}
+#modes{display:flex;gap:8px;margin:0 0 8px}#modes[hidden]{display:none}#modes .btn{min-height:40px;padding:6px 12px;font-size:.92rem}#modes .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="h1"></h1>
+  <div class="mscreen">
+    <div id="modes" hidden><button class="btn" id="m-asm" type="button" aria-pressed="true">Put together</button><button class="btn" id="m-side" type="button" aria-pressed="false">Side by side</button><button class="btn" id="m-move" type="button" aria-pressed="false" hidden>Watch it move</button></div>
+    <div id="stage"><div id="cap" hidden></div><button class="btn main" id="play" type="button" hidden>Pause</button><div id="nogl">This device cannot show the 3D view. The steps and lists below have everything in words.</div></div>
+    <div class="stepcard" aria-live="polite"><div id="names"></div><div class="num" id="count"></div><p class="auth" id="auth" hidden></p><h2 id="title"></h2><p id="text"></p><ul class="uses" id="uses"></ul><a class="see" id="see" target="_blank" rel="noopener noreferrer" hidden></a></div>
+  </div>
+  <div class="navbar"><div class="in"><button class="btn" id="prev" type="button">Back</button><button class="btn" id="askbar" type="button" data-help hidden>Ask</button><button class="btn main" id="next" type="button">Next step</button></div></div>
+  <div class="card"><p class="mut" id="credit" style="margin:0 0 4px"></p><div class="note" id="what" style="margin:0"></div></div>
+  <div class="card"><h2>Parts to print or buy</h2><p class="mut" id="printnote" style="margin:0 0 8px"></p><div class="scroll"><table><thead><tr><th></th><th>Part</th><th>How many</th><th>File or source</th><th>Notes from the author</th></tr></thead><tbody id="parts"></tbody></table></div></div>
+  <div class="card" id="hwcard" hidden><h2>Screws and other hardware</h2><div class="scroll"><table><thead><tr><th></th><th>Item</th><th>How many</th><th>Used for</th></tr></thead><tbody id="hw"></tbody></table></div></div>
+  <div class="card" id="authcard" hidden><h2>The author’s instructions</h2><p class="mut" id="authsum" style="margin:0"></p><ul id="authleft" style="margin:6px 0 0;padding-left:20px"></ul></div>
+  <div class="card"><h2>What this page is, and is not</h2><ul id="limits" style="margin:0;padding-left:20px"></ul></div>
+</div>
+<script id="spec" type="application/json">__SPEC__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('spec').textContent), $ = function(id){ return document.getElementById(id); };
+  var PV = D.view === 'preview'; if(PV) document.body.classList.add('pv');
+  var S = D.steps || [], N = S.length, cur = 0, PAL = ['#3b82d6', '#e07a2f', '#2f9e6b', '#8b5cf6', '#d9a019', '#d6457a', '#17a2b8', '#8d5a2b'];
+  var byId = {}; (D.parts || []).forEach(function(p){ byId[p.id] = p; });
+  // colours: two parts that ever share a step never share a colour (while the palette lasts); otherwise the least used colour
+  (function(){ var used = PAL.map(function(){ return 0; }), nb = {}, order = [];
+    S.forEach(function(st){ var ids = (st.parts || []).filter(function(id){ return byId[id]; });
+      ids.forEach(function(a){ if(order.indexOf(a) < 0) order.push(a); nb[a] = nb[a] || {}; ids.forEach(function(b){ if(a !== b) nb[a][b] = 1; }); }); });
+    (D.parts || []).forEach(function(p){ if(order.indexOf(p.id) < 0) order.push(p.id); });
+    order.forEach(function(id){ var p = byId[id]; if(!p || p.col) return;
+      var taken = Object.keys(nb[id] || {}).map(function(b){ return byId[b] && byId[b].col; }).filter(Boolean), best = -1;
+      PAL.forEach(function(c, k){ if(taken.indexOf(c) < 0 && (best < 0 || used[k] < used[best])) best = k; });
+      if(best < 0) PAL.forEach(function(c, k){ if(best < 0 || used[k] < used[best]) best = k; });
+      p.col = PAL[best]; used[best]++; }); })();
+  var KEY = 'mbg-srcmech-' + (D.key || ''), ST = {}; try{ ST = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ ST = {}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+  $('h1').textContent = D.title;
+  (function(){ var c = $('credit'), s = D.source || {}, a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.title || 'the original project';
+    c.appendChild(document.createTextNode('Mechanical design from ')); c.appendChild(a); c.appendChild(document.createTextNode((s.author ? ' by ' + s.author : '') + (s.licence ? '. Licence: ' : '.')));
+    if(s.licence){ if(s.licence_url){ var l = document.createElement('a'); l.href = s.licence_url; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.textContent = s.licence; l.id = 'liclink'; c.appendChild(l); } else c.appendChild(document.createTextNode(s.licence)); c.appendChild(document.createTextNode('.')); }
+    (s.terms || []).forEach(function(t){ c.appendChild(document.createTextNode(' ' + t)); }); })();
+  var first = {}; S.forEach(function(s, k){ (s.parts || []).forEach(function(id){ if(first[id] == null) first[id] = k; }); });
+  var mode = D.asm ? 'asm' : 'side';
+  $('what').textContent = D.asm ? 'Each step shows the author’s own parts in the places the author’s assembly file gives them: this step’s parts in colour, the parts already fitted in grey. Drag to turn it.' + (D.asm.motion ? ' “Watch it move” turns the joints as the author’s code does.' : ' It is a still model and does not move.') + (S.some(function(x){ return (x.wires || []).length; }) ? ' In a wiring step the other parts turn see-through and each wire is drawn where it goes.' : '') + ' “Side by side” shows this step’s parts on their own. For screws and wires, open the author’s picture with the link in each step.' : D.has3d ? 'Each step shows the author’s own parts for that step, so you can recognise them and see what joins what. Drag to turn them. The parts are shown side by side, not put together: for how they sit together, open the author’s picture with the link in each step.'
+    : 'The author’s part files could not be shown here' + (D.why_no3d ? ' (' + D.why_no3d + ')' : '') + ', so this page gives the order of assembly in words. Each step links to the author’s own picture.';
+  function cell(tr, t){ var td = document.createElement('td'); td.textContent = t == null ? '' : String(t); tr.appendChild(td); return td; }
+  function tick(tr, k){ var td = document.createElement('td'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!ST[k]; cb.setAttribute('aria-label', 'Got it'); cb.addEventListener('change', function(){ ST[k] = cb.checked; save(); }); td.appendChild(cb); tr.appendChild(td); }
+  (D.parts || []).forEach(function(p){ var tr = document.createElement('tr'); tick(tr, 'p_' + p.id); var n = cell(tr, p.name); if(D.has3d && (p.mesh || p.g != null)){ var dot = document.createElement('i'); dot.style.cssText = 'display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:' + p.col; n.insertBefore(dot, n.firstChild); }
+    cell(tr, p.qty || 1); if(p.get && !p.file){ var td = document.createElement('td'), ga = document.createElement('a'); ga.href = p.get; ga.target = '_blank'; ga.rel = 'noopener noreferrer'; ga.textContent = 'Print file: the author’s files page'; td.appendChild(ga); tr.appendChild(td); } else cell(tr, p.file || p.buy || (p.placed && D.asm ? 'shown from ' + D.asm.file : '')); cell(tr, p.print || p.note || ''); $('parts').appendChild(tr); });
+  $('printnote').textContent = D.print_note || 'Print each file as its author says. Tick a part when you have it.';
+  if((D.hardware || []).length){ $('hwcard').hidden = false; D.hardware.forEach(function(h, i){ var tr = document.createElement('tr'); tick(tr, 'h_' + i); cell(tr, h.name); cell(tr, h.qty || ''); cell(tr, h.why || ''); $('hw').appendChild(tr); }); }
+  (D.limits || []).forEach(function(t){ var li = document.createElement('li'); li.textContent = t; $('limits').appendChild(li); });
+  var view = null;
+  function build3D(){
+    var stage = $('stage'), renderer = new THREE.WebGLRenderer({antialias: true, alpha: true}); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); stage.insertBefore(renderer.domElement, stage.firstChild);
+    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 1, 5000), pivot = new THREE.Group(); scene.add(pivot);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8892a6, 0.95)); var sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(1, 2, 1.5); scene.add(sun);
+    var MOV = !!(D.asm && D.asm.motion && (D.asm.joints || []).length), R0 = D.asm ? D.asm.r : 100;
+    if(MOV){ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sun.position.set(R0 * 0.6, R0 * 1.4, R0 * 2.2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+      var sc = sun.shadow.camera; sc.left = sc.bottom = -R0 * 1.3; sc.right = sc.top = R0 * 1.3; sc.near = 1; sc.far = R0 * 6; sun.shadow.bias = -0.0005; }
+    var JG = [];
+    function realCol(pc){ var p = pc.p != null && byId[pc.p]; if(!p) return '#b4bac6'; if(p.colour) return p.colour; return p.print || p.file ? '#ecebe6' : '#8d95a3'; }   // what the parts look like: the author's colours, else printed parts in white filament
+    function tube(grp, w, hot){ var c = new THREE.Vector3().fromArray(D.asm.c), a = new THREE.Vector3().fromArray(w.a), b = new THREE.Vector3().fromArray(w.b);
+      var curve = new THREE.CatmullRomCurve3([a, a.clone().lerp(c, 0.3), b.clone().lerp(c, 0.3), b]), mat = new THREE.MeshStandardMaterial({color: w.c, roughness: 0.45, transparent: !hot, opacity: hot ? 1 : 0.5});
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, hot ? 1.2 : 0.75, 8, false), mat));
+      if(hot) [a, b].forEach(function(p){ var e = new THREE.Mesh(new THREE.SphereGeometry(2.2, 12, 8), mat); e.position.copy(p); grp.add(e); }); }
+    function b64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+    function geom(mm){ var q = new Uint16Array(b64(mm.v)), pos = new Float32Array(q.length);
+      for(var i = 0; i < q.length; i++) pos[i] = mm.o[i % 3] + q[i] * mm.s; var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setIndex(new THREE.BufferAttribute(mm.big ? new Uint32Array(b64(mm.i)) : new Uint16Array(b64(mm.i)), 1)); g.computeVertexNormals(); g.computeBoundingBox(); return g; }
+    var AG = D.asm ? D.asm.geoms.map(geom) : [];
+    var GEO = {}; (D.parts || []).forEach(function(p){ if(p.mesh) GEO[p.id] = geom(p.mesh); else if(p.g != null && AG[p.g]){ var g = AG[p.g].clone(), a = p.gm || [1, 0, 0, 0, 1, 0, 0, 0, 1]; g.applyMatrix4(new THREE.Matrix4().set(a[0], a[1], a[2], 0, a[3], a[4], a[5], 0, a[6], a[7], a[8], 0, 0, 0, 0, 1)); g.computeVertexNormals(); g.computeBoundingBox(); GEO[p.id] = g; } });
+    var lit = 0;
+    function chip(id){ var tag = document.createElement('span'), dot = document.createElement('i'); dot.style.background = byId[id].col; tag.appendChild(dot); tag.appendChild(document.createTextNode(byId[id].name)); $('names').appendChild(tag); }
+    function showAsm(ids, k){ while(pivot.children.length) pivot.remove(pivot.children[0]); $('names').textContent = ''; var A = D.asm, grp = new THREE.Group(), now = {}; ids.forEach(function(id){ now[id] = 1; });
+      grp.position.set(-A.c[0], -A.c[1], -A.c[2]); shown = 0; lit = 0; var named = {}, whole = PV || moving, st = S[k] || {}, xray = !whole && (st.wires || []).length > 0, J = A.joints || [];
+      JG = []; J.forEach(function(j){ var g = new THREE.Group(), pp = j.parent == null ? [0, 0, 0] : J[j.parent].pivot; g.position.set(j.pivot[0] - pp[0], j.pivot[1] - pp[1], j.pivot[2] - pp[2]); (j.parent == null ? grp : JG[j.parent]).add(g); JG.push(g); });
+      A.pieces.forEach(function(pc){ var on = whole || (pc.p == null ? k >= N - 1 : (first[pc.p] != null && first[pc.p] <= k)); if(!on || !AG[pc.g]) return; var hot = !whole && pc.p != null && now[pc.p];
+        var see = xray && !hot, m = new THREE.Mesh(AG[pc.g], new THREE.MeshStandardMaterial({color: whole ? realCol(pc) : hot ? byId[pc.p].col : '#aab2c0', roughness: 0.65, flatShading: true, side: THREE.DoubleSide, transparent: see, opacity: see ? 0.22 : 1, depthWrite: !see})), a = pc.m;
+        m.matrixAutoUpdate = false; m.matrix.set(a[0], a[1], a[2], a[9], a[3], a[4], a[5], a[10], a[6], a[7], a[8], a[11], 0, 0, 0, 1);
+        if(pc.j != null && JG[pc.j]){ var pv = J[pc.j].pivot; m.matrix.premultiply(new THREE.Matrix4().makeTranslation(-pv[0], -pv[1], -pv[2])); JG[pc.j].add(m); } else grp.add(m);
+        if(MOV && whole){ m.castShadow = true; } shown++; if(hot){ lit++; if(!named[pc.p] && !xray){ named[pc.p] = 1; chip(pc.p); } } });
+      wired = 0; if(!whole) S.forEach(function(x, sk){ if(sk > k) return; (x.wires || []).forEach(function(w){ tube(grp, w, sk === k); if(sk === k){ wired++; wchip(w); } }); });
+      if(MOV && whole){ var fl = new THREE.Mesh(new THREE.PlaneGeometry(R0 * 8, R0 * 8), new THREE.ShadowMaterial({opacity: 0.28})); fl.position.set(0, 0, -A.size[2] / 2 - 0.3); fl.receiveShadow = true; pivot.add(fl);
+        var gr = new THREE.GridHelper(R0 * 6, 24, 0x9aa3b5, 0xc3c9d6); gr.rotation.x = Math.PI / 2; gr.position.copy(fl.position); gr.material.transparent = true; gr.material.opacity = 0.35; pivot.add(gr); }
+      root = grp; samples = []; if(MOV && whole) grp.traverse(function(o){ if(!o.isMesh || o.parent === grp) return; var pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 600)), pts = [];
+        for(var i = 0; i < pa.count; i += st) pts.push(new THREE.Vector3(pa.getX(i), pa.getY(i), pa.getZ(i))); samples.push([o, pts]); });
+      pivot.add(grp); dist = A.r * (whole ? 1.45 : 1.35) + 30; pose(); }
+    var wired = 0, moving = false, playing = false, raf = 0;
+    function wchip(w){ var tag = document.createElement('span'), dot = document.createElement('i'); tag.className = 'w'; dot.style.background = w.c; tag.appendChild(dot); tag.appendChild(document.createTextNode(w.label)); $('names').appendChild(tag); }
+    function angles(t){ var M = D.asm.motion, out = {}; (M.moves || []).forEach(function(mv){ out[mv.j] = (mv.offset + mv.amp * Math.sin(2 * Math.PI * t / M.period + mv.phase * Math.PI / 180)) * Math.PI / 180; }); return out; }
+    var tNow = 0;
+    var root = null, samples = [], lift = 0;
+    function pose(){ if(!MOV) return; var whole = PV || moving, ang = whole ? angles(tNow) : {}; JG.forEach(function(g, n){ g.quaternion.setFromAxisAngle(new THREE.Vector3().fromArray(D.asm.joints[n].axis), ang[n] || 0); });
+      lift = 0; if(!root || !whole || !samples.length) return;
+      // keep the robot standing on the floor: its lowest point rests on the ground, so a foot that tips lifts that side, as on a real floor
+      root.position.set(-D.asm.c[0], -D.asm.c[1], -D.asm.c[2]); root.quaternion.set(0, 0, 0, 1); root.updateMatrixWorld(true);
+      var inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), M = new THREE.Matrix4(), P = [], c0 = new THREE.Vector3(D.asm.c[0], D.asm.c[1], D.asm.c[2]);
+      samples.forEach(function(sm){ M.multiplyMatrices(inv, sm[0].matrixWorld); sm[1].forEach(function(p){ P.push(p.clone().applyMatrix4(M).sub(c0)); }); });
+      if(!P.length) return;
+      // the robot settles under its own weight: of all small tilts, the one that puts its middle lowest above the floor (as gravity does),
+      // tried sideways (about y) and then forwards (about x); then it stands on its lowest point
+      var zmin = Infinity; P.forEach(function(p){ if(p.z < zmin) zmin = p.z; });
+      var L = P.filter(function(p){ return p.z < zmin + 45; });
+      function low(phi, th){ var cp = Math.cos(phi), sp = Math.sin(phi), ct = Math.cos(th), st = Math.sin(th), m = Infinity;
+        for(var i = 0; i < L.length; i++){ var p = L[i], z1 = -p.x * sp + p.z * cp, z2 = p.y * st + z1 * ct; if(z2 < m) m = z2; } return m; }
+      var phi = 0, th = 0, best = low(0, 0);
+      for(var a = -0.42; a <= 0.4201; a += 0.015){ var v = low(a, 0); if(v > best + 0.05){ best = v; phi = a; } }
+      for(var b = -0.2; b <= 0.2001; b += 0.02){ var v2 = low(phi, b); if(v2 > best + 0.05){ best = v2; th = b; } }
+      var Q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), th).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), phi));
+      var m2 = Infinity, v3 = new THREE.Vector3(); P.forEach(function(p){ v3.copy(p).applyQuaternion(Q); if(v3.z < m2) m2 = v3.z; });
+      lift = -D.asm.size[2] / 2 - m2;                    // the floor is at the bottom of the model standing still
+      root.quaternion.copy(Q); root.position.copy(c0.clone().applyQuaternion(Q).negate()).add(new THREE.Vector3(0, 0, lift)); tipped = [phi, th]; }
+    var tipped = [0, 0];
+    var last = 0;
+    function loop(ts){ if(!playing){ raf = 0; return; } if(last) tNow += Math.min(0.1, (ts - last) / 1000); last = ts; pose(); draw(); raf = requestAnimationFrame(loop); }
+    function play(on){ playing = !!on && MOV && (PV || moving); $('play').textContent = playing ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', String(playing)); last = 0; if(playing && !raf) raf = requestAnimationFrame(loop); }
+    var rx = -1.05, rz = 0.6, dist = 300, shown = 0;
+    function show(ids, k){ if(mode === 'asm' && D.asm) return showAsm(ids, k); while(pivot.children.length) pivot.remove(pivot.children[0]); var x = 0, items = [], maxd = 1, maxh = 1; $('names').textContent = '';
+      ids.filter(function(id){ return GEO[id]; }).forEach(function(id){ var g = GEO[id], bb = g.boundingBox, sz = new THREE.Vector3(); bb.getSize(sz);
+        var m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: byId[id].col, roughness: 0.6, flatShading: true, side: THREE.DoubleSide})); m.position.set(x - bb.min.x, -(bb.min.y + bb.max.y) / 2, -bb.min.z); x += sz.x + Math.max(8, sz.x * 0.2); maxd = Math.max(maxd, sz.y); maxh = Math.max(maxh, sz.z); items.push(m);
+        chip(id); });
+      var w = Math.max(1, x); items.forEach(function(m){ m.position.x -= w / 2; pivot.add(m); }); shown = items.length; lit = shown; dist = Math.max(w, maxd, maxh) * 1.7 + 40; }
+    function size(){ var w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
+    function draw(){ pivot.rotation.set(rx, 0, rz); camera.position.set(0, 0, dist * (camera.aspect < 1 ? 1.5 : 1)); camera.lookAt(0, 0, 0); renderer.render(scene, camera); }
+    window.__srcSnap = function(){ draw(); return renderer.domElement.toDataURL('image/jpeg', 0.8); };
+    var drag = null, pinch = 0, pts = {};
+    stage.addEventListener('pointerdown', function(e){ if(e.target.closest && e.target.closest('button,a')) return; pts[e.pointerId] = [e.clientX, e.clientY]; drag = [e.clientX, e.clientY]; try{ stage.setPointerCapture(e.pointerId); }catch(x){} });
+    stage.addEventListener('pointermove', function(e){ if(!pts[e.pointerId]) return; pts[e.pointerId] = [e.clientX, e.clientY]; var k = Object.keys(pts);
+      if(k.length === 2){ var a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(pinch) dist = Math.max(30, Math.min(3000, dist * pinch / d)); pinch = d; draw(); return; }
+      if(drag){ rz += (e.clientX - drag[0]) * 0.01; rx = Math.max((PV || (view && view.MOV && $('m-move').getAttribute('aria-pressed') === 'true')) ? -1.5 : -3.1, Math.min(0, rx + (e.clientY - drag[1]) * 0.01)); drag = [e.clientX, e.clientY]; draw(); } });
+    function up(e){ delete pts[e.pointerId]; drag = null; pinch = 0; } stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    stage.addEventListener('wheel', function(e){ e.preventDefault(); dist = Math.max(30, Math.min(3000, dist * (e.deltaY > 0 ? 1.1 : 0.9))); draw(); }, {passive: false});
+    window.addEventListener('resize', function(){ size(); draw(); }); size();
+    window.__srcMove = function(t){ if(typeof t === 'number'){ tNow = t; pose(); draw(); } var span = 0; if(root){ var bb = new THREE.Box3().setFromObject(root), sz = new THREE.Vector3(); bb.getSize(sz); span = Math.round(Math.max(sz.x, sz.y, sz.z)); }
+      return {moving: moving, playing: playing, t: tNow, lift: Math.round(lift * 10) / 10, tip: tipped.map(function(x){ return Math.round(x * 573) / 10; }), span: span, rest: Math.round(Math.max.apply(null, D.asm ? D.asm.size : [0])), joints: JG.map(function(g){ return Math.round(2 * Math.acos(Math.min(1, Math.abs(g.quaternion.w))) * 1800 / Math.PI) / 10; })}; };
+    return {show: function(ids, k){ show(ids, k); size(); draw(); }, count: function(){ return shown; }, lit: function(){ return lit; }, wired: function(){ return wired; },
+      move: function(on){ moving = !!on; }, play: play, playing: function(){ return playing; }, MOV: MOV};
+  }
+  if(D.has3d){ try{ if(!window.THREE) throw new Error('no three'); view = build3D(); }catch(e){ view = null; $('nogl').style.display = 'flex'; } } else { $('stage').style.display = 'none'; }
+  function render(){ var s = S[cur] || {}; $('count').textContent = 'Step ' + (cur + 1) + ' of ' + N; $('title').textContent = s.title || ''; $('text').textContent = s.text || '';
+    var u = $('uses'); u.textContent = ''; (s.parts || []).forEach(function(id){ if(byId[id]){ var li = document.createElement('li'); li.textContent = 'Part: ' + byId[id].name + (D.asm && view && mode === 'asm' && !byId[id].placed ? ' (not drawn in the put-together model' + (byId[id].mesh ? '; see “Side by side”)' : ')') : ''); u.appendChild(li); } });
+    (s.hardware || []).forEach(function(h){ var li = document.createElement('li'); li.textContent = 'Hardware: ' + h; u.appendChild(li); });
+    (s.wires || []).forEach(function(w){ var li = document.createElement('li'); li.textContent = 'Wire: ' + w.label; u.appendChild(li); });
+    var au = $('auth'), A0 = D.author || {}; au.textContent = ''; au.hidden = true;
+    if((s.author || []).length && A0.total){ au.hidden = false; au.appendChild(document.createTextNode((s.author.length > 1 ? 'The author’s steps ' + s.author.map(function(a){ return a.n; }).join(' and ') : 'The author’s step ' + s.author[0].n) + ' of ' + A0.total + ': '));
+      s.author.forEach(function(a, i){ if(i) au.appendChild(document.createTextNode(', ')); if(a.url){ var l = document.createElement('a'); l.href = a.url; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.textContent = a.title; au.appendChild(l); } else au.appendChild(document.createTextNode(a.title)); }); }
+    else if(s.extra){ au.hidden = false; au.textContent = 'Added by this guide: ' + s.extra; }
+    var a = $('see'); if(s.link && s.link.url){ a.href = s.link.url; a.textContent = (s.link.label || 'See the author’s picture for this step') + ' ↗'; a.hidden = false; } else a.hidden = true;
+    $('prev').disabled = cur === 0; $('next').disabled = cur >= N - 1; $('next').textContent = cur >= N - 1 ? 'Last step' : 'Next step'; if(view) view.show(s.parts || [], cur); }
+  if(D.author){ $('authcard').hidden = false; var A1 = D.author;
+    $('authsum').textContent = A1.none ? 'The author published no step-by-step instructions: ' + A1.none : 'This guide follows all ' + A1.total + ' of the author’s steps, in the author’s order' + (A1.left && A1.left.length ? ', except the ones listed below' : '') + '. Each step above names the author’s step it covers and links to it.';
+    (A1.left || []).forEach(function(a){ var li = document.createElement('li'); li.textContent = 'The author’s step ' + a.n + ', ' + a.title + ': ' + a.why; $('authleft').appendChild(li); }); }
+  if(view && view.MOV){ $('play').addEventListener('click', function(){ view.play(!view.playing()); });
+    if(PV){ $('cap').hidden = false; $('cap').textContent = D.asm.motion.what; $('play').hidden = false; }
+    else { $('m-move').hidden = false; $('m-move').addEventListener('click', function(){ var on = $('m-move').getAttribute('aria-pressed') !== 'true'; $('m-move').setAttribute('aria-pressed', String(on)); $('m-move').textContent = on ? 'Back to the steps' : 'Watch it move'; view.move(on); $('play').hidden = !on; if(on) mode = 'asm'; $('m-asm').setAttribute('aria-pressed', String(mode === 'asm' && !on)); $('m-side').setAttribute('aria-pressed', String(mode === 'side' && !on)); render(); view.play(on); }); } }
+  if(D.asm && view){ $('modes').hidden = false; [['m-asm', 'asm'], ['m-side', 'side']].forEach(function(b){ $(b[0]).addEventListener('click', function(){ mode = b[1]; if(view.MOV && $('m-move').getAttribute('aria-pressed') === 'true'){ $('m-move').setAttribute('aria-pressed', 'false'); $('m-move').textContent = 'Watch it move'; view.move(false); view.play(false); $('play').hidden = true; } $('m-asm').setAttribute('aria-pressed', String(mode === 'asm')); $('m-side').setAttribute('aria-pressed', String(mode === 'side')); render(); }); }); }
+  $('prev').addEventListener('click', function(){ if(cur > 0){ cur--; render(); } }); $('next').addEventListener('click', function(){ if(cur < N - 1){ cur++; render(); } });
+  document.addEventListener('keydown', function(e){ if(e.target && /input|textarea/i.test(e.target.tagName)) return; if(e.key === 'ArrowRight') $('next').click(); if(e.key === 'ArrowLeft') $('prev').click(); });
+  window.__srcState = function(){ return {step: cur, steps: N, shown: view ? view.count() : -1, has3d: !!D.has3d, view: !!view, asm: !!D.asm, mode: mode, lit: view ? view.lit() : -1, wired: view && view.wired ? view.wired() : 0, preview: PV, author: !$('auth').hidden ? $('auth').textContent : ''}; };
+  render();
+  if(PV && view && view.MOV){ var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; view.play(!RM); }
+  // ---------- the Ask box: the same chat as the Build guide and Wiring tabs, told everything this page shows ----------
+  var RULES = 'You are answering questions from a beginner about assembling the mechanical parts of a published project, described below. '
+    + 'The design is the author\'s (credited in the data). The steps were written by this guide from the author\'s instructions; where they and the author\'s page disagree, the author\'s page is right. Nothing here was printed or checked for strength or fit by this guide. '
+    + 'Use the data first: part names and sizes, which step uses which part, the screws, the author\'s link for the step. ' + (D.asm ? 'The put-together view places every part where the author\'s own assembly file has it, so positions seen in the 3D view are the author\'s. ' : 'The 3D view shows the parts side by side, not where they go: for positions, point the viewer to the author\'s picture for the step. ')
+    + 'Never invent a size, a screw, an orientation or a step that the data does not give: say plainly when you cannot tell, and name the step\'s link to the author\'s picture or video as the place to check. You may explain general things from your own knowledge (how a servo horn fits, how to tap a screw into plastic, print settings). '
+    + 'When an image of the 3D view is attached, it is this page\'s drawing at the viewer\'s current step and angle: the parts in colour are the ones this step adds. A photo of the viewer\'s own parts may follow it: compare the two and say what differs. '
+    + 'If the person asks to change the design, say that it is the author\'s design and changes are made in the Claude chat where this page was made; respect the licence in the data. '
+    + 'Be brief and plain: a few short sentences, no markdown. Never write a web address except the step links given in the data, and never state prices or stock. Project data (JSON): ';
+  (window.mbgAskKit || function(o){ window.__mbgAskOpts = o; })({
+    title: D.title, stepHost: $('text').parentNode, warn: 'Answers come from Claude and can be wrong: check them against the steps and the author\'s pictures.',
+    stepQuestion: function(){ var s = S[cur] || {}; return 'Explain step ' + (cur + 1) + ', "' + (s.title || '') + '", in more detail: where each part goes and which way it faces.'; },
+    snap: view ? window.__srcSnap : null,
+    context: function(){ var s = S[cur] || {};
+      return RULES + JSON.stringify({title: D.title, source: D.source, viewer_is_on: 'step ' + (cur + 1) + ' of ' + N + ': ' + (s.title || ''), view: D.asm ? (mode === 'asm' ? 'put together (author\'s assembly file ' + D.asm.file + ', whole model ' + D.asm.size.join(' x ') + ' mm)' : 'side by side') : (view ? 'side by side' : 'none'),
+        parts: (D.parts || []).map(function(p){ return {id: p.id, name: p.name, qty: p.qty, file: p.file || '', buy: p.buy || '', print: p.print || '', size_mm: p.size || null}; }),
+        hardware: D.hardware, steps: S.map(function(x, i){ return {n: i + 1, title: x.title, text: x.text, parts: x.parts, hardware: x.hardware, author_link: x.link ? x.link.url : ''}; }), print_note: D.print_note, limits: D.limits}); }
+  });
+})();
+</script>
+<!-- mbg-ask -->
+</body>
+</html>

@@ -1,335 +1,335 @@
 {
-  "title": "Obstacle-avoiding robot car: finished preview",
-  "creature": "Obstacle car",
-  "board": "arduino-nano",
-  "goal": "A two-wheel robot car that drives around on its own and turns away before it hits anything",
-  "body_note": "The car is drawn from its real parts: a clear acrylic 2WD chassis plate, two TT gear motors with 65 mm wheels, a ball caster, a 4 x AA holder, the breadboard with the Arduino Nano and TB6612 driver, a USB power bank and the HC-SR04 sensor on the front. The block in front is a stand-in for a wall.",
-  "story": [
-    "You switch it on and the Nano's sketch starts by itself.",
-    "It drives forward until the distance sensor sees something closer than 20 cm.",
-    "It stops, backs up a little and turns right on the spot.",
-    "Then it drives on."
-  ],
-  "start_caption": "You switch it on.",
-  "about": "An Arduino Nano reads an HC-SR04 distance sensor and drives two TT motors through a TB6612FNG driver. Closer than 20 cm: stop, back up, turn right, carry on.",
-  "model": {
-    "stand": "ground",
-    "look": "mechanical",
-    "parts": [
-      {
-        "id": "body",
-        "look": "chassis",
-        "shape": "box",
-        "size": [
-          150,
-          3,
-          210
-        ],
-        "pos": [
-          0,
-          44,
-          0
-        ],
-        "color": "#bfe3ff",
-        "finish": "shiny"
-      },
-      {
-        "id": "wheel_r",
-        "shape": "cylinder",
-        "size": [
-          65,
-          26,
-          65
-        ],
-        "pos": [
-          -88,
-          -11.5,
-          -88
-        ],
-        "color": "#16171a",
-        "finish": "rubber",
-        "parent": "body",
-        "rot": [
-          0,
-          0,
-          90
-        ]
-      },
-      {
-        "id": "wheel_l",
-        "shape": "cylinder",
-        "size": [
-          65,
-          26,
-          65
-        ],
-        "pos": [
-          88,
-          -11.5,
-          -88
-        ],
-        "color": "#16171a",
-        "finish": "rubber",
-        "parent": "body",
-        "rot": [
-          0,
-          0,
-          90
-        ]
-      },
-      {
-        "id": "motor_r",
-        "look": "tt_motor",
-        "shape": "box",
-        "size": [
-          22,
-          19,
-          64
-        ],
-        "pos": [
-          -62,
-          -11.5,
-          -67.5
-        ],
-        "rot": [
-          0,
-          180,
-          0
-        ],
-        "color": "#f2c81c",
-        "parent": "body"
-      },
-      {
-        "id": "motor_l",
-        "look": "tt_motor",
-        "shape": "box",
-        "size": [
-          22,
-          19,
-          64
-        ],
-        "pos": [
-          62,
-          -11.5,
-          -67.5
-        ],
-        "rot": [
-          0,
-          180,
-          0
-        ],
-        "color": "#f2c81c",
-        "parent": "body"
-      },
-      {
-        "id": "caster_post",
-        "shape": "cylinder",
-        "size": [
-          8,
-          22,
-          8
-        ],
-        "pos": [
-          0,
-          -13,
-          89
-        ],
-        "color": "#c9ced4",
-        "finish": "metal",
-        "parent": "body"
-      },
-      {
-        "id": "caster",
-        "look": "caster",
-        "shape": "cylinder",
-        "size": [
-          20,
-          20,
-          20
-        ],
-        "pos": [
-          0,
-          -34,
-          89
-        ],
-        "color": "#c9ced4",
-        "finish": "metal",
-        "parent": "body"
-      },
-      {
-        "id": "battery",
-        "look": "battery_aa",
-        "shape": "box",
-        "size": [
-          62,
-          17,
-          58
-        ],
-        "pos": [
-          0,
-          10,
-          -75
-        ],
-        "color": "#1c1d20",
-        "parent": "body"
-      },
-      {
-        "id": "breadboard",
-        "look": "breadboard",
-        "shape": "box",
-        "size": [
-          83,
-          9,
-          55
-        ],
-        "pos": [
-          0,
-          6,
-          -10
-        ],
-        "color": "#f3f1ea",
-        "parent": "body"
-      },
-      {
-        "id": "nano",
-        "look": "nano",
-        "shape": "box",
-        "size": [
-          45,
-          8,
-          18
-        ],
-        "pos": [
-          -14,
-          15,
-          -14
-        ],
-        "color": "#1a5fb4",
-        "parent": "body"
-      },
-      {
-        "id": "driver",
-        "look": "tb6612",
-        "shape": "box",
-        "size": [
-          20,
-          6,
-          20
-        ],
-        "pos": [
-          26,
-          14,
-          -8
-        ],
-        "color": "#6b2c91",
-        "parent": "body"
-      },
-      {
-        "id": "powerbank",
-        "look": "power_bank",
-        "shape": "box",
-        "size": [
-          70,
-          13,
-          32
-        ],
-        "pos": [
-          0,
-          8,
-          52
-        ],
-        "color": "#2a2c31",
-        "parent": "body"
-      },
-      {
-        "id": "sensor",
-        "look": "hcsr04",
-        "shape": "box",
-        "size": [
-          46,
-          20,
-          4
-        ],
-        "pos": [
-          0,
-          11,
-          98
-        ],
-        "color": "#1d4fa3",
-        "parent": "body"
-      },
-      {
-        "id": "wall",
-        "shape": "box",
-        "size": [
-          220,
-          90,
-          24
-        ],
-        "pos": [
-          0,
-          45,
-          385
-        ],
-        "color": "#c8b28a",
-        "finish": "wood"
-      }
+ "title": "Obstacle-avoiding robot car: finished preview",
+ "creature": "Obstacle car",
+ "board": "arduino-nano",
+ "goal": "A two-wheel robot car that drives around on its own and turns away before it hits anything",
+ "body_note": "The car is drawn from its real parts: a clear acrylic 2WD chassis plate, two TT gear motors with 65 mm wheels, a ball caster, a 4 x AA holder, the breadboard with the Arduino Nano and TB6612 driver, a USB power bank and the HC-SR04 sensor on the front. The block in front is a stand-in for a wall.",
+ "story": [
+  "You switch it on and the Nano's sketch starts by itself.",
+  "It drives forward until the distance sensor sees something closer than 20 cm.",
+  "It stops, backs up a little and turns right on the spot.",
+  "Then it drives on."
+ ],
+ "start_caption": "You switch it on.",
+ "about": "An Arduino Nano reads an HC-SR04 distance sensor and drives two TT motors through a TB6612FNG driver. Closer than 20 cm: stop, back up, turn right, carry on.",
+ "model": {
+  "stand": "ground",
+  "look": "mechanical",
+  "parts": [
+   {
+    "id": "body",
+    "look": "chassis",
+    "shape": "box",
+    "size": [
+     150,
+     3,
+     210
     ],
-    "joints": [
-      {
-        "part": "wheel_r",
-        "type": "spin",
-        "axis": "x",
-        "role": "wheel"
-      },
-      {
-        "part": "wheel_l",
-        "type": "spin",
-        "axis": "x",
-        "role": "wheel"
-      }
+    "pos": [
+     0,
+     44,
+     0
+    ],
+    "color": "#bfe3ff",
+    "finish": "shiny"
+   },
+   {
+    "id": "wheel_r",
+    "shape": "cylinder",
+    "size": [
+     65,
+     26,
+     65
+    ],
+    "pos": [
+     -88,
+     -11.5,
+     -88
+    ],
+    "color": "#16171a",
+    "finish": "rubber",
+    "parent": "body",
+    "rot": [
+     0,
+     0,
+     90
     ]
-  },
-  "actions": [
-    {
-      "at": 2.0,
-      "do": "drive",
-      "move": "forward",
-      "speed": 150,
-      "dur": 0.5,
-      "caption": "It drives forward."
-    },
-    {
-      "at": 2.5,
-      "do": "drive",
-      "move": "stop",
-      "dur": 0.3,
-      "caption": "Something is closer than 20 cm: it stops.",
-      "quiet": true
-    },
-    {
-      "at": 2.8,
-      "do": "drive",
-      "move": "backward",
-      "speed": 200,
-      "dur": 0.4,
-      "caption": "It backs up a little."
-    },
-    {
-      "at": 3.2,
-      "do": "drive",
-      "move": "right",
-      "speed": 200,
-      "dur": 0.6,
-      "caption": "It turns right on the spot."
-    },
-    {
-      "at": 3.8,
-      "do": "drive",
-      "move": "forward",
-      "speed": 200,
-      "dur": 1.4,
-      "caption": "The way is clear, so it drives on."
-    }
+   },
+   {
+    "id": "wheel_l",
+    "shape": "cylinder",
+    "size": [
+     65,
+     26,
+     65
+    ],
+    "pos": [
+     88,
+     -11.5,
+     -88
+    ],
+    "color": "#16171a",
+    "finish": "rubber",
+    "parent": "body",
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   },
+   {
+    "id": "motor_r",
+    "look": "tt_motor",
+    "shape": "box",
+    "size": [
+     22,
+     19,
+     64
+    ],
+    "pos": [
+     -62,
+     -11.5,
+     -67.5
+    ],
+    "rot": [
+     0,
+     180,
+     0
+    ],
+    "color": "#f2c81c",
+    "parent": "body"
+   },
+   {
+    "id": "motor_l",
+    "look": "tt_motor",
+    "shape": "box",
+    "size": [
+     22,
+     19,
+     64
+    ],
+    "pos": [
+     62,
+     -11.5,
+     -67.5
+    ],
+    "rot": [
+     0,
+     180,
+     0
+    ],
+    "color": "#f2c81c",
+    "parent": "body"
+   },
+   {
+    "id": "caster_post",
+    "shape": "cylinder",
+    "size": [
+     8,
+     22,
+     8
+    ],
+    "pos": [
+     0,
+     -13,
+     89
+    ],
+    "color": "#c9ced4",
+    "finish": "metal",
+    "parent": "body"
+   },
+   {
+    "id": "caster",
+    "look": "caster",
+    "shape": "cylinder",
+    "size": [
+     20,
+     20,
+     20
+    ],
+    "pos": [
+     0,
+     -34,
+     89
+    ],
+    "color": "#c9ced4",
+    "finish": "metal",
+    "parent": "body"
+   },
+   {
+    "id": "battery",
+    "look": "battery_aa",
+    "shape": "box",
+    "size": [
+     62,
+     17,
+     58
+    ],
+    "pos": [
+     0,
+     -11,
+     -60
+    ],
+    "color": "#1c1d20",
+    "parent": "body"
+   },
+   {
+    "id": "breadboard",
+    "look": "breadboard",
+    "shape": "box",
+    "size": [
+     55,
+     9,
+     165
+    ],
+    "pos": [
+     0,
+     6,
+     -10
+    ],
+    "color": "#f3f1ea",
+    "parent": "body"
+   },
+   {
+    "id": "nano",
+    "look": "nano",
+    "shape": "box",
+    "size": [
+     45,
+     8,
+     18
+    ],
+    "pos": [
+     -14,
+     15,
+     -14
+    ],
+    "color": "#1a5fb4",
+    "parent": "body"
+   },
+   {
+    "id": "driver",
+    "look": "tb6612",
+    "shape": "box",
+    "size": [
+     20,
+     6,
+     20
+    ],
+    "pos": [
+     26,
+     14,
+     -8
+    ],
+    "color": "#6b2c91",
+    "parent": "body"
+   },
+   {
+    "id": "powerbank",
+    "look": "power_bank",
+    "shape": "box",
+    "size": [
+     32,
+     13,
+     70
+    ],
+    "pos": [
+     50,
+     8,
+     20
+    ],
+    "color": "#2a2c31",
+    "parent": "body"
+   },
+   {
+    "id": "sensor",
+    "look": "hcsr04",
+    "shape": "box",
+    "size": [
+     46,
+     20,
+     4
+    ],
+    "pos": [
+     0,
+     11,
+     98
+    ],
+    "color": "#1d4fa3",
+    "parent": "body"
+   },
+   {
+    "id": "wall",
+    "shape": "box",
+    "size": [
+     220,
+     90,
+     24
+    ],
+    "pos": [
+     0,
+     45,
+     385
+    ],
+    "color": "#c8b28a",
+    "finish": "wood"
+   }
+  ],
+  "joints": [
+   {
+    "part": "wheel_r",
+    "type": "spin",
+    "axis": "x",
+    "role": "wheel"
+   },
+   {
+    "part": "wheel_l",
+    "type": "spin",
+    "axis": "x",
+    "role": "wheel"
+   }
   ]
+ },
+ "actions": [
+  {
+   "at": 2.0,
+   "do": "drive",
+   "move": "forward",
+   "speed": 180,
+   "dur": 0.5,
+   "caption": "It drives forward."
+  },
+  {
+   "at": 2.5,
+   "do": "drive",
+   "move": "stop",
+   "dur": 0.2,
+   "caption": "Something is closer than 20 cm: it stops.",
+   "quiet": true
+  },
+  {
+   "at": 2.7,
+   "do": "drive",
+   "move": "backward",
+   "speed": 180,
+   "dur": 0.4,
+   "caption": "It backs up a little."
+  },
+  {
+   "at": 3.1,
+   "do": "drive",
+   "move": "right",
+   "speed": 180,
+   "dur": 0.45,
+   "caption": "It turns right on the spot."
+  },
+  {
+   "at": 3.55,
+   "do": "drive",
+   "move": "forward",
+   "speed": 180,
+   "dur": 1.4,
+   "caption": "The way is clear, so it drives on."
+  }
+ ]
 }

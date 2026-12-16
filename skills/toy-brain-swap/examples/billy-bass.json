@@ -1,0 +1,819 @@
+{
+ "title": "Billy Bass with a new brain",
+ "goal": "the singing fish on the wall listens when I press a button, then talks back, moving its own mouth, head and tail",
+ "power_label": "5V 3A USB power",
+ "parts": [
+  {
+   "name": "Raspberry Pi Zero 2 WH",
+   "why": "The new brain. The \"H\" version has the header pins already soldered."
+  },
+  {
+   "name": "Big Mouth Billy Bass singing fish",
+   "why": "Gives its body, its two or three motors, its speaker and its battery box. Its own circuit board is unplugged and kept."
+  },
+  {
+   "name": "TB6612FNG motor driver board",
+   "why": "Lets the Pi's small signals switch the fish's motors, in both directions."
+  },
+  {
+   "name": "INMP441 I2S microphone",
+   "why": "Hears you. Runs on 3.3V."
+  },
+  {
+   "name": "MAX98357A I2S amplifier",
+   "why": "Drives the fish's own speaker from the Pi's digital audio."
+  },
+  {
+   "name": "Push button",
+   "why": "Press to make it listen."
+  },
+  {
+   "name": "LED and 330 ohm resistor",
+   "why": "Lights while it is listening."
+  },
+  {
+   "name": "Full-size breadboard (830 holes)",
+   "why": "Holds the parts so nothing needs soldering."
+  },
+  {
+   "name": "Jumper wires (male-to-male and female-to-male)",
+   "why": "Link the Pi, the breadboard and the fish's wires."
+  },
+  {
+   "name": "8 lever wire connectors, 2-way (Wago 221 style)",
+   "why": "Join each cut fish wire to a jumper wire by hand, with no soldering."
+  },
+  {
+   "name": "4 C batteries",
+   "why": "The fish's own battery box feeds the motors. The Pi is never powered from them."
+  },
+  {
+   "name": "Masking tape and a pen",
+   "why": "To label every wire before you unplug or cut it."
+  },
+  {
+   "name": "5V 3A USB power supply for the Pi",
+   "why": "Powers the Pi and the amplifier.",
+   "buy": "Raspberry Pi 5V 3A micro USB power supply"
+  },
+  {
+   "name": "microSD card, 16 GB or more (A1 or faster)",
+   "why": "Holds the Pi's system and your code.",
+   "buy": "microSD card 32GB A1 class 10"
+  }
+ ],
+ "place": [
+  {
+   "id": "drv",
+   "type": "module",
+   "col": 2,
+   "label": "Motor driver",
+   "pins": [
+    "VM",
+    "VCC",
+    "GND",
+    "AO1",
+    "AO2",
+    "BO2",
+    "BO1",
+    "GND2",
+    "PWMA",
+    "AIN2",
+    "AIN1",
+    "STBY",
+    "BIN1",
+    "BIN2",
+    "PWMB",
+    "GND3"
+   ],
+   "roles": {
+    "VM": "power",
+    "VCC": "power",
+    "GND": "gnd",
+    "AO1": "load",
+    "AO2": "load",
+    "BO2": "load",
+    "BO1": "load",
+    "GND2": "free",
+    "PWMA": "signal",
+    "AIN2": "signal",
+    "AIN1": "signal",
+    "STBY": "signal",
+    "BIN1": "signal",
+    "BIN2": "signal",
+    "PWMB": "signal",
+    "GND3": "free"
+   },
+   "max_v": {
+    "VCC": 3.6,
+    "VM": 13.5
+   },
+   "color": "red",
+   "ma": 5,
+   "rows": 2,
+   "row_gap": 0.5
+  },
+  {
+   "id": "amp",
+   "type": "max98357a",
+   "col": 16
+  },
+  {
+   "id": "mic",
+   "type": "inmp441",
+   "col": 31
+  },
+  {
+   "id": "btn",
+   "type": "button",
+   "col": 44
+  },
+  {
+   "id": "led",
+   "type": "led",
+   "col": 54,
+   "color": "red"
+  },
+  {
+   "id": "spk",
+   "type": "speaker",
+   "label": "The fish's own speaker"
+  },
+  {
+   "id": "batt",
+   "type": "device",
+   "label": "Fish battery box (4 C cells, 6V)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "source:6",
+    "-": "gnd"
+   },
+   "shape": "battery",
+   "size": [
+    110,
+    28,
+    55
+   ],
+   "max_a": 3.0
+  },
+  {
+   "id": "mouth",
+   "type": "device",
+   "label": "Mouth motor (in the fish)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 600,
+   "size": [
+    30,
+    22,
+    22
+   ]
+  },
+  {
+   "id": "body",
+   "type": "device",
+   "label": "Head and tail motor (in fish)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "motor",
+   "from": "batt",
+   "ma": 800,
+   "size": [
+    30,
+    22,
+    22
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Ground to the top rail",
+   "color": "black",
+   "text": "Pi pin 6 (GND) to the top ground rail.",
+   "wires": [
+    {
+     "from": {
+      "pi": 6
+     },
+     "to": {
+      "rail": "GND",
+      "side": "top"
+     }
+    }
+   ]
+  },
+  {
+   "title": "3.3V to the top rail",
+   "color": "orange",
+   "text": "Pi pin 1 (3.3V) to the top power rail. This rail feeds the microphone.",
+   "wires": [
+    {
+     "from": {
+      "pi": 1
+     },
+     "to": {
+      "rail": "3.3V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "5V to the bottom rail",
+   "color": "red",
+   "text": "Pi pin 2 (5V) to the bottom power rail. This rail feeds the amplifier.",
+   "wires": [
+    {
+     "from": {
+      "pi": 2
+     },
+     "to": {
+      "rail": "5V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Ground to the bottom rail",
+   "color": "black",
+   "text": "Pi pin 9 (GND) to the bottom ground rail, so both ground rails are joined through the Pi.",
+   "wires": [
+    {
+     "from": {
+      "pi": 9
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Amplifier power",
+   "color": "red",
+   "text": "Amplifier VIN to the 5V rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "amp",
+      "pin": "VIN"
+     },
+     "to": {
+      "rail": "5V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Amplifier ground",
+   "color": "black",
+   "text": "Amplifier GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "amp",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Audio bit clock",
+   "color": "yellow",
+   "text": "Pi pin 12 (GPIO18) to amplifier BCLK.",
+   "wires": [
+    {
+     "from": {
+      "pi": 12
+     },
+     "to": {
+      "part": "amp",
+      "pin": "BCLK"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Audio word clock",
+   "color": "green",
+   "text": "Pi pin 35 (GPIO19) to amplifier LRC.",
+   "wires": [
+    {
+     "from": {
+      "pi": 35
+     },
+     "to": {
+      "part": "amp",
+      "pin": "LRC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Audio data out",
+   "color": "blue",
+   "text": "Pi pin 40 (GPIO21) to amplifier DIN.",
+   "wires": [
+    {
+     "from": {
+      "pi": 40
+     },
+     "to": {
+      "part": "amp",
+      "pin": "DIN"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Speaker",
+   "color": "grey",
+   "text": "The two wires you labelled SPEAKER go into the amplifier's screw terminal. Either way round works.",
+   "labels": [
+    "Speaker",
+    "Amp terminal"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "spk",
+      "pin": "+"
+     },
+     "to": {
+      "part": "amp",
+      "pin": "SPK+"
+     }
+    },
+    {
+     "from": {
+      "part": "spk",
+      "pin": "-"
+     },
+     "to": {
+      "part": "amp",
+      "pin": "SPK-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Microphone power",
+   "color": "orange",
+   "text": "Microphone VDD to the 3.3V rail. Do not use 5V here.",
+   "wires": [
+    {
+     "from": {
+      "part": "mic",
+      "pin": "VDD"
+     },
+     "to": {
+      "rail": "3.3V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Microphone ground",
+   "color": "black",
+   "text": "Microphone GND to the top ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "mic",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Microphone channel select",
+   "color": "black",
+   "text": "Microphone L/R to the bottom ground rail. This sets it to the left channel.",
+   "wires": [
+    {
+     "from": {
+      "part": "mic",
+      "pin": "LR"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Share the bit clock",
+   "color": "yellow",
+   "text": "From the amplifier's BCLK row to microphone SCK. Both parts use the same clock.",
+   "labels": [
+    "Amp BCLK row",
+    "Mic SCK"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "amp",
+      "pin": "BCLK"
+     },
+     "to": {
+      "part": "mic",
+      "pin": "SCK"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Share the word clock",
+   "color": "green",
+   "text": "From the amplifier's LRC row to microphone WS.",
+   "labels": [
+    "Amp LRC row",
+    "Mic WS"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "amp",
+      "pin": "LRC"
+     },
+     "to": {
+      "part": "mic",
+      "pin": "WS"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Audio data in",
+   "color": "grey",
+   "text": "Pi pin 38 (GPIO20) to microphone SD.",
+   "wires": [
+    {
+     "from": {
+      "pi": 38
+     },
+     "to": {
+      "part": "mic",
+      "pin": "SD"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Button signal",
+   "color": "purple",
+   "text": "Pi pin 11 (GPIO17) to one leg of the button.",
+   "wires": [
+    {
+     "from": {
+      "pi": 11
+     },
+     "to": {
+      "part": "btn",
+      "pin": "A"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Button ground",
+   "color": "black",
+   "text": "The button's other leg to the top ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "btn",
+      "pin": "B"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  },
+  {
+   "title": "LED signal",
+   "color": "teal",
+   "text": "Pi pin 13 (GPIO27) to the free end of the 330 ohm resistor. The resistor's other end shares a row with the LED's long leg.",
+   "labels": [
+    "Pin 13 \u00b7 GPIO27",
+    "Resistor"
+   ],
+   "wires": [
+    {
+     "from": {
+      "pi": 13
+     },
+     "to": {
+      "part": "led",
+      "pin": "IN"
+     }
+    }
+   ]
+  },
+  {
+   "title": "LED ground",
+   "color": "black",
+   "text": "The LED's short leg to the top ground rail.",
+   "labels": [
+    "LED short leg",
+    "Ground rail"
+   ],
+   "wires": [
+    {
+     "from": {
+      "part": "led",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver logic power",
+   "color": "orange",
+   "text": "Top 3.3V rail to driver VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver ground",
+   "color": "black",
+   "text": "Driver GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Driver switched on",
+   "color": "orange",
+   "text": "Top 3.3V rail to driver STBY. This keeps the driver awake.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "STBY"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Mouth motor direction A",
+   "color": "yellow",
+   "text": "Pi pin 15 (GPIO22) to driver AIN1.",
+   "wires": [
+    {
+     "from": {
+      "pi": 15
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Mouth motor direction B",
+   "color": "yellow",
+   "text": "Pi pin 16 (GPIO23) to driver AIN2.",
+   "wires": [
+    {
+     "from": {
+      "pi": 16
+     },
+     "to": {
+      "part": "drv",
+      "pin": "AIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Mouth motor power level",
+   "color": "green",
+   "text": "Pi pin 32 (GPIO12) to driver PWMA. This pin sets how hard the mouth motor pulls.",
+   "wires": [
+    {
+     "from": {
+      "pi": 32
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMA"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Head and tail motor direction A",
+   "color": "blue",
+   "text": "Pi pin 18 (GPIO24) to driver BIN1.",
+   "wires": [
+    {
+     "from": {
+      "pi": 18
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Head and tail motor direction B",
+   "color": "blue",
+   "text": "Pi pin 22 (GPIO25) to driver BIN2.",
+   "wires": [
+    {
+     "from": {
+      "pi": 22
+     },
+     "to": {
+      "part": "drv",
+      "pin": "BIN2"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Head and tail motor power level",
+   "color": "green",
+   "text": "Pi pin 33 (GPIO13) to driver PWMB.",
+   "wires": [
+    {
+     "from": {
+      "pi": 33
+     },
+     "to": {
+      "part": "drv",
+      "pin": "PWMB"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Mouth motor",
+   "color": "white",
+   "text": "Driver AO1 and AO2 to the two wires you labelled MOUTH. Either way round: the code has a setting to flip the direction.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO1"
+     },
+     "to": {
+      "part": "mouth",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "AO2"
+     },
+     "to": {
+      "part": "mouth",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Head and tail motor",
+   "color": "white",
+   "text": "Driver BO1 and BO2 to the two wires you labelled BODY.",
+   "wires": [
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO1"
+     },
+     "to": {
+      "part": "body",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "drv",
+      "pin": "BO2"
+     },
+     "to": {
+      "part": "body",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Battery ground joins the Pi's",
+   "color": "black",
+   "text": "The fish's battery box black wire to the bottom ground rail. The Pi and the battery must share ground or the motors won't respond.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "-"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Motor power (last)",
+   "color": "red",
+   "text": "With the fish's switch OFF, the battery box red wire to driver VM. Never connect it to the 5V or 3.3V rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "batt",
+      "pin": "+"
+     },
+     "to": {
+      "part": "drv",
+      "pin": "VM"
+     }
+    }
+   ]
+  }
+ ],
+ "extra_checks": [
+  {
+   "status": "pass",
+   "text": "The button connects to ground and uses the Pi's built-in pull-up, so no extra resistor is needed."
+  },
+  {
+   "status": "watch",
+   "text": "The fish's motors pull against springs and stall at the end of their travel. The code never holds one out longer than MAX_HOLD seconds; do not raise it above 10."
+  },
+  {
+   "status": "watch",
+   "text": "If the mouth or the head moves the wrong way on the first test, set MOUTH_FLIP or BODY_FLIP to True in the code. Nothing needs rewiring."
+  },
+  {
+   "status": "watch",
+   "text": "Some fish have one motor for head and tail and some have a separate tail motor. This guide drives the mouth and one body motor; a third motor is left unplugged and labelled."
+  }
+ ],
+ "code_intro": "This first version behaves like a parrot: press the button, it listens for 4 seconds, then turns its head, repeats what it heard while its mouth moves, and flicks its tail.",
+ "config": [
+  "dtoverlay=googlevoicehat-soundcard"
+ ],
+ "install": [
+  "sudo apt install -y python3-gpiozero"
+ ],
+ "code_file": "billy.py",
+ "code": "from gpiozero import Button, LED, Motor\nfrom signal import pause\nimport subprocess, threading, time\n\n# --- settings to change after the first test ---\nMOUTH_FLIP = False     # True if the mouth does not open when the code says \"open\"\nBODY_FLIP = False      # True if the tail moves when the code asks for the head\nHAS_TAIL = True        # False if your fish only lifts its head\nMOUTH_POWER = 0.9      # 0 to 1: lower it if the mouth slams\nBODY_POWER = 0.8\nMAX_HOLD = 8           # seconds: never hold the head or tail out longer, the motor gets hot\n\nbutton = Button(17)\nled = LED(27)\nmouth = Motor(forward=22, backward=23, enable=12)\nbody = Motor(forward=24, backward=25, enable=13)\nCLIP = \"/tmp/heard.wav\"\n\ndef mouth_open():\n    (mouth.backward if MOUTH_FLIP else mouth.forward)(MOUTH_POWER)\n\ndef mouth_shut():\n    mouth.stop()               # a spring closes it\n\ndef head_out():\n    (body.backward if BODY_FLIP else body.forward)(BODY_POWER)\n\ndef tail_out():\n    if HAS_TAIL:\n        (body.forward if BODY_FLIP else body.backward)(BODY_POWER)\n\ndef rest():\n    body.stop()                # springs bring head and tail back\n    mouth.stop()\n\ndef flap(stop):\n    while not stop.is_set():\n        mouth_open()\n        time.sleep(0.12)\n        mouth_shut()\n        time.sleep(0.14)\n\ndef listen_and_repeat():\n    led.on()\n    subprocess.run([\"arecord\", \"-D\", \"plughw:0\", \"-f\", \"S16_LE\",\n                    \"-r\", \"16000\", \"-c\", \"1\", \"-d\", \"4\", CLIP])\n    led.off()\n    head_out()                 # turn to face you\n    time.sleep(0.6)\n    stop = threading.Event()\n    t = threading.Thread(target=flap, args=(stop,))\n    t.start()\n    started = time.time()\n    play = subprocess.Popen([\"aplay\", \"-D\", \"plughw:0\", CLIP])\n    while play.poll() is None:\n        if time.time() - started > MAX_HOLD:\n            body.stop()        # let the head rest on a long clip\n        time.sleep(0.05)\n    stop.set()\n    t.join()\n    rest()\n    tail_out()                 # one tail flick to finish\n    time.sleep(0.4)\n    rest()\n\nrest()\nbutton.when_pressed = listen_and_repeat\npause()\n",
+ "code_note": "If recording fails, the sound card may not be number 0. Run arecord -l and change plughw:0 to match."
+}

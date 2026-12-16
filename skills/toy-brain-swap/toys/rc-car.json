@@ -1,0 +1,120 @@
+{
+ "title": "Open the toy: a toy radio-controlled car",
+ "toy": "Toy-grade radio-controlled car (AA or AAA cells, or a pack up to 9.6V)",
+ "known": true,
+ "lead": "Open the car, unplug its radio board, and find and label its drive motor, its steering motor and its battery wires. About 20 to 30 minutes.",
+ "versions": "This profile is for cheap toy cars: the kind with full left, straight or full right steering and nothing in between. Inside these, both the drive and the steering are plain two-wire motors. If your car's steering part has three wires it is a servo, and if the car is a hobby-grade model with a large motor and a separate speed controller, this profile does not fit: treat it as an unknown toy.",
+ "safety": [
+  "Take every battery out of the toy before you undo a single screw, and keep them out until the Wiring tab says to put them back.",
+  "Only open toys that run on batteries. A toy that plugs into the wall (mains power) is never opened with this guide.",
+  "Wait a minute after removing the batteries before touching the circuit board.",
+  "You are changing a toy for good. It will no longer do its original tricks, and the maker's warranty ends.",
+  "Keep the small screws and any springs in a cup: they are choking hazards and easy to lose. Not a job for small children.",
+  "A car with a rechargeable lithium pack (flat, silver or blue, marked LiPo or Li-ion): unplug the pack and never cut its wires or let them touch."
+ ],
+ "tools": [
+  "Small cross-head (Phillips) screwdrivers, sizes 0 and 1",
+  "Masking tape and a pen, for labels",
+  "One loose AA battery (1.5V) with two jumper wires, to test what each motor does",
+  "Wire cutters or small scissors",
+  "Lever wire connectors, 2-way (Wago 221 style): one per wire you keep",
+  "Your phone, to photograph every stage before you change it",
+  "A multimeter, if you have one (useful, not required)"
+ ],
+ "steps": [
+  {
+   "title": "Photograph the car and take the batteries out",
+   "text": "Photograph the car from above and underneath. Take out all the batteries, or unplug the pack. Count the cells and write the number down (cells x 1.5V, or the voltage printed on the pack). Put the hand-held remote aside: it is no longer used.",
+   "check": "No batteries in the car, and you have written down its battery voltage."
+  },
+  {
+   "title": "Take the body shell off",
+   "text": "Turn the car over and undo the screws that hold the top shell (often four, sometimes hidden under stickers). Lift the shell off. If the circuit board is under a second cover, undo that too.",
+   "check": "You can see one circuit board with wires going to the front (steering), the back (drive) and the battery box."
+  },
+  {
+   "title": "Photograph the board before touching it",
+   "text": "Take two sharp photos of the board showing where every wire lands and any letters printed beside them.",
+   "check": "In the photos you can follow each wire from the board to where it goes."
+  },
+  {
+   "title": "Find and label the battery wires",
+   "text": "Follow the two wires from the battery box (or pack plug) to the board. Label the one from the + end BATT+ and the other BATT-. The wire that runs through the on/off switch is usually BATT+: keep the switch in line.",
+   "check": "BATT+ and BATT- are labelled, and the car's own on/off switch is still part of the BATT+ wire."
+  },
+  {
+   "title": "Free and test the drive motor pair",
+   "text": "Two wires run to the motor at the driven wheels (a four-wheel-drive toy has a motor at each end with their wires joined: treat the joined wires as one pair). Cut them close to the board and strip 8 mm from each end. Lift the car so the wheels are off the table. Hold the two bare ends of the pair you think is the drive motor on the two ends of the loose AA battery for one second. The driven wheels should turn slowly. Then swap the ends on the battery and try once more. One and a half volts is gentle: the part moves slowly and nothing can be harmed. Never use the toy's full battery box for this test.",
+   "check": "You saw the wheels turn. The pair is labelled DRIVE."
+  },
+  {
+   "title": "Free and test the steering motor pair",
+   "text": "Two wires run to the small motor at the front wheels. Cut them close to the board and strip the ends. Hold the two bare ends of the pair you think is the steering motor on the two ends of the loose AA battery for one second. The front wheels should swing to one side, and spring back to straight when you let go; the other way round they swing to the other side. Then swap the ends on the battery and try once more. One and a half volts is gentle: the part moves slowly and nothing can be harmed. Never use the toy's full battery box for this test.",
+   "check": "You saw the front wheels turn both ways and return to the middle. The pair is labelled STEER."
+  },
+  {
+   "title": "Take the old board out",
+   "text": "Cut BATT+ and BATT- close to the board and strip 8 mm from each. Any aerial wire, lights or sound wires stay on the old board. Unscrew the board and bag it with its screws.",
+   "check": "Coming from the car: DRIVE (2 wires), STEER (2), BATT+ and BATT-, all labelled. The old board is out."
+  },
+  {
+   "title": "Put a lever connector on every wire",
+   "text": "Lift the lever, push one bare wire fully in, snap the lever down and tug. One connector per wire, six in all.",
+   "check": "Six connectors, none touching another wire's bare metal."
+  },
+  {
+   "title": "Leave the shell off for now",
+   "text": "Keep the shell off and the wheels off the table (rest the car on a small box) until the code has run once. The new board rides where the old one was, or on top, once everything works.",
+   "check": "The car is propped up with its wheels free, all labelled wires reach the table, batteries still out."
+  }
+ ],
+ "labels": [
+  {
+   "tag": "DRIVE",
+   "what": "The two wires of the motor (or joined pair of motors) that turns the driven wheels.",
+   "how": "On the loose AA battery the wheels turn slowly; swapped, they turn the other way."
+  },
+  {
+   "tag": "STEER",
+   "what": "The two wires of the small motor that swings the front wheels left or right. A spring centres them.",
+   "how": "On the loose AA battery the front wheels swing to one side; swapped, to the other."
+  },
+  {
+   "tag": "BATT+",
+   "what": "Plus of the car's own batteries, through its on/off switch. Feeds the motor driver only.",
+   "how": "It comes from the battery box's + end. A multimeter reads the battery voltage from BATT- to BATT+ with batteries in and the switch on."
+  },
+  {
+   "tag": "BATT-",
+   "what": "Minus of the car's batteries. Joins the new board's ground.",
+   "how": "It comes from the battery box's - end."
+  }
+ ],
+ "next": "Go on to the wiring: its steps use the same label words (DRIVE, STEER, BATT+ and BATT-).",
+ "sources": [
+  {
+   "title": "Can we hack a radio-controlled car?",
+   "by": "HackSpace, in Raspberry Pi Official Magazine",
+   "url": "https://magazine.raspberrypi.com/articles/can-we-hack-a-radio-controlled-car",
+   "gave": "a motor driver replaces the car's board; the car's own regulator must not power the new board"
+  },
+  {
+   "title": "RC Car project",
+   "by": "Microsoft MakeCode for micro:bit",
+   "url": "https://makecode.microbit.org/v0/projects/rc-car",
+   "gave": "the wires inside a toy car: two for power, two for the steering motor, pairs for the drive motors"
+  },
+  {
+   "title": "Arduino remote control car conversion",
+   "by": "a Fritzing project author",
+   "url": "https://fritzing.org/tags/arduino%20motor",
+   "gave": "cheap cars steer with a plain motor, dearer ones with a servo; four-wheel-drive motors are joined in parallel"
+  },
+  {
+   "title": "Micro RC car teardown",
+   "by": "a Hackaday.io member",
+   "url": "https://hackaday.io/project/163496-micro-rc-car-teardown/log/158438-teardown",
+   "gave": "steering has only left, straight and right"
+  }
+ ]
+}

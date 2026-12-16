@@ -1,0 +1,1 @@
+{"title": "Small robot arm with gripper: mechanics", "kind": "arm", "servo": "mg90s", "upper_mm": 60, "fore_mm": 55, "finger_mm": 55, "payload_g": 20, "bed_mm": 180, "clearance_mm": 0.3, "material": "PETG"}

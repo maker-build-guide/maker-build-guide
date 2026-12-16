@@ -73,6 +73,8 @@ Each joint:
 
 - `drive`: `voice` follows the sound (mouths), `lift` is the limb movement (wings, arms, ears), `listen` is the pose while listening (a head tilt), `idle` is a slow sway (add `speed`, and `phase` if needed).
 - Left and right `lift` joints on the y or z axis need opposite `degrees`.
+- Only what has its own servo or motor in the build moves. Give a joint only to a part a servo of the install guide turns, with `degrees` equal to the swing in the starter code (a jaw the code turns from 90 to 115 is `25`). No `idle` or `listen` joint for a toy whose head has no servo: the preview must not show movements the real build cannot make.
+- Match the code's timing: `"listen_s"` is how long it records (`arecord -d 4` is `4`; default 2), `"squawk_lifts"` how many times the code lifts the limbs with its end call (0, 1 or 2; default 2).
 - A mouth that opens downward is `axis: "x"` with positive degrees when the toy faces the viewer.
 
 Typical sizes: a hand puppet body is 80 to 130 mm wide and 120 to 200 mm tall. The box top is 200 x 140 mm.
@@ -137,7 +139,7 @@ Action mode works for anything: gadgets, home devices, vehicles, walking robots,
   - Steering: hinge joints about y with `"role": "steer"` on the front wheel pivots.
   - Legs: hinge joints with `"leg"` (`fl`, `fr`, `bl`, `br`, `ml`, `mr`) and `"role": "hip"` (swings the leg forward and back) or `"knee"` (lifts the foot), optional `"sign": -1` to turn that joint the other way. Four legs trot (diagonal pairs together); six legs use a tripod gait (front-left, middle-right and back-left together). Every foot must touch the ground at rest. The script simulates the gait and tells you which joint needs `"sign": -1` when a lifted foot swings backward or a knee pushes its foot into the ground. Legs that stick out sideways (a spider) usually need `"sign": -1` on one side.
   - A mouth that follows the sound: keep `"drive": "voice"` with `degrees`.
-- `actions`: what it does, in order, each with `at` (seconds) and `dur`, and an optional `caption`:
+- `actions`: what it does, in order, each with `at` (seconds) and `dur`, and an optional `caption`. Take every time and speed from the starter code: each `delay()` or `sleep()` is a `dur`, one `SPEED` in the code is one `speed` for every drive (in mm/s: about 1.1 mm/s per PWM step for TT gear motors at 6V, so `SPEED = 160` is about 180), and a spin turn in the code (one motor forward, one back) is a `left` or `right` drive; the preview turns it at the rate its wheels would, so its angle follows from the code's own time. Put anything the build reacts to (a wall it stops at) at the distance the code uses (`NEAR_CM = 20`: the wall's near face 200 mm ahead of the sensor when the stop starts).
   - `{"do": "move", "joint": "lid", "to": -70}`: a hinge to an angle. The angle is used as written: `sign` only affects walking, so a mirror-image joint with `"sign": -1` needs the opposite angle to move the same way. The script stops if a move pushes any piece into the ground or table.
   - `{"do": "slide", "joint": "gate", "to": 34}`: a slide to a distance in mm
   - `{"do": "spin", "joint": "fan", "speed": 2}`: turns per second
@@ -159,6 +161,12 @@ Action mode works for anything: gadgets, home devices, vehicles, walking robots,
 A piece with `"world": true` (and no parent) stays where it is on the floor while the build drives: use it for the black tape of a line follower, an obstacle, a wall or a target.
 
 For anything that drives, set `"kind": "vehicle"` and build the model with `"stand": "ground"`: no base box, the wheels touch the ground (lowest point 0), front toward +z. Give each driven wheel a piece ending in `_l` or `_r`, shaped as a cylinder turned with `"rot": [0, 0, 90]`, and a joint `{"part": "wheel_l", "axis": "x", "drive": "spin"}`. The vehicle faces you, so its own left side is +x: put the `_l` wheel (the one the left motor drives) at positive x, as in "Any build" above. The page turns each wheel with the motor on its side, judged by where the wheel sits (+x left, -x right), not by its name, so turns look right and match the install guide. Add `"drive": {"pattern": [["forward", 1.0], ["left", 1.0], ...], "speed_mm_s": 350}` copied from what the starter code does (moves: forward, backward, left, right, stop; seconds 0.2 to 5). The sound is the motors' whine, `"sound": {"mode": "machine", "call": "none"}`, or `"call": "beep"` for a start beep. `moves`, `says` and `repeats_voice` are not needed. The camera follows the vehicle. For a line follower add `"line": true` to `"drive"` (or say "line follower" in the title): black tape is drawn on the floor along the route it drives. When the build has a screen, the first view faces it. See `examples/robot-car.json`.
+
+## Pause, the small player, and builds with mechanics
+
+- Every preview has a Pause button beside Play: it holds the picture, the tones and the browser's own voice where they are, and "Carry on" continues from there. A line spoken by the Claude app's voice cannot be held: it finishes its sentence.
+- Inside the tabbed page, the Build guide shows a "Watch it work" button after its last step. It opens this preview in a small player on top of the guide (it starts by itself; Pause, Play again and Close). Nothing to add to the spec.
+- When the build has a Mechanics tab (mechanical-build, anything but joints hidden inside a toy's body), `build_all.py` fills the Preview tab with the real parts from the Mechanics tab instead: the printed parts, servos and screws, finished and moving through their checked range. A preview spec is not needed for those builds.
 
 ## Part of a full build
 

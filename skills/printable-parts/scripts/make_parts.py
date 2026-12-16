@@ -164,19 +164,22 @@ def design(spec):
     parts.append({'file': 'servo_plate.stl', 'name': 'Servo plate', 'copies': n, 'thick': 3.0,
                   'outer': rounded_rect(0, 0, 46, 32, 4), 'holes': holes,
                   'use': 'One per servo. The servo body drops through the slot and its two ears screw to the plate with the servo\'s own screws. '
-                         'The four corner holes take cable ties or wire to fix the plate to the spine rod.',
-                  'dims': ['46 x 32 mm, 3 mm thick', 'Servo slot %.1f x %.1f mm' % (23.0 + cl, 12.4 + cl), 'Screw holes 2.2 mm, 27.8 mm apart', 'Tie holes 4 mm']})
+                         'The four corner holes take M3 or M4 screws, to bolt the plate flat to a lid, a wall or a frame. To hold a servo on the spine rod, '
+                         'use the rod bracket from the Mechanics tab instead: it clamps on the rod between two nuts.',
+                  'dims': ['46 x 32 mm, 3 mm thick', 'Servo slot %.1f x %.1f mm' % (23.0 + cl, 12.4 + cl), 'Screw holes 2.2 mm, 27.8 mm apart', 'Corner holes 4 mm']})
     # 2. rod flange: fixes the spine rod to the top of the post
     holes = [circle(0, 0, rod / 2)] + [circle(14 * math.cos(a), 14 * math.sin(a), 1.7) for a in (math.radians(90), math.radians(210), math.radians(330))]
     parts.append({'file': 'rod_flange.stl', 'name': 'Rod flange', 'copies': 2, 'thick': 5.0, 'outer': circle(0, 0, 20, 72), 'holes': holes,
-                  'use': 'Two discs stacked on top of the post. The spine rod pushes through the centre hole and is glued. Three screws hold the discs to the post.',
+                  'use': 'Two discs that clamp the box lid from both sides. The threaded spine rod passes through the centre hole and a nut tightens against each disc. '
+                         'Three screws can fix a disc to the lid as well. Nothing is glued.',
                   'dims': ['40 mm across, 5 mm thick', 'Rod hole %.1f mm' % rod, 'Three 3.4 mm screw holes on a 28 mm circle']})
     # 3. speaker ring: holds the speaker against the fabric
     r_out = spk / 2 + 5
     holes = [circle(0, 0, spk / 2 - 2.0)] + [circle((r_out - 2.2) * math.cos(math.radians(a)), (r_out - 2.2) * math.sin(math.radians(a)), 0.9, 16) for a in range(45, 360, 90)]
     parts.append({'file': 'speaker_ring.stl', 'name': 'Speaker ring', 'copies': 1, 'thick': 2.0, 'outer': circle(0, 0, r_out, 96), 'holes': holes,
-                  'use': 'Glue the speaker\'s rim to the ring, then sew or tie the ring to the inside of the body through the four small holes.',
-                  'dims': ['%.0f mm across, 2 mm thick' % (2 * r_out), 'Sound opening %.0f mm' % (spk - 4), 'Four 1.8 mm sewing holes']})
+                  'use': 'Fix the speaker\'s rim to the ring with a ring of strong double-sided mounting tape (nothing on the cone), then fasten the ring inside the body '
+                         'through the four small holes: small screws into a hard body, or stitched to a soft one.',
+                  'dims': ['%.0f mm across, 2 mm thick' % (2 * r_out), 'Sound opening %.0f mm' % (spk - 4), 'Four 1.8 mm fixing holes']})
     # 4. electronics tray: screw the Pi and the servo driver down, strap the rest
     w, d = min(bx - 6, 174), min(bz - 6, 114)
     holes = []
@@ -218,7 +221,7 @@ ul{margin:.3rem 0 0;padding-left:1.2rem}.mut{color:var(--mut);font-size:.9rem}
 </style></head><body><div class="wrap">
 <h1>%(title)s</h1>
 <div class="note"><strong>Designed and checked by a script, not printed or test-fitted.</strong> The meshes are closed and the sizes are exact, but nobody has printed these parts. Hole sizes are for typical parts: measure your own servo, rod and speaker first, and print one servo plate as a test before the rest.</div>
-<div class="card"><strong>Print settings to start from</strong><ul><li>PLA or PETG, 0.2 mm layers, 3 walls, 20 percent infill.</li><li>Every part prints flat, with no supports.</li><li>If a hole is too tight, drill it out. If it is loose, add a drop of glue.</li></ul></div>
+<div class="card"><strong>Print settings to start from</strong><ul><li>PLA or PETG, 0.2 mm layers, 3 walls, 20 percent infill.</li><li>Every part prints flat, with no supports.</li><li>If a hole is too tight, drill it out. If it is loose, print the part again with a smaller "clearance_mm".</li></ul></div>
 %(cards)s
 </div></body></html>'''
 

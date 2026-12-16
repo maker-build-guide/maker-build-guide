@@ -3,7 +3,7 @@
 
 Usage:
   python3 make_hub.py OUT_DIR --title "Talking parrot" [--guide install.html] [--preview preview.html]
-                      [--wiring wiring.html] [--parts parts.html]
+                      [--wiring wiring.html] [--parts parts.html] [--mech mech.html]
 
 Writes OUT_DIR/index.html (the tab page) and copies each page beside it as guide.html, preview.html,
 wiring.html and parts.html. Publish the whole folder as ONE artifact (index.html plus the copied pages)
@@ -13,12 +13,15 @@ The build guide tab opens first. At least one page is needed.
 import argparse
 import html
 import os
+import re
 import shutil
 import sys
 
-TABS = [('guide', 'Build guide', 'The step-by-step build, with a narrated walkthrough.'),
+TABS = [('toy', 'Open the toy', 'Open the toy, then find, test and label its motor, speaker and battery wires.'),
+        ('guide', 'Build guide', 'The step-by-step build, with a narrated walkthrough.'),
         ('wiring', 'Wiring', 'Wire the circuit on a breadboard, one wire at a time, and check it with a photo.'),
         ('code', 'Code', 'Put the code on your board, step by step: for beginners and for people who have done it before.'),
+        ('mech', 'Mechanics', 'Build the moving parts: every bracket, joint and screw, step by step, then see them move.'),
         ('preview', 'Preview', 'What the finished build does, with sound.'),
         ('parts', '3D parts', 'Printable parts, only if you have a 3D printer.')]
 
@@ -74,6 +77,8 @@ iframe.on{display:block}
 body.typing header,body.fs header{display:none}
 @media (max-width:560px){nav.many button svg{display:none}nav.many button{padding:0 3px;font-size:13px!important}}
 @media (max-width:460px){nav.many button span{font-size:0!important}nav.many button span::after{content:attr(data-s);font-size:13px}}
+@media (orientation:landscape) and (max-height:540px){nav button svg{display:none}nav button{padding:0 6px}nav button span{font-size:0!important}nav button span::after{content:attr(data-s);font-size:13px}}
+@media (max-width:460px){nav.many.six button{padding:0 1px;letter-spacing:-.2px}nav.many.six button span::after{font-size:12.5px}}
 /* Phone turned sideways: title, tabs and the notice share one slim line so the page below keeps the height */
 @media (orientation:landscape) and (max-height:540px){
   header{display:flex;align-items:center;gap:10px;padding:4px max(10px,env(safe-area-inset-left)) 4px!important}
@@ -105,9 +110,9 @@ body.typing header,body.fs header{display:none}
   function show(id){
     if(!TABS.some(t => t.id === id)) id = TABS[0].id;
     btns.forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
-    if(!frames[id]){ const f = document.createElement('iframe'); f.src = id + '.html'; f.title = TABS.find(t => t.id === id).label; f.addEventListener('load', () => { f.dataset.loaded = '1'; });
+    if(!frames[id]){ const f = document.createElement('iframe'); f.src = id + '.html'; f.title = TABS.find(t => t.id === id).label; f.addEventListener('load', () => { f.dataset.loaded = '1'; try{ f.contentWindow.postMessage({mbg: 'tabs', ids: TABS.map(t => t.id)}, '*'); }catch(e){} });
       f.setAttribute('allow', 'autoplay; fullscreen'); main.appendChild(f); frames[id] = f; 
-      if(TABS.find(t => t.id === id).ref) f.addEventListener('load', () => { try{ f.contentWindow.postMessage({mbg: 'ref'}, '*'); }catch(e){} }); }
+      if(TABS.find(t => t.id === id).ref) f.addEventListener('load', () => { try{ f.contentWindow.postMessage({mbg: 'ref', text: String(TABS.find(t => t.id === id).ref)}, '*'); }catch(e){} }); }
     const back = frames[id] && !frames[id].classList.contains('on');
     Object.keys(frames).forEach(k => frames[k].classList.toggle('on', k === id));
     if(back){ try{ frames[id].contentWindow.postMessage({mbg: 'shown'}, '*'); }catch(e){} }   // coming back to a tab: it shows its step, not wherever it was scrolled
@@ -157,7 +162,7 @@ def make_code_page(pages, title, extra=None):
         c = sp.get('circuit')
         return sp.get('board') or (c.get('board') if isinstance(c, dict) else None)
     board = board_of(src) or next((board_of(sp) for sp in specs if board_of(sp)), None)
-    keep = dict((k, src[k]) for k in ('code', 'code_file', 'code_intro', 'code_note', 'install', 'config', 'libraries', 'board_name', 'edits', 'works_when', 'tune', 'upload_power', 'run_power') if k in src)
+    keep = dict((k, src[k]) for k in ('code', 'code_file', 'code_intro', 'code_note', 'install', 'config', 'libraries', 'board_name', 'board_usb', 'edits', 'works_when', 'tune', 'upload_power', 'run_power') if k in src)
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'bench-wiring-guide', 'scripts'))
         import libmap
@@ -167,7 +172,9 @@ def make_code_page(pages, title, extra=None):
     except Exception:
         pass
     keep['title'] = title
-    keep['wiretab'] = 'Circuit' if ('guide' in pages and 'wiring' in pages) else 'Wiring'
+    keep['wiretab'] = 'Circuit' if (('guide' in pages or INBODY) and 'wiring' in pages) else 'Wiring'
+    if INBODY:
+        keep['guidetab'] = 'Mechanics tab'
     if extra and not any(k in pages for k in ('guide', 'wiring')):
         keep['code_only'] = True
     wsrc = next((sp for sp in specs if isinstance(sp.get('steps'), list) and sp.get('place') is not None), None) or next((sp.get('circuit') for sp in specs if isinstance(sp.get('circuit'), dict)), None)
@@ -280,7 +287,7 @@ def detect_modules(specs):
 def difficulty(pages):
     """How hard the build is for someone new to this: (level, reasons, tip). A spec's own "difficulty" wins."""
     import re
-    specs = [page_spec(p) for p in pages.values()]
+    specs = [page_spec(p) for k, p in pages.items() if k not in ('mech', 'toy')]
     for sp in specs:
         d = sp.get('difficulty')
         if isinstance(d, str) and d.strip().lower() in ('easy', 'medium', 'hard'):
@@ -338,6 +345,12 @@ def difficulty(pages):
     score += min(2, extra)   # features add up, but never more than two steps on their own
     if re.search(r'WiFi\.begin|wifi\.connect|network\.WLAN', code):
         score += 1; why.append('Wi-Fi: you type your network name and password into the code.')
+    mech = page_spec(pages['mech']) if 'mech' in pages else {}
+    if mech.get('prints'):
+        n = sum(int(p.get('n') or 1) for p in mech['prints'] if p.get('file') != 'coupon.stl')
+        j = len(mech.get('joints') or [])
+        score += 2 if j >= 4 else 1
+        why.append('Moving parts: %d printed part%s (or a ready-made kit) and %d servo joint%s to put together with small screws.' % (n, '' if n == 1 else 's', j, '' if j == 1 else 's'))
     lvl = 'Easy' if score <= 1 else 'Medium' if score <= 3 else 'Hard'
     return lvl, why, TIPS[lvl]
 
@@ -348,7 +361,32 @@ TIPS = {'Easy': 'A good first build.',
 
 
 BOARD_NAMES = {'pi-zero-2w': 'Raspberry Pi Zero 2 W', 'esp32-devkit': 'ESP32 DevKit', 'arduino-nano': 'Arduino Nano', 'arduino-uno': 'Arduino Uno',
-               'arduino-uno-r4': 'Arduino UNO R4', 'pico-w': 'Raspberry Pi Pico W or Pico 2 W', 'esp32-s3': 'ESP32-S3', 'xiao-esp32c3': 'XIAO ESP32C3'}
+               'arduino-uno-r4': 'Arduino UNO R4', 'pico-w': 'Raspberry Pi Pico W or Pico 2 W', 'esp32-s3': 'ESP32-S3', 'xiao-esp32c3': 'XIAO ESP32C3',
+               'lolin-s2-mini': 'LOLIN S2 Mini', 'nano-shield': 'Arduino Nano on a Nano I/O shield'}
+
+
+PROOF = None    # {'level', 'why'}: how proven the build is, shown on the Start tab
+INBODY = False  # the Mechanics tab wires the build inside the author's model (the wiring page is a look-up)
+SOURCE = None   # the existing project this build follows, when there is one: {'url', 'title', 'author', 'licence', 'licence_url', 'terms'}
+
+
+def source_from(args):
+    """The credit for a build that follows someone's published project. Returns (source or None, error or '')."""
+    url = (getattr(args, 'source_url', None) or '').strip()
+    if not url:
+        return None, ''
+    if not re.match(r'^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s<>"\']*)?$', url) or len(url) > 300:
+        return None, 'NOT BUILT: --source-url must be one plain https:// web address of the project page (no spaces, at most 300 characters).'
+    clean = lambda t, n: re.sub(r'[\x00-\x1f<>]', ' ', str(t or '')).strip()[:n]
+    lurl = (getattr(args, 'source_licence_url', None) or '').strip()
+    if lurl and (not re.match(r'^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s<>"\']*)?$', lurl) or len(lurl) > 300):
+        return None, 'NOT BUILT: --source-licence-url must be one plain https:// address (the author\'s own LICENSE file), or leave it out.'
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mechanical-build', 'scripts'))
+    from licences import credit_notes, licence_info
+    author = clean(getattr(args, 'source_author', ''), 60)
+    info = licence_info(getattr(args, 'source_licence', '') or '', lurl)
+    return {'url': url, 'title': clean(getattr(args, 'source_title', ''), 120) or 'the original project', 'author': author,
+            'licence': info['name'], 'licence_url': info['url'], 'terms': credit_notes(info, author) if info['name'] else []}, ''
 
 
 def make_start_page(pages, title, extra, out, first=None):
@@ -366,6 +404,12 @@ def make_start_page(pages, title, extra, out, first=None):
     data = {'title': title, 'tabs': ids, 'parts': parts, 'board': sp.get('board_name') or BOARD_NAMES.get(board, 'board'),
             'pi': str(board).startswith('pi-zero') or str(board) == 'pi', 'ask': 'guide' in pages or 'wiring' in pages,
             'staged': 'guide' in pages and any(page_spec(pages['guide']).get(k) for k in ('circuit', 'bench_url', 'servos')), 'first': [str(x) for x in (first or [])][:4]}
+    if SOURCE:
+        data['source'] = SOURCE
+    if INBODY:
+        data['inbody'] = True
+    if PROOF:
+        data['proof'] = dict(PROOF, sim=any(isinstance(x, dict) and (x.get('wokwi') or isinstance(x.get('circuit'), dict) and x['circuit'].get('wokwi')) for x in specs))
     if board not in BOARD_NAMES:
         print('UNKNOWN BOARD %r in the spec: the Start and Code tabs will use generic wording. Use one of: %s.' % (board, ', '.join(BOARD_NAMES)))
     here = os.path.dirname(os.path.abspath(__file__))
@@ -379,7 +423,7 @@ def make_start_page(pages, title, extra, out, first=None):
 
 
 def tid_ok(path):
-    return os.path.basename(path) != 'code.html'
+    return os.path.basename(path) not in ('code.html', 'mech.html')
 
 
 def main():
@@ -389,7 +433,34 @@ def main():
     for tid, _, _ in TABS:
         ap.add_argument('--' + tid)
     ap.add_argument('--code-only', dest='code_only', help='a JSON spec with only code (a board with nothing to wire, such as one with a built-in screen)')
+    ap.add_argument('--mech-wires', dest='mech_wires', action='store_true', help='the Mechanics tab wires the build inside the author\'s model, so the wiring page becomes a look-up tab')
+    ap.add_argument('--source-url', dest='source_url', help='the https address of the published project this build follows (shown as a credit on the Start tab)')
+    ap.add_argument('--source-title', dest='source_title', help='that project\'s title')
+    ap.add_argument('--source-author', dest='source_author', help='its author\'s name or user name, as shown on the page')
+    ap.add_argument('--proof', choices=['author', 'toy', 'kit', 'wiring', 'experimental'], help='how proven the build is (build_all.py works it out)')
+    ap.add_argument('--proof-why', dest='proof_why', default='[]', help='JSON list: why it is experimental')
+    ap.add_argument('--proof-placed', dest='proof_placed', action='store_true', help='parts are placed on a body from its listed size (on-board guide)')
+    ap.add_argument('--proof-changed', dest='proof_changed', default='[]', help='JSON list: what differs from the author\'s build')
+    ap.add_argument('--source-licence', dest='source_licence', help='the licence the project states (e.g. "CC BY-SA 4.0", "MIT", "GPL v3"); shown with a link to its text')
+    ap.add_argument('--source-licence-url', dest='source_licence_url', help='https address of the author\'s own LICENSE file, when there is one (otherwise the standard text is linked)')
     a = ap.parse_args()
+    global PROOF
+    if a.proof:
+        try:
+            w = __import__('json').loads(a.proof_why or '[]')
+        except ValueError:
+            w = []
+        try:
+            ch = __import__('json').loads(a.proof_changed or '[]')
+        except ValueError:
+            ch = []
+        clean = lambda v: [re.sub(r'[\x00-\x1f<>]', ' ', str(x))[:160] for x in (v if isinstance(v, list) else [])][:6]
+        PROOF = {'level': a.proof, 'why': clean(w), 'changed': clean(ch), 'placed': bool(a.proof_placed)}
+    global SOURCE
+    SOURCE, src_err = source_from(a)
+    if src_err:
+        print(src_err)
+        return 1
     extra = None
     if a.code_only:
         import json as _j
@@ -412,10 +483,14 @@ def main():
         if not head.startswith('<!doctype html') and not head.startswith('<html'):
             print('NOT BUILT: %s page %r is not an HTML page.' % (tid, src))
             return 1
+        if tid == 'preview' and page_spec(src).get('kind') == 'mech-finished':
+            hint = 'The finished build, made of the real printed parts, servos and screws, moving. Pause at any moment.'
         tabs.append((tid, label, hint, src))
     if not tabs and not extra:
         print('NOT BUILT: give at least one page (--guide, --preview, --wiring or --parts).')
         return 1
+    global INBODY
+    INBODY = bool(a.mech_wires and any(t[0] == 'mech' for t in tabs) and any(t[0] == 'wiring' for t in tabs))
     code_page = make_code_page(dict((t, s) for t, _, _, s in tabs), a.title, extra)
     if code_page:
         tabs = [t for t in tabs if t[0] != 'code']
@@ -423,7 +498,18 @@ def main():
         tabs.insert(at, ('code', 'Code', dict((t, h) for t, _, h in TABS)['code'], code_page))
     # A build with a Build guide wires the circuit there (its table test), so the wiring page becomes a look-up tab, last in the row
     ref = any(t[0] == 'guide' for t in tabs) and any(t[0] == 'wiring' for t in tabs)
-    if ref:
+    ref_text = 'You wire this build in the Build guide. Use this page to look up a connection.'
+    if not ref and a.mech_wires and any(t[0] == 'mech' for t in tabs) and any(t[0] == 'wiring' for t in tabs):
+        # a published project whose author's 3D model holds the electronics: the wires are drawn inside the robot, in the author's order
+        ref = True
+        ref_text = 'You wire this build inside the robot, on the Mechanics tab. Use this page to look up a connection, shop for the parts or check your wiring with a photo.'
+        tabs = [(t, l, 'The author\'s robot, put together step by step in the author\'s order, with every wire drawn inside it. Then watch it move.' if t == 'mech' else h, sx) for t, l, h, sx in tabs]
+        w = [t for t in tabs if t[0] == 'wiring'][0]
+        m = [t for t in tabs if t[0] == 'mech'][0]
+        tabs = [t for t in tabs if t[0] not in ('wiring', 'mech')]
+        tabs.insert(0, m)                                   # build order: the robot (with its wires), then the code, then see it move
+        tabs += [('wiring', 'Circuit', 'Look-up page: every connection, the parts list and the photo check. You wire the build inside the robot on the Mechanics tab.', w[3])]
+    elif ref:
         w = [t for t in tabs if t[0] == 'wiring'][0]
         tabs = [t for t in tabs if t[0] != 'wiring'] + [('wiring', 'Circuit', 'Look-up page: the schematic and every wire. You wire the build in the Build guide.', w[3])]
     os.makedirs(a.out, exist_ok=True)
@@ -436,16 +522,20 @@ def main():
         if os.path.abspath(src) != os.path.abspath(dst):
             shutil.copyfile(src, dst)
     import json
-    data = json.dumps([dict({'id': t, 'label': l, 'hint': h}, **({'ref': True} if (ref and t == 'wiring') else {})) for t, l, h, _ in tabs]).replace('<', '\\u003c')
+    data = json.dumps([dict({'id': t, 'label': l, 'hint': h}, **({'ref': ref_text} if (ref and t == 'wiring') else {})) for t, l, h, _ in tabs]).replace('<', '\\u003c')
     ICONS = {'guide': '<path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/>',
              'preview': '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
              'wiring': '<path d="M4 7h6l4 10h6"/><circle cx="4" cy="7" r="1.6"/><circle cx="20" cy="17" r="1.6"/>',
              'parts': '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
              'code': '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/>',
-             'start': '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'}
+             'start': '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+             'toy': '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-2.4z"/>',
+             'mech': '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'}
     def icon(t):
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>' % ICONS.get(t, '')
-    SHORT = {'start': 'Start', 'guide': 'Guide', 'code': 'Code', 'preview': 'Preview', 'parts': '3D', 'wiring': 'Circuit' if ref else 'Wiring'}
+    SHORT = {'start': 'Start', 'toy': 'Toy', 'guide': 'Guide', 'mech': 'Mech', 'code': 'Code', 'preview': 'Preview', 'parts': '3D', 'wiring': 'Circuit' if ref else 'Wiring'}
+    if len(tabs) >= 6:
+        SHORT['preview'] = 'View'      # six or seven tabs on a phone: the short names must all fit
     buttons = ''.join('<button role="tab" type="button" data-id="%s" aria-selected="false" aria-label="%s">%s<span data-s="%s">%s</span></button>' % (t, html.escape(l), icon(t), html.escape(SHORT.get(t, l)), html.escape(l)) for t, l, _, _ in tabs)
     title = html.escape(a.title)
     lvl, why, tip = difficulty(dict((t, s) for t, _, _, s in tabs))
@@ -458,7 +548,7 @@ def main():
         extra += '<b>Know before you start:</b><ul>%s</ul>' % ''.join('<li>%s%s</li>' % (html.escape(t), ('<details><summary>How</summary>%s</details>' % html.escape(h)) if h else '') for t, h in det['first'])
     levelwhy = '<div id="lvlwhy" hidden><b>%s build.</b> %s<ul>%s</ul>%s</div>' % (lvl, html.escape(tip), ''.join('<li>%s</li>' % html.escape(w) for w in why), extra)
     level = level.replace('>%s</button>' % lvl, '>%s%s</button>' % (lvl, ' \u00b7 read first' if det['first'] else ''))
-    page = PAGE.replace('__LEVELWHY__', levelwhy).replace('__LEVEL__', level).replace('__TITLE__', title).replace('__TABS__', buttons).replace('__DATA__', data).replace('__NAVCLASS__', ' class="many"' if len(tabs) >= 4 else '')
+    page = PAGE.replace('__LEVELWHY__', levelwhy).replace('__LEVEL__', level).replace('__TITLE__', title).replace('__TABS__', buttons).replace('__DATA__', data).replace('__NAVCLASS__', (' class="many six"' if len(tabs) >= 6 else ' class="many"') if len(tabs) >= 4 else '')
     with open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page)
     print('LEVEL: %s (%s)' % (lvl, ' '.join(why)))

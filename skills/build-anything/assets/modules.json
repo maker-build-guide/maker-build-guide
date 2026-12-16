@@ -7,8 +7,8 @@
    "\\bdrill|make (a|two|the) holes?|cut a hole"
   ],
   [
-   "A hot glue gun",
-   "hot[- ]glue"
+   "Two spanners or an adjustable spanner, for the nuts on the threaded rod",
+   "threaded rod|two spanners"
   ],
   [
    "A craft knife or strong scissors",
@@ -19,7 +19,7 @@
    "screw(s|driver)?\\b|\\bbolts?\\b|standoff"
   ]
  ],
- "basic": "\\b(arduino|nano|uno|mega|esp32\\w*|esp8266|raspberry|pico\\w*|xiao|seeed|uno r4|devkit\\w*|breadboards?|jumpers?|wires?|cables?|battery|batteries|power bank|usb|chassis|wheels?|caster|standoffs?|deck|tapes?|cable ties|containers?|tubs?|resistors?|capacitors?|leds?|buttons?|switch(es)?|speakers?|buzzers?|screws?|holders?|supply|adapters?|memory card|box|case|body|toy|puppet|mounts?|brackets?|potentiometers?|diodes?|transistors?|mosfet|amplifier|microphone|mic|motor driver|tubing|tube|glue|nuts?|bolts?)\\b",
+ "basic": "\\b(arduino|nano|uno|mega|esp32\\w*|esp8266|raspberry|pico\\w*|xiao|seeed|uno r4|devkit\\w*|breadboards?|jumpers?|wires?|cables?|battery|batteries|power bank|usb|chassis|wheels?|caster|standoffs?|deck|tapes?|cable ties|containers?|tubs?|resistors?|capacitors?|leds?|buttons?|switch(es)?|speakers?|buzzers?|screws?|holders?|supply|adapters?|memory card|box|case|body|toy|puppet|mounts?|brackets?|potentiometers?|diodes?|transistors?|mosfet|amplifier|microphone|mic|motor driver|tubing|tube|glue|nuts?|bolts?|threaded rod|rods?|washers?|filament|rubber feet|flat board|plywood|lock nuts?)\\b",
  "modules": [
   {
    "id": "bt_classic",
@@ -204,7 +204,7 @@
     {
      "title": "Centre the servos before fitting their arms",
      "text": "A servo only turns half a circle, so its arm must go on at the right angle. With the arms (horns) off, power the build so each servo moves to its start position. Then push each arm on pointing the way the Build guide shows, and only now put in the tiny screw. Never turn a servo’s arm by hand with force: it strips the gears.",
-     "see": "Each servo moves smoothly to both ends of its travel without buzzing against a stop.",
+     "see": "Each servo turns to its start position and holds still there, without buzzing.",
      "fixes": [
       "A servo buzzes or gets warm at the end of its travel: it is pushing against something. Switch off, lift the arm off, and refit it one notch round.",
       "The board restarts or the servos twitch when they move: they are taking more power than the board can pass on. The servos’ red wires must go to the battery or 5V supply the guide shows, not to the board’s own 5V pin, and all the ground wires must be joined.",

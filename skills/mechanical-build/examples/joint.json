@@ -1,0 +1,1 @@
+{"title": "One servo joint: mechanics", "kind": "joint", "servo": "mg90s", "link_mm": 60, "bed_mm": 180, "clearance_mm": 0.3, "material": "PETG"}

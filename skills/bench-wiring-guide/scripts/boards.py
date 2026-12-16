@@ -13,7 +13,7 @@ Capabilities (caps): 'adc1', 'adc2', 'adc' (Arduino analogue input), 'analog-onl
 import re
 
 DEFAULT_BOARD = 'pi-zero-2w'
-BOARD_IDS = ('pi-zero-2w', 'esp32-devkit', 'arduino-nano', 'arduino-uno', 'arduino-uno-r4', 'pico-w', 'esp32-s3', 'xiao-esp32c3')
+BOARD_IDS = ('pi-zero-2w', 'esp32-devkit', 'arduino-nano', 'arduino-uno', 'arduino-uno-r4', 'pico-w', 'esp32-s3', 'xiao-esp32c3', 'lolin-s2-mini', 'nano-shield')
 
 # ---------------------------------------------------------------- ESP32 DevKit V1 (DOIT), 30 pins
 # Drawn with the USB end at breadboard column 1. Far row (top of the page) from column 1, then near row.
@@ -108,6 +108,27 @@ def _nano():
     return pins
 
 
+# ---------------------------------------------------------------- Arduino Nano on a Nano I/O shield (the common XD-212 style)
+# The Nano plugs into the shield's sockets; every pin D2 to D13 and A0 to A7 comes out as its own 3-pin row, printed G V S:
+# S is the pin itself, V is the shield's 5V and G its ground. Servos plug straight onto a row; other parts take female jumpers.
+# The shield also has a power header (5V, GND, 3V3, VIN) and a DC jack that feeds VIN. No breadboard is needed.
+SHIELD_DIG = ['D%d' % d for d in range(2, 14)]
+SHIELD_ANA = ['A%d' % a for a in range(8)]
+SHIELD_SIZE = (57.0, 53.0)
+
+
+def _shield():
+    pins = {n: p for n, p in _nano().items() if n in SHIELD_DIG + SHIELD_ANA}     # the Nano's own power and serial pins are inside the shield's sockets
+    for row, names in (('dig', SHIELD_DIG), ('ana', SHIELD_ANA)):
+        for i, n in enumerate(names):
+            pins[n]['row'], pins[n]['idx'] = row, i
+            pins['5V.' + n] = _pin('5V.' + n, '5V', None, (), row, i)
+            pins['GND.' + n] = _pin('GND.' + n, 'GND', None, (), row, i)
+    for i, n in enumerate(('5V', 'GND', '3V3', 'VIN')):              # the power header
+        pins[n] = _pin(n, n, None, (), 'pow', i)
+    return pins
+
+
 # ---------------------------------------------------------------- ESP32-S3-DevKitC-1 (44 pins, also the common N16R8 copies)
 # Header J1 (left with the antenna up, pin 1 at the antenna end): 3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5V G.
 # Header J3: G TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 G G. Printed labels are plain numbers; here they are IO<n>.
@@ -152,6 +173,40 @@ XIAO_BOTTOM = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6']
 XIAO_C3_GPIO = {'D0': 2, 'D1': 3, 'D2': 4, 'D3': 5, 'D4': 6, 'D5': 7, 'D6': 21, 'D7': 20, 'D8': 8, 'D9': 9, 'D10': 10}
 XIAO_C3_CAPS = {'D0': {'adc1', 'strap'}, 'D1': {'adc1'}, 'D2': {'adc1'}, 'D3': {'adc2'}, 'D4': {'sda'}, 'D5': {'scl'}, 'D6': {'uart'}, 'D7': {'uart'},
                 'D8': {'strap'}, 'D9': {'strap', 'boot'}, 'D10': set()}
+
+
+# ---------------------------------------------------------------- LOLIN (Wemos) S2 Mini, ESP32-S2 (32 pins, 34.3 x 25.4 mm)
+# Four header columns, 8 pins each, the USB-C socket at the bottom. Top to bottom (antenna end first), component side up:
+# left outer EN 3 5 7 9 11 12 3V3; left inner 1 2 4 6 8 10 13 14; right inner 40 38 36 34 21 17 GND 15; right outer 39 37 35 33 18 16 GND VBUS.
+# The outer columns follow the D1 mini layout (EN ... 3V3 / ... GND 5V). Inner and outer pins of one side share a breadboard
+# column, so the board never goes into a breadboard: it stands beside it and every pin is reached with a female jumper wire.
+# Arduino core (variants/lolin_s2_mini): LED 15, SDA 33, SCL 35, SPI SCK 7 MISO 9 MOSI 11 SS 12, UART TX 39 RX 37, A0-A19 = GPIO1-20.
+S2_COLS = {'lo': ['EN', 'IO3', 'IO5', 'IO7', 'IO9', 'IO11', 'IO12', '3V3'],
+           'li': ['IO1', 'IO2', 'IO4', 'IO6', 'IO8', 'IO10', 'IO13', 'IO14'],
+           'ri': ['IO40', 'IO38', 'IO36', 'IO34', 'IO21', 'IO17', 'GND', 'IO15'],
+           'ro': ['IO39', 'IO37', 'IO35', 'IO33', 'IO18', 'IO16', 'GND.2', 'VBUS']}
+S2_ADC1 = tuple(range(1, 11))
+S2_ADC2 = tuple(range(11, 21))
+
+
+def _s2mini():
+    pins = {}
+    for col, names in S2_COLS.items():
+        for i, n in enumerate(names):
+            base = n.split('.')[0]
+            g, caps = None, set()
+            if base in ('GND', '3V3', 'EN'):
+                kind = base
+            elif base == 'VBUS':
+                kind = 'VIN'          # the USB 5V; also where a 5V supply can feed the board
+            else:
+                g = int(base[2:])
+                kind = 'IO'
+                caps = {'pwm'} | ({'adc1'} if g in S2_ADC1 else set()) | ({'adc2'} if g in S2_ADC2 else set()) | ({'touch'} if g <= 14 else set()) \
+                    | ({'dac'} if g in (17, 18) else set()) | ({'led'} if g == 15 else set()) | ({'sda'} if g == 33 else {'scl'} if g == 35 else set()) \
+                    | ({'spi'} if g in (7, 9, 11, 12) else set()) | ({'uart'} if g in (37, 39) else set())
+            pins[n] = _pin(n, kind, g, caps, col, i)
+    return pins
 
 
 def _xiao():
@@ -250,6 +305,12 @@ BOARDS = {
                      'on_bb': True, 'family': 'esp32', 'pins': _xiao(), 'span': (1, 8), 'size_mm': (21.0, 17.8),
                      'row_mm': 15.24, 'base_ma': 200, 'v33_ma': 500, 'vin': (4.5, 5.5), 'usb': 'USB-C', 'regulator': '3.3V regulator',
                      'no_vin_feed': True},
+    'lolin-s2-mini': {'id': 'lolin-s2-mini', 'pi': False, 'name': 'LOLIN S2 Mini (ESP32-S2)', 'short': 'S2 Mini', 'the': 'the S2 Mini', 'logic': 3.3,
+                      'on_bb': False, 'family': 'esp32', 'pins': _s2mini(), 'size_mm': (34.3, 25.4), 'base_ma': 250, 'v33_ma': 500,
+                      'vin': (4.75, 5.5), 'usb': 'USB-C', 'regulator': 'ME6211 3.3V regulator (500 mA)', 'usb_native': True},
+    'nano-shield': {'id': 'nano-shield', 'pi': False, 'name': 'Arduino Nano on a Nano I/O shield', 'short': 'shield', 'the': 'the shield', 'logic': 5.0,
+                    'on_bb': False, 'family': 'arduino', 'pins': _shield(), 'size_mm': SHIELD_SIZE, 'base_ma': 40, 'v33_ma': 50, 'vin': (7.0, 12.0),
+                    'usb': 'mini-USB', 'analog': ['A%d' % i for i in range(8)], 'io_total_ma': 200, 'shield': True},
     'pico-w': {'id': 'pico-w', 'pi': False, 'name': 'Raspberry Pi Pico W or Pico 2 W', 'short': 'Pico', 'the': 'the Pico', 'logic': 3.3,
                'on_bb': True, 'family': 'pico', 'pins': _pico(), 'span': (1, 20), 'size_mm': (51.0, 21.0),
                'row_mm': 17.78, 'base_ma': 150, 'v33_ma': 300, 'vin': (1.8, 5.5), 'usb': 'micro-USB',
@@ -299,6 +360,15 @@ def uno_socket_xz(p, ux=-20.0, uz=-70.0):
     xs = p['xin'] * 25.4
     ys = 50.8 if p['row'] == 'digital' else 2.54
     return (round(ux + 34.29 - xs, 3), round(uz + (ys - 26.67), 3))
+
+
+S2_COL_Z = {'lo': 11.43, 'li': 8.89, 'ri': -8.89, 'ro': -11.43}
+
+
+def s2_pin_xz(p, ux=-30.0, uz=-72.0, length=34.3):
+    """Scene position (x, z) of an S2 Mini header pin. The board lies behind the breadboard, antenna end to the left and
+    USB-C to the right, pins up; its left columns (with 3V3 and EN) come nearest the breadboard."""
+    return (round(ux - length / 2 + 6 + p['idx'] * 2.54, 3), round(uz + S2_COL_Z[p['row']], 3))
 
 
 # ---------------------------------------------------------------- names people write for a pin
@@ -357,6 +427,21 @@ def xiao_aliases():
     return a
 
 
+def s2_aliases():
+    a = {}
+    for pid, p in BOARDS['lolin-s2-mini']['pins'].items():
+        a[pid.upper()] = pid
+        g = p['gpio']
+        if g is not None:
+            for f in ('GPIO%d', 'IO%d', 'G%d', 'D%d', '%d'):
+                a.setdefault(f % g, pid)
+            if 1 <= g <= 20:
+                a.setdefault('A%d' % (g - 1), pid)
+    a.update({'3.3V': '3V3', '5V': 'VBUS', '+5V': 'VBUS', 'VIN': 'VBUS', 'RST': 'EN', 'RESET': 'EN', 'SDA': 'IO33', 'SCL': 'IO35',
+              'SCK': 'IO7', 'MISO': 'IO9', 'MOSI': 'IO11', 'SS': 'IO12', 'TX': 'IO39', 'RX': 'IO37', 'LED': 'IO15'})
+    return a
+
+
 def pico_aliases():
     a = {}
     for pid, p in BOARDS['pico-w']['pins'].items():
@@ -371,7 +456,23 @@ def pico_aliases():
     return a
 
 
-ALIASES = {'xiao-esp32c3': xiao_aliases(), 'esp32-s3': s3_aliases(), 'pico-w': pico_aliases(), 'esp32-devkit': esp32_aliases(), 'arduino-nano': arduino_aliases('arduino-nano'), 'arduino-uno': arduino_aliases('arduino-uno'), 'arduino-uno-r4': arduino_aliases('arduino-uno-r4')}
+def shield_aliases():
+    a = {n: n for n in BOARDS['nano-shield']['pins']}
+    a.update({'V': '5V', 'G': 'GND', '+5V': '5V', 'VCC': '5V', '3.3V': '3V3', 'GND.1': 'GND'})
+    for i in range(8):
+        a['D%d' % (14 + i)] = 'A%d' % i
+    for d in range(2, 14):
+        a[str(d)] = 'D%d' % d
+    for n in SHIELD_DIG + SHIELD_ANA:
+        a['V' + n[1:] if n[0] == 'D' else 'V' + n] = '5V.' + n          # "V2" is row 2's V pin; "VA0" row A0's
+        a['G' + n[1:] if n[0] == 'D' else 'G' + n] = 'GND.' + n
+        a['S' + n[1:] if n[0] == 'D' else 'S' + n] = n
+        a['5V.' + n] = '5V.' + n
+        a['GND.' + n] = 'GND.' + n
+    return a
+
+
+ALIASES = {'nano-shield': shield_aliases(), 'lolin-s2-mini': s2_aliases(), 'xiao-esp32c3': xiao_aliases(), 'esp32-s3': s3_aliases(), 'pico-w': pico_aliases(), 'esp32-devkit': esp32_aliases(), 'arduino-nano': arduino_aliases('arduino-nano'), 'arduino-uno': arduino_aliases('arduino-uno'), 'arduino-uno-r4': arduino_aliases('arduino-uno-r4')}
 
 
 def canon(board_id, label):
@@ -416,6 +517,12 @@ def pin_label(board_id, pid):
     lab = p['label']
     if board_id == 'esp32-devkit' and p['gpio'] is not None and lab != 'D%d' % p['gpio']:
         return '%s (GPIO%d)' % (lab, p['gpio'])
+    if b.get('shield') and p['row'] in ('dig', 'ana'):
+        row = pid.split('.')[-1]
+        rn = row[1:] if row[0] == 'D' else row
+        return ('S on row %s (%s)' % (rn, row)) if p['kind'] == 'IO' else ('%s on row %s' % ('V' if p['kind'] == '5V' else 'G', rn))
+    if b.get('shield') and p['row'] == 'pow':
+        return '%s on the power header' % lab
     if board_id == 'esp32-s3' and p['gpio'] is not None and lab.startswith('IO'):
         return '%s (printed %s)' % (lab, lab[2:])
     return lab

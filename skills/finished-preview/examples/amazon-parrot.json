@@ -505,59 +505,20 @@
    {
     "part": "jaw",
     "axis": "x",
-    "degrees": 36,
-    "drive": "voice"
-   },
-   {
-    "part": "beak_upper",
-    "axis": "x",
-    "degrees": -6,
-    "drive": "voice"
-   },
-   {
-    "part": "head",
-    "axis": "x",
-    "degrees": -7,
+    "degrees": 25,
     "drive": "voice"
    },
    {
     "part": "wing_l",
     "axis": "z",
-    "degrees": -55,
+    "degrees": -30,
     "drive": "lift"
    },
    {
     "part": "wing_r",
     "axis": "z",
-    "degrees": 55,
+    "degrees": 30,
     "drive": "lift"
-   },
-   {
-    "part": "tail",
-    "axis": "x",
-    "degrees": 6,
-    "drive": "lift"
-   },
-   {
-    "part": "head",
-    "axis": "y",
-    "degrees": 16,
-    "drive": "idle",
-    "speed": 0.45
-   },
-   {
-    "part": "head",
-    "axis": "z",
-    "degrees": 4,
-    "drive": "idle",
-    "speed": 0.6,
-    "phase": 1
-   },
-   {
-    "part": "head",
-    "axis": "z",
-    "degrees": 13,
-    "drive": "listen"
    }
   ]
  },
@@ -565,5 +526,7 @@
   "mode": "both",
   "call": "squawk"
  },
- "repeats_voice": true
+ "repeats_voice": true,
+ "listen_s": 4,
+ "squawk_lifts": 0
 }

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanical build</title>
+<style>
+/* VOICE calm workshop app. IDEA an assembly bench: the parts lie on the table, each step moves one group into place.
+   COLOUR indigo to teal accent on white or ink. TYPE Inter. LAYOUT title, 3D bench, step card, buttons, then the lists. */
+:root{--bg:#f6f7fb;--surface:#fff;--ink:#141a26;--mut:#5a6475;--line:#e1e5ee;--accent:#4f46e5;--accent2:#0f8a8a;--ok:#16794a;--warn:#8a5a00;--warnbg:#fff4d6;--stage1:#eef1f8;--stage2:#dfe5f1}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--surface:#171c26;--ink:#e9edf5;--mut:#9aa6b8;--line:#283142;--accent:#8b87ff;--accent2:#45c4c4;--ok:#5fd39a;--warn:#ffd88a;--warnbg:#3a2e12;--stage1:#1a2030;--stage2:#121722}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:12px 12px 40px}
+h1{font-size:1.15rem;margin:0 0 2px}h2{font-size:1.1rem;margin:2px 0 6px}h3{font-size:1rem;margin:0 0 8px}
+.beta{color:var(--mut);font-size:.85rem;margin:0 0 10px}
+#stage{position:relative;height:min(50vh,480px);min-height:260px;border-radius:18px;overflow:hidden;background:linear-gradient(var(--stage1),var(--stage2));touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels span{position:absolute;transform:translate(-50%,-140%);background:rgba(20,26,38,.86);color:#fff;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:7px;white-space:nowrap}
+#recentre{position:absolute;right:10px;top:10px;border:0;border-radius:999px;background:rgba(20,26,38,.8);color:#fff;font-weight:600;font-size:13px;line-height:1;font-family:inherit;padding:9px 13px;cursor:pointer}
+#move{position:absolute;left:10px;top:10px;z-index:3;border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;font-family:inherit;padding:10px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}#move[hidden]{display:none}
+#nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;color:var(--mut)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+#count{color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+#text{margin:0}
+.bar{height:4px;border-radius:4px;background:var(--line);margin:10px 0 0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.row.nav{position:sticky;bottom:0;z-index:6;background:var(--bg);padding:8px 0;margin-top:2px}
+th{white-space:nowrap}
+td.num{white-space:nowrap;text-align:right;font-weight:600}th:nth-child(2){text-align:right}
+td.shops{white-space:nowrap}td.shops a{display:block;padding:2px 0}
+td strong{overflow-wrap:break-word}
+button.btn{flex:1 1 0;min-width:96px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:15px;line-height:1;font-family:inherit;padding:14px 10px;border-radius:14px;cursor:pointer}
+button.btn.main{border:0;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){button.btn.main{background:linear-gradient(90deg,#4f46e5,#0f766e)}#move{background:#4f46e5!important}}
+/* the finished build: Play / Pause sits on the 3D view, so it is always at hand */
+body.finished #stage #play{position:absolute;left:10px;bottom:10px;z-index:3;flex:none;width:auto;min-width:0;min-height:42px;padding:0 18px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+button.btn:disabled{opacity:.45;cursor:default}
+button.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}button.btn.main[aria-pressed="true"]{color:#fff}
+#motion label{display:flex;align-items:center;gap:10px;font-size:.9rem;margin:6px 0}#motion label span{flex:0 0 50%}#motion label small{display:block;color:var(--mut);font-size:.8rem}#motion input{flex:1;min-width:0}
+#sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 18px}
+body.moving .row.nav{position:static}
+body.moving #stage{position:sticky;top:0;z-index:8;height:min(44vh,400px);min-height:220px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;overflow-wrap:break-word}td,th{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;border-top:0}
+.mut{color:var(--mut);font-size:.88rem}
+ul.chk{list-style:none;margin:0;padding:0}ul.chk li{padding:7px 0 7px 26px;border-top:1px solid var(--line);position:relative}ul.chk li:first-child{border-top:0}
+ul.chk li::before{position:absolute;left:0;top:7px;font-weight:700}ul.chk li.pass::before{content:"\2713";color:var(--ok)}ul.chk li.watch::before{content:"!";color:var(--warn)}
+a{color:var(--accent)}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:.88rem;margin:8px 0 0}
+#readycard p{margin:0 0 8px;font-size:.95rem}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+body.finished .nav,body.finished .steponly,body.finished .bar,body.finished #move{display:none}
+body.finished.moving #stage{height:min(58vh,560px)}body.embed.moving #stage{position:relative;height:calc(100vh - 78px);min-height:150px;border-radius:12px}body.embed .card{padding:6px 8px;margin:6px 0 0;border:0;box-shadow:none;background:transparent}body.embed .card[aria-live]{display:none}body.embed #motion .row{margin:0}
+body.embed{background:transparent}body.embed h1,body.embed .beta,body.embed #sliders,body.embed #motionnote,body.embed #motion h3,body.embed #mid,body.embed #count{display:none}
+body.embed .wrap{padding:6px}body.embed #text{font-size:.85rem;margin:0}body.embed #title{font-size:1rem;margin:0 0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="h1">Mechanical build</h1>
+  <p class="beta" id="beta"></p>
+  <div class="mscreen">
+  <div id="stage" role="img" aria-label="3D view of the parts for this step. Drag to turn, pinch or scroll to zoom.">
+    <div id="labels"></div>
+    <button id="recentre" type="button">Re-centre</button>
+    <button id="move" type="button" aria-pressed="false">Move the joints</button>
+    <div id="nogl">The 3D view needs WebGL, which this browser has switched off. The steps below still tell you everything.</div>
+  </div>
+  <div class="card stepcard" aria-live="polite">
+    <div id="count"></div>
+    <h2 id="title"></h2>
+    <p id="text"></p>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+  </div>
+  <div class="navbar nav"><div class="in"><button class="btn" id="prev" type="button">Back</button><button class="btn" id="askbar" type="button" data-help hidden>Ask</button><button class="btn main" id="next" type="button">Next step</button></div></div>
+  <div class="card" id="motion" hidden>
+    <h3>How it moves</h3>
+    <p class="mut" id="motionnote">Each slider is one servo, shown as degrees away from its middle (90 in the code). Its ends are the limits the design was checked for: keep the code inside them. If a servo turns the other way on your build, change its DIR in the code from 1 to -1.</p>
+    <div class="row" style="margin:0 0 10px"><button class="btn main" id="play" type="button" aria-pressed="false">Play the motion</button><button class="btn" id="mid" type="button">All to the middle</button></div>
+    <div id="sliders"></div>
+  </div>
+  <div class="card steponly"><h3>Print list</h3><table id="prints"></table><p class="mut" id="printnote"></p></div>
+  <div class="card steponly" id="readycard">
+    <h3>No 3D printer?</h3>
+    <p><strong>Have the parts printed for you.</strong> Upload the STL files to an online 3D printing service, or take them to a library or makerspace that has a printer. Ask for PETG or PLA+ (a service can also print them in nylon). The parts then match this guide exactly, step for step. <a id="svc" target="_blank" rel="noopener" href="https://www.google.com/search?q=3D+printing+service+upload+STL+PETG">Find a printing service</a></p>
+    <div id="readybox" hidden><p><strong>Or buy it ready-made instead of printing:</strong></p><table id="ready"></table><p class="note" id="readynote"></p></div>
+  </div>
+  <div class="card steponly"><h3>Screws and other hardware</h3><table id="hw"></table><p class="mut">Add these to the build's shopping list: they are needed on top of the electronics.</p></div>
+  <div class="card steponly"><h3>Checks</h3><ul class="chk" id="checks"></ul></div>
+  <div class="card steponly"><h3>Words used here</h3>
+    <p class="mut"><strong>Horn:</strong> the small plastic arm in the servo bag that pushes onto the servo's shaft. <strong>Hub:</strong> the horn's round socket that fits the shaft.
+    <strong>Ears:</strong> the two flat tabs with a hole at each end of a servo. <strong>Lead:</strong> the servo's three-wire cable.
+    <strong>Self-tapping screw:</strong> a pointed screw that cuts its own thread in plastic. <strong>Standoff:</strong> a metal post with a thread in each end.
+    <strong>Lock nut:</strong> a nut with a nylon ring that does not shake loose. <strong>Pocket:</strong> the shallow horn-shaped hollow in a printed part.
+    <strong>kg·cm:</strong> how hard a servo can turn: 1 kg·cm lifts 1 kg at 1 cm from the shaft, or 100 g at 10 cm.</p></div>
+</div>
+<script id="spec" type="application/json">__SPEC__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+  'use strict';
+  var SPEC = JSON.parse(document.getElementById('spec').textContent);
+  function $(id){ return document.getElementById(id); }
+  function add(parent, tag, text, cls){ var n = document.createElement(tag); if(text != null) n.textContent = text; if(cls) n.className = cls; parent.appendChild(n); return n; }
+  var STEPS = SPEC.steps || [], N = STEPS.length, cur = 0, prev = 0, motion = false, playing = false;
+  var HASH = ''; try{ HASH = String(window.location.hash || ''); }catch(e){}
+  var FIN = SPEC.mode === 'finished' || /finished/.test(HASH), EMBED = /embed/.test(HASH), HAS_J = !!(SPEC.joints || []).length;
+  var CALM = false; try{ CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if(FIN){ document.body.classList.add('finished'); if(EMBED) document.body.classList.add('embed'); var pb = $('play'), stg = $('stage'); if(pb && stg) stg.appendChild(pb); }
+  function setPlay(on){ playing = !!on && HAS_J; $('play').setAttribute('aria-pressed', String(playing)); $('play').textContent = playing ? 'Pause' : (FIN ? 'Play' : 'Play the motion'); }
+  var Q = {}; (SPEC.joints || []).forEach(function(j){ Q[j.id] = 0; });
+
+  // ---------- the lists ----------
+  document.title = SPEC.title || 'Mechanical build';
+  $('h1').textContent = SPEC.title || 'Mechanical build';
+  $('beta').textContent = 'Beta. Checked by software, not yet printed or built by a person. Servos: ' + (SPEC.servo || 'micro servo') + '. Weight when finished: about ' + (SPEC.weight_g || 0) + ' g.';
+  (function(){
+    var t = $('prints'), r = add(t, 'tr'); ['Part', 'Print'].forEach(function(h){ add(r, 'th', h); });
+    (SPEC.prints || []).forEach(function(p){ r = add(t, 'tr'); var c = add(r, 'td'); add(c, 'strong', p.name); add(c, 'div', p.file + ' · about ' + p.grams + ' g each', 'mut');
+      add(c, 'div', p.size[0] + ' × ' + p.size[1] + ' × ' + p.size[2] + ' mm · on the bed: ' + p.how, 'mut'); add(r, 'td', p.n + ' ×', 'num'); });
+    $('printnote').textContent = 'PETG or PLA+, 0.2 mm layers, 4 walls, 40% infill. Flat parts need no supports; brackets with a wall need supports under their horn pocket (see each line). Print the fit test piece first. The STL files come with this page in the chat. No printer? See the next box.';
+    function shops(td, q){ var e = encodeURIComponent(q); td.className = 'shops'; [['Amazon', 'https://www.amazon.com/s?k=' + e], ['AliExpress', 'https://www.aliexpress.com/wholesale?SearchText=' + e]].forEach(function(s){
+      var a = add(td, 'a', s[0]); a.href = s[1]; a.target = '_blank'; a.rel = 'noopener'; }); }
+    t = $('hw'); r = add(t, 'tr'); ['Part', 'How many', 'Find it'].forEach(function(h){ add(r, 'th', h); });
+    (SPEC.hardware || []).forEach(function(h){ r = add(t, 'tr'); var c = add(r, 'td'); add(c, 'strong', h.name); if(h.why) add(c, 'div', h.why, 'mut'); add(r, 'td', String(h.n), 'num'); shops(add(r, 'td'), h.buy); });
+    if((SPEC.ready || []).length){ $('readybox').hidden = false; t = $('ready'); r = add(t, 'tr'); ['Ready-made part', 'Find it'].forEach(function(h){ add(r, 'th', h); });
+      SPEC.ready.forEach(function(h){ r = add(t, 'tr'); var c = add(r, 'td'); add(c, 'strong', h.name); add(c, 'div', h.covers, 'mut'); shops(add(r, 'td'), h.buy); });
+      $('readynote').textContent = SPEC.ready_note || ''; }
+    var ul = $('checks'); (SPEC.checks || []).forEach(function(c){ add(ul, 'li', c.text, c.status === 'pass' ? 'pass' : 'watch'); });
+  })();
+
+  function renderText(){
+    var s = STEPS[cur] || {};
+    $('count').textContent = motion ? 'Finished build' : 'Step ' + (cur + 1) + ' of ' + N;
+    $('title').textContent = FIN || (motion && watching) ? 'Watch it work' : motion ? 'Move the joints' : (s.title || '');
+    $('count').textContent = FIN ? 'Finished build' : motion ? 'Finished build: every step done' : $('count').textContent;
+    $('text').textContent = FIN ? (HAS_J ? 'The real parts of this build: printed parts, servos and screws, moving through the range the design was checked for. Pause at any moment' + (EMBED ? '.' : ', or drag a slider to turn one servo.') + (SPEC.drawn && !EMBED ? ' ' + SPEC.drawn : '') : 'The real parts of this build, put together. Drag to turn it round.')
+      : motion ? 'This is the finished build. Pause at any moment, or drag a slider to turn one servo. Back to the steps takes you to the last step again.' : (s.text || '');
+    $('bar').style.width = (N > 1 ? Math.round(100 * cur / (N - 1)) : 100) + '%';
+    $('move').textContent = motion ? 'Back to the steps' : 'Move the joints'; $('prev').disabled = !motion && cur === 0; $('prev').textContent = motion ? 'Back to the steps' : 'Back'; $('next').disabled = motion || (cur >= N - 1 && !HAS_J);
+    $('next').textContent = cur >= N - 1 ? (HAS_J ? 'Watch it work' : 'Done') : 'Next step';
+    $('move').setAttribute('aria-pressed', String(motion)); $('motion').hidden = !motion; $('play').hidden = !motion; document.body.classList.toggle('moving', motion); window.dispatchEvent(new Event('resize'));
+    if(FIN && !view){ $('motion').hidden = true; $('text').textContent = 'This device cannot show the 3D view. The Mechanics tab has every step in words.'; }
+
+  }
+
+  // ---------- the 3D bench ----------
+  var view = null;
+  function build3D(){
+    var stage = $('stage'), renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    stage.insertBefore(renderer.domElement, stage.firstChild);
+    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 1, 5000);
+    camera.up.set(0, 0, 1);
+    var controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.12; controls.minDistance = 40; controls.maxDistance = 1600;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8892a6, 0.85));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(120, -180, 320); scene.add(sun);
+    // soft shadows on the floor, so a build on legs is seen standing on it rather than floating
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0005;
+    (function(c){ c.left = -320; c.right = 320; c.top = 320; c.bottom = -320; c.near = 10; c.far = 1400; })(sun.shadow.camera);
+    var fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-200, 160, 120); scene.add(fill);
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var grid = new THREE.GridHelper(1000, 50, dark ? 0x3a4660 : 0xb9c2d6, dark ? 0x263042 : 0xd5dbe8); grid.rotation.x = Math.PI / 2; grid.position.z = SPEC.ground || 0; scene.add(grid);
+    var catcher = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.ShadowMaterial({opacity: dark ? 0.35 : 0.2})); catcher.position.z = (SPEC.ground || 0) + 0.05; catcher.receiveShadow = true; scene.add(catcher);
+
+    function std(col, rough, metal){ return new THREE.MeshStandardMaterial({color: col, roughness: rough == null ? 0.65 : rough, metalness: metal || 0, flatShading: true}); }
+    function b64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+    var GEO = {};
+    Object.keys(SPEC.meshes || {}).forEach(function(name){ var mm = SPEC.meshes[name], q = new Uint16Array(b64(mm.v)), pos = new Float32Array(q.length);
+      for(var i = 0; i < q.length; i++) pos[i] = mm.o[i % 3] + q[i] * mm.s;
+      var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setIndex(new THREE.BufferAttribute(mm.big ? new Uint32Array(b64(mm.i)) : new Uint16Array(b64(mm.i)), 1)); g.computeVertexNormals(); GEO[name] = g; });
+    function zcyl(r, z0, z1, mat, seg){ var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, seg || 24), mat); m.rotation.x = Math.PI / 2; m.position.z = (z0 + z1) / 2; return m; }
+    function bx(x0, x1, y0, y1, z0, z1, mat){ var m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return m; }
+    var sv = SPEC.sv || {}, HN = SPEC.horn || {};
+    function servoModel(){ var g = new THREE.Group(), body = std(0x2f6fbf, 0.5), top = std(0x1f4f8f, 0.5), near = sv.L / 2 - sv.off, far = -(sv.L / 2 + sv.off), w = sv.W / 2, mid = (near + far) / 2;
+      g.add(bx(far, near, -w, w, -sv.below, sv.case_top, body)); g.add(bx(mid - sv.ear_len / 2, mid + sv.ear_len / 2, -w, w, 0, sv.ear_t, body));
+      g.add(zcyl(sv.boss_r, sv.case_top, sv.boss_top, top)); g.add(bx(-9, 0, -2.8, 2.8, sv.case_top, sv.boss_top, top)); g.add(zcyl(2.4, sv.boss_top, sv.spline_top, std(0xf2f2ee, 0.4), 16)); return g; }
+    function hornModel(){ var g = new THREE.Group(), mat = std(0xf4f4f0, 0.5), sh = new THREE.Shape();
+      sh.moveTo(0, -HN.r0); sh.lineTo(HN.len, -HN.r1); sh.absarc(HN.len, 0, HN.r1, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(0, HN.r0); sh.absarc(0, 0, HN.r0, Math.PI / 2, Math.PI * 1.5, false);
+      var arm = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: HN.t, bevelEnabled: false}), mat); arm.position.z = -HN.t; g.add(arm); g.add(zcyl(HN.hub_r, -HN.hub_h, 0, mat)); return g; }
+    function screwModel(f){ var g = new THREE.Group();
+      if(f.kind === 'standoff'){ g.add(zcyl(f.d / 2 + 0.4, 0, f.len, std(0xc9a24a, 0.35, 0.8), 6)); return g; }
+      if(f.kind === 'rod'){ g.add(zcyl(f.d / 2, 0, f.len, std(0x9aa3b0, 0.45, 0.85), 20)); return g; }
+      if(f.kind === 'nut'){ g.add(zcyl(f.d * 0.97, 0, f.len, std(0x767f8c, 0.35, 0.85), 6)); g.add(zcyl(f.d * 1.05, -1.2, 0, std(0xb4bcc8, 0.4, 0.8), 24)); g.add(zcyl(f.d * 1.05, f.len, f.len + 1.2, std(0xb4bcc8, 0.4, 0.8), 24)); return g; }
+      var steel = std(f.kind === 'm3' ? 0x8f98a6 : 0x3a3f49, 0.35, 0.85); g.add(zcyl(f.d / 2, 0, f.len, steel, 12)); g.add(zcyl(f.d * 0.95, -f.d * 0.6, 0, steel, 16)); return g; }
+
+    function m4(a){ var m = new THREE.Matrix4(); m.set(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]); return m; }
+    var J = {}; (SPEC.joints || []).forEach(function(j){ J[j.id] = j; });
+    var GR = {}; (SPEC.groups || []).forEach(function(g){ GR[g.id] = {poses: g.poses.map(function(p){ var m = m4(p[1]), pos = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); m.decompose(pos, q, s); return {from: p[0], pos: pos, q: q}; })}; });
+    var items = [];
+    function item(obj, M0, d){ obj.matrixAutoUpdate = false; scene.add(obj); var it = {o: obj, M0: M0, id: d.id, chain: d.chain || [], step: d.step || 0, until: d.until, grp: d.grp, come: new THREE.Vector3().fromArray(d.come || [0, 0, 0]), label: d.label, type: d.type, mats: []};
+      obj.traverse(function(n){ if(n.isMesh){ n.material = n.material.clone(); it.mats.push(n.material); } }); items.push(it); return it; }
+    (SPEC.inst || []).forEach(function(i){ var o;
+      if(i.type === 'servo') o = servoModel(); else if(i.type === 'horn') o = hornModel();
+      else if(i.type === 'prop'){ o = new THREE.Mesh(new THREE.BoxGeometry(i.size[0], i.size[1], i.size[2]), std(0xb9a27c, 0.9)); }
+      else o = new THREE.Mesh(GEO[i.part], std((SPEC.colors || {})[i.part] || '#7c8aa0', 0.6));
+      item(o, m4(i.M), i); });
+    (SPEC.fast || []).forEach(function(f){ var z = new THREE.Vector3().fromArray(f.dir).normalize(), x = Math.abs(z.z) < 0.9 ? new THREE.Vector3(0, 0, 1).cross(z).normalize() : new THREE.Vector3(1, 0, 0).cross(z).normalize(), y = z.clone().cross(x);
+      var M = new THREE.Matrix4().makeBasis(x, y, z); M.setPosition(f.pos[0], f.pos[1], f.pos[2]);
+      var come = (f.kind === 'standoff' || f.kind === 'rod' || f.kind === 'nut') ? z.clone().multiplyScalar(f.kind === 'rod' ? 0 : 26) : z.clone().multiplyScalar(-(f.len + 14));
+      item(screwModel(f), M, {chain: f.chain, step: f.step, grp: f.grp, come: come.toArray(), type: 'screw'}); });
+
+    function groupPose(gid, s){ var g = GR[gid], out = null; if(!g) return null; g.poses.forEach(function(p){ if(p.from <= s) out = p; }); return out; }
+    var T1 = new THREE.Matrix4(), T2 = new THREE.Matrix4(), V1 = new THREE.Vector3(), QA = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1);
+    function rotAbout(j, deg){ var o = j.origin, ax = V1.fromArray(j.dir).normalize(); T1.makeTranslation(o[0], o[1], o[2]); T2.makeRotationAxis(ax, deg * Math.PI / 180); T1.multiply(T2); T2.makeTranslation(-o[0], -o[1], -o[2]); return T1.multiply(T2).clone(); }
+    function place(t, pulse){
+      var lift = 0;                                           // a build on legs rests on its lowest foot, whatever the knees do
+      if(motion && (SPEC.feet || []).length){ var lowest = 1e9, rest = 1e9;
+        SPEC.feet.forEach(function(ft){ var Mf = new THREE.Matrix4(); ft.chain.forEach(function(jid){ Mf.multiply(rotAbout(J[jid], Q[jid] || 0)); });
+          var p = new THREE.Vector3(ft.p[0], ft.p[1], ft.p[2]); rest = Math.min(rest, p.z); p.applyMatrix4(Mf); lowest = Math.min(lowest, p.z); });
+        lift = rest - lowest; }
+      items.forEach(function(it){
+        var vis = it.step <= cur && (it.until == null || cur <= it.until); it.o.visible = vis; if(!vis) return;
+        var M = new THREE.Matrix4();
+        if(motion) it.chain.forEach(function(jid){ M.multiply(rotAbout(J[jid], Q[jid] || 0)); });
+        M.multiply(it.M0);
+        var fresh = !motion && it.step === cur && cur >= prev, moved = false;
+        if(fresh && t < 1){ T1.makeTranslation(it.come.x * (1 - t), it.come.y * (1 - t), it.come.z * (1 - t)); M.premultiply(T1); }
+        if(it.grp && !motion){ var b = groupPose(it.grp, cur), a = groupPose(it.grp, prev) || b;
+          if(b){ moved = a !== b; var pos = V1.copy(a.pos).lerp(b.pos, t), q = QA.copy(a.q).slerp(b.q, t); T1.compose(pos, q, ONE); M.premultiply(T1); } }
+        if(lift){ T1.makeTranslation(0, 0, lift); M.premultiply(T1); }
+        it.o.matrix.copy(M); it.o.matrixWorldNeedsUpdate = true; it.hot = fresh || moved; it.fresh = fresh;
+        var glow = it.hot ? 0.08 + 0.2 * pulse : 0; it.mats.forEach(function(m){ m.emissive.setHex(it.hot ? 0xffc83d : 0x000000); m.emissiveIntensity = glow; });
+      });
+    }
+    var want = new THREE.Vector3(), wantDist = 400, easing = 0, box = new THREE.Box3(), size = new THREE.Vector3(), dirv = new THREE.Vector3(0.55, -1, 0.62).normalize();
+    var HOME_DIR = dirv.clone(), wantDir = null, turned = false;      // a step may ask for its own viewpoint (from underneath, say); the next step goes back
+    function frame(first){
+      place(1, 0); scene.updateMatrixWorld(true); box.makeEmpty();
+      var hot = items.filter(function(it){ return it.o.visible && it.hot; }); if(!hot.length || motion) hot = items.filter(function(it){ return it.o.visible && it.type !== 'prop'; });
+      var foc = motion ? null : (STEPS[cur] || {}).focus;      // a close-up: when many parts get the same treatment, the view shows one of each
+      if(foc){ var near = items.filter(function(it){ return it.o.visible && (foc.indexOf(it.grp) >= 0 || foc.indexOf(it.id) >= 0); }); if(near.length) hot = near; }
+      hot.forEach(function(it){ box.expandByObject(it.o); });
+      if(box.isEmpty()) box.set(new THREE.Vector3(-60, -60, 0), new THREE.Vector3(60, 60, 60));
+      box.getCenter(want); box.getSize(size);
+      var r = Math.max(40, size.length() / 2), fov = camera.fov * Math.PI / 180, asp = Math.min(1, camera.aspect);
+      wantDist = r / Math.sin(fov / 2) / asp * (motion ? (EMBED ? 1.4 : 1.25) : 1.18);      // room round the parts for their names and the view's buttons; moving joints swing further
+      var vw = motion ? ((SPEC.feet || []).length ? [1.0, -0.62, 0.34] : null) : (STEPS[cur] || {}).view;      // a walker is watched from the side, low, so its legs show
+      if(vw){ wantDir = new THREE.Vector3(vw[0], vw[1], vw[2]).normalize(); turned = true; } else if(turned){ wantDir = HOME_DIR.clone(); turned = false; } else wantDir = null;
+      if(first){ controls.target.copy(want); camera.position.copy(want).addScaledVector(wantDir || dirv, wantDist); } else easing = 1;
+    }
+    function resize(){ var w = stage.clientWidth || 300, h = stage.clientHeight || 300; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    window.addEventListener('resize', resize); resize();
+    var t0 = performance.now(), anim = 1, labels = $('labels'), LB = [], PV = new THREE.Vector3();
+    function relabel(){ labels.textContent = ''; LB = [];
+      if(motion) return;
+      var cand = items.filter(function(it){ return it.o.visible && it.hot && it.label && (it.type === 'part' || it.type === 'prop' || (it.type === 'servo' && it.fresh)); });
+      if(cand.length > 6) cand = cand.filter(function(it){ return it.type !== 'servo' || !cand.some(function(o){ return o.type === 'part'; }); });   // many at once: name the printed parts, the servos are plain to see
+      cand.forEach(function(it){ LB.push({it: it, el: add(labels, 'span', it.label)}); }); }
+    function show(k){ prev = cur; cur = k; anim = 0; t0 = performance.now(); frame(false); place(0, 0); relabel(); }
+    var ph = 0, lastT = 0;
+    function tick(now){
+      requestAnimationFrame(tick);
+      if(anim < 1){ anim = Math.min(1, (now - t0) / 1100); }
+      var e = anim < 1 ? (1 - Math.pow(1 - anim, 3)) : 1;
+      var dt = Math.min(0.1, (now - (lastT || now)) / 1000); lastT = now; if(playing && motion) ph += dt;      // its own clock: a pause holds the pose, and Play carries on from it
+      if(playing && motion){ var tt = ph, W0 = SPEC.motion_hz ? 2 * Math.PI * SPEC.motion_hz : 2.2;     // the starter code's own pace when the design gives one (a walker's legs: 1.6 steps a second)
+        (SPEC.joints || []).forEach(function(j){ var mid = (j.lo + j.hi) / 2, half = (j.hi - j.lo) / 2, a0 = (j.amp == null ? half : j.amp), amp = (a0 < 0 ? -1 : 1) * Math.min(half, Math.abs(a0) || half);
+          var w = Math.sin(tt * (j.hz ? 2 * Math.PI * j.hz : W0) + (j.phase || 0) * Math.PI / 180); if(j.wave === 'half') w = Math.max(0, w);      // a knee only lifts, then rests
+          var MK = SPEC.motion && SPEC.motion.keys && SPEC.motion.keys[j.id];
+          if(MK){ var u = tt % SPEC.motion.period, v = MK[MK.length - 1][1];      // the design's own sequence (pick up, carry, put down), eased between its key poses
+            for(var ki = 1; ki < MK.length; ki++){ if(u <= MK[ki][0]){ var a0k = MK[ki - 1], b0k = MK[ki], f = (u - a0k[0]) / Math.max(1e-6, b0k[0] - a0k[0]); f = 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, f))); v = a0k[1] + (b0k[1] - a0k[1]) * f; break; } }
+            Q[j.id] = Math.max(j.lo, Math.min(j.hi, v)); }
+          else Q[j.id] = Math.max(j.lo, Math.min(j.hi, mid + amp * w));
+          var s = $('q_' + j.id); if(s) s.value = Q[j.id]; }); }
+      place(e, 0.5 + 0.5 * Math.sin(now / 260));
+      if(easing > 0){ var cd = camera.position.distanceTo(controls.target); controls.target.lerp(want, 0.12); var nd = cd + (wantDist - cd) * 0.12; dirv.copy(camera.position).sub(controls.target).normalize();
+        if(wantDir) dirv.lerp(wantDir, 0.12).normalize();
+        camera.position.copy(controls.target).addScaledVector(dirv, nd); easing -= 0.02; }
+      controls.update(); renderer.render(scene, camera);
+      var w = stage.clientWidth, h = stage.clientHeight;
+      LB.forEach(function(l){ box.setFromObject(l.it.o); box.getCenter(PV); PV.z = box.max.z; PV.project(camera); l.x = (PV.x + 1) / 2 * w; l.y = (1 - PV.y) / 2 * h; l.on = PV.z < 1; });
+      var shown = LB.filter(function(l){ return l.on; }).sort(function(a, b){ return a.y - b.y; });
+      // a label that would overlap another moves down a line once; if it still overlaps, or would sit under a button or off the edge, it is left out
+      var kept = [];
+      function wd(l){ if(l.el.offsetWidth) l.ew = l.el.offsetWidth; return l.ew || 8 * String(l.el.textContent).length; }      // a hidden label measures 0: use its last width
+      function hits(l){ return kept.some(function(o){ return Math.abs(l.x - o.x) < (wd(l) + wd(o)) / 2 + 4 && Math.abs(l.y - o.y) < 22; }); }
+      shown.forEach(function(l){ var hw = wd(l) / 2, ty = l.y - 26;
+        if(hits(l)){ l.y += 22; ty += 22; if(hits(l)){ l.on = false; return; } }
+        if(l.x - hw < 4 || l.x + hw > w - 4 || ty < 2 || l.y - 6 > h - 2 || (FIN && l.y - 6 > h - 58 && l.x - hw < 150) || (ty < 52 && (l.x + hw > w - 130 || l.x - hw < 190)) || (l.y > h - 60 && l.x + hw > w - 62)){ l.on = false; return; }
+        kept.push(l); });
+      LB.forEach(function(l){ l.el.style.left = l.x + 'px'; l.el.style.top = l.y + 'px'; l.el.style.display = l.on ? '' : 'none'; });
+    }
+    renderer.domElement.addEventListener('pointerdown', function(){ easing = 0; wantDir = null; });
+    scene.traverse(function(o){ if(o.isMesh && o !== catcher) o.castShadow = true; });
+    frame(true); place(1, 0); relabel(); requestAnimationFrame(tick);
+    return {ph: function(){ return ph; }, snap: function(){ controls.update(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.8); }, show: show, frame: function(){ frame(false); }, relabel: relabel, state: function(){ return {cur: cur, items: items.length, hot: items.filter(function(i){ return i.o.visible && i.hot; }).length, vis: items.filter(function(i){ return i.o.visible; }).length}; }};
+  }
+  try{ if(window.THREE && THREE.OrbitControls) view = build3D(); else throw new Error('no three'); }catch(e){ $('nogl').style.display = 'flex'; $('recentre').hidden = true; }
+
+  // ---------- controls ----------
+  function go(d){ var k = Math.max(0, Math.min(N - 1, cur + d)); if(k === cur) return; if(view) view.show(k); else { prev = cur; cur = k; } renderText(); }
+  $('prev').addEventListener('click', function(){ if(motion){ leave(); return; } go(-1); });
+  $('next').addEventListener('click', function(){ if(cur >= N - 1 && HAS_J && !motion){ enter(true); return; } go(1); });
+  $('recentre').addEventListener('click', function(){ if(view) view.frame(); });
+  document.addEventListener('keydown', function(e){ if(/input|textarea|select/i.test((e.target || {}).tagName || '')) return; if(motion) return; if(e.key === 'ArrowRight') go(1); if(e.key === 'ArrowLeft') go(-1); });
+  (function(){ var box = $('sliders'); (SPEC.joints || []).forEach(function(j){ var l = add(box, 'label'), sp = add(l, 'span', j.name + ' (' + j.lo + '° to ' + j.hi + '°)'); if(j.plus) add(sp, 'small', '+ ' + j.plus);
+    var s = add(l, 'input'); s.type = 'range'; s.min = j.lo; s.max = j.hi; s.step = 1; s.value = 0; s.id = 'q_' + j.id; s.setAttribute('aria-label', j.name);
+    s.addEventListener('input', function(){ Q[j.id] = +s.value; setPlay(false); }); });
+    if(!(SPEC.joints || []).length) $('move').hidden = true; })();
+  var watching = false, backTo = 0;
+  function leave(){ motion = false; watching = false; setPlay(false); prev = cur = backTo; (SPEC.joints || []).forEach(function(j){ Q[j.id] = 0; var s = $('q_' + j.id); if(s) s.value = 0; });
+    if(view){ view.show(cur); } renderText(); }
+  function enter(play){ motion = true; watching = !!play; backTo = cur; prev = cur = N - 1; (SPEC.joints || []).forEach(function(j){ Q[j.id] = 0; var s = $('q_' + j.id); if(s) s.value = 0; });
+    setPlay(play && !CALM); if(view){ view.show(cur); } renderText(); }
+  $('move').addEventListener('click', function(){ if(!motion){ enter(false); return; } leave(); });
+  $('play').addEventListener('click', function(){ setPlay(!playing); });
+  $('mid').addEventListener('click', function(){ setPlay(false); (SPEC.joints || []).forEach(function(j){ Q[j.id] = Math.max(j.lo, Math.min(j.hi, 0)); var s = $('q_' + j.id); if(s) s.value = Q[j.id]; }); });
+  window.__mechState = function(){ var st = view ? view.state() : {}; if(st){ st.playing = playing; st.motion = motion; st.finished = FIN; st.ph = view && view.ph ? view.ph() : null; st.q = JSON.parse(JSON.stringify(Q)); } return st; };
+  window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'player' && e.source === window.parent){ if(d.play === true || d.play === false) setPlay(d.play); } });
+  if(FIN) enter(true); else renderText();
+  // ---------- the Ask box: the same chat as the Build guide and Wiring tabs, told everything this page shows ----------
+  var RULES = 'You are answering questions from a beginner about the mechanical build described below: printed parts, servos, screws and how they go together. '
+    + 'This is the plugin\'s own design: the sizes, holes, screws and steps in the data were produced and checked by its script (collisions, servo strength, tipping), but nobody has printed this exact set yet, so never promise it will fit or work. '
+    + 'Use the data first. Never invent a size, a screw or a step that is not in the data: say plainly when the data does not tell you, and say what to look at instead (the 3D view from another angle, a measurement to take). '
+    + 'You may explain general things from your own knowledge: how a servo horn fits, how to tap a screw into plastic, print settings, what a tool does. '
+    + 'When an image of the 3D view is attached, it is this page\'s drawing of the design at the viewer\'s current step and angle: the parts in colour are the ones this step adds. Use it to answer "which way" and "where" questions. A photo of the viewer\'s own parts may follow it: compare the two and say what differs. '
+    + 'If the person asks to change the design (other sizes, another servo, more legs), do not redesign it here: say in one sentence that changes are made in the Claude chat where this page was made, and give one ready-to-paste message on its own line starting with "Please update my build:". '
+    + 'Be brief and plain: a few short sentences, no markdown, no web addresses, no prices or stock. Build data (JSON): ';
+  (window.mbgAskKit || function(o){ window.__mbgAskOpts = o; })({
+    title: SPEC.title, stepHost: $('text').parentNode,
+    stepQuestion: function(){ var s = STEPS[cur] || {}; return motion || FIN ? 'Explain how the finished build moves, and what to check before I power it on.' : 'Explain step ' + (cur + 1) + ', "' + (s.title || '') + '", in more detail: which way each part faces, and what to check before I go on.'; },
+    snap: view ? view.snap : null,
+    context: function(){ var s = STEPS[cur] || {};
+      return RULES + JSON.stringify({title: SPEC.title, viewer_is_on: motion || FIN ? 'the finished build, moving' : 'step ' + (cur + 1) + ' of ' + N + ': ' + (s.title || ''),
+        steps: STEPS.map(function(x, i){ return (i + 1) + '. ' + (x.title || '') + ': ' + (x.text || ''); }), prints: SPEC.prints, hardware: SPEC.hardware,
+        joints: (SPEC.joints || []).map(function(j){ return {name: j.name, range_deg: [j.lo, j.hi], note: j.plus || ''}; }), checks: SPEC.checks, weight_g: SPEC.weight_g, not_drawn: SPEC.drawn}); }
+  });
+})();
+</script>
+<!-- mbg-ask -->
+</body>
+</html>

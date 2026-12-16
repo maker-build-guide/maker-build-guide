@@ -29,6 +29,22 @@ SLOTS = ('wheel-left', 'wheel-right', 'floor', 'front', 'rear', 'deck-front', 'd
 # ---- parts on the breadboard that the person must see, touch or point outward: they go on a panel of the case, on short jumper leads
 PANEL_FACES = ('lid', 'front', 'back', 'left', 'right', 'outside')
 # look -> (what it needs, the hole to make, how it is held)
+def bracket_parts(panels, pid, shell_on, circuit, spec):
+    """The small brackets and screws that hold sensors in place: nothing on a build is held by hot glue."""
+    have = ' | '.join(str(q.get('name') or '') for q in (circuit.get('parts') or []) + list(spec.get('extra_parts') or []) if isinstance(q, dict)).lower()
+    kinds = [kd for k_, kd, _, _ in panels if pid.get(k_, {}).get('col') is not None]
+    out = []
+    if not shell_on:
+        if 'hcsr04' in kinds and 'bracket' not in have and 'holder' not in have:
+            out.append({'name': 'HC-SR04 mounting bracket', 'where': 'Deck front', 'why': 'Holds the distance sensor upright at the front, facing forward.',
+                        'buy': 'HC-SR04 ultrasonic sensor mounting bracket', 'check': 'Many robot chassis kits already include one. It needs two M3 screws and nuts to fix it to the deck.'})
+        if any(kd in ('tof', 'irobs', 'pir') for kd in kinds) and 'right-angle bracket' not in have:
+            out.append({'name': 'Small right-angle brackets with M3 screws and nuts', 'where': 'Deck edge', 'why': 'Hold the sensor upright at the edge of the deck.', 'buy': 'mini L bracket right angle M3 15mm'})
+    elif any(kd in ('hcsr04', 'pir') for kd in kinds) and not re.search(r'\bm2\b', have):
+        out.append({'name': 'M2 x 10 mm screws and nuts', 'where': 'Case', 'why': 'Hold the sensor board to the case through its corner holes.', 'buy': 'M2 x 10mm screws and nuts'})
+    return out
+
+
 PANEL_NEED = {
     'button': ('reach', 'a 12 mm round hole', 'Use a 12 mm panel-mount push button with two wires in place of the breadboard button: push it through the hole and tighten its nut from inside.'),
     'led': ('see', 'a 5 mm round hole', 'Push a 5 mm LED holder (bezel) into the hole and press the LED into it from inside.'),
@@ -38,16 +54,16 @@ PANEL_NEED = {
     'lcd1602': ('see', 'a 72 x 25 mm window', 'Hold it behind the window with four small screws through its corner holes.'),
     'seg7': ('see', 'a window the size of the digits (about 42 x 13 mm)', 'Hold it behind the window with double-sided foam tape.'),
     'matrix': ('see', 'a 33 x 33 mm window', 'Hold it behind the window with double-sided foam tape.'),
-    'neopixel': ('see', 'a window or a row of holes over the lights, covered with thin white plastic to soften them', 'Tape it behind the window.'),
+    'neopixel': ('see', 'a window or a row of holes over the lights, covered with thin white plastic to soften them', 'Fix it behind the window with strong double-sided mounting tape.'),
     'rc522': ('near', 'no hole (it reads through up to about 3 mm of plastic)', 'Stick it flat against the inside of the lid with double-sided foam tape, so a card tapped on the outside is within 2 cm.'),
     'touch': ('near', 'no hole (it senses through up to about 3 mm of plastic)', 'Stick it flat against the inside with double-sided foam tape.'),
-    'pir': ('window', 'a 23 mm round hole for its white dome', 'Push the dome through from inside and hold the board with two small screws or hot glue at its edges.'),
-    'hcsr04': ('window', 'two 16 mm round holes, 26 mm apart (centre to centre)', 'Push its two round "eyes" through the holes from inside; hold the board with hot glue at its edges.'),
-    'tof': ('window', 'a 6 x 4 mm window over its tiny sensor', 'Tape it behind the window with the sensor centred in it.'),
-    'irobs': ('window', 'two 5 mm holes for its two small bulbs', 'Push the bulbs through from inside and hold the board with hot glue.'),
-    'ldr': ('window', 'a 5 mm hole over the light sensor', 'Tape it behind the hole.'),
-    'sound': ('air', 'a 3 mm hole over the microphone', 'Tape it behind the hole with the microphone centred on it.'),
-    'microphone': ('air', 'a 3 mm hole over the microphone', 'Tape it behind the hole with the microphone centred on it.'),
+    'pir': ('window', 'a 23 mm round hole for its white dome', 'Push the dome through from inside and hold the board with two small screws and nuts through its mounting holes.'),
+    'hcsr04': ('window', 'two 16 mm round holes, 26 mm apart (centre to centre)', 'Push its two round "eyes" through the holes from inside and hold the board with two M2 screws and nuts through its corner holes (drill two 2 mm holes to match).'),
+    'tof': ('window', 'a 6 x 4 mm window over its tiny sensor', 'Fix it behind the window, the sensor centred in it, with two small screws through its mounting holes or strong double-sided mounting tape.'),
+    'irobs': ('window', 'two 5 mm holes for its two small bulbs', 'Push the bulbs through from inside and hold the board with an M3 screw and nut through its mounting hole.'),
+    'ldr': ('window', 'a 5 mm hole over the light sensor', 'Fix it behind the hole with strong double-sided mounting tape.'),
+    'sound': ('air', 'a 3 mm hole over the microphone', 'Fix it behind the hole, the microphone centred on it, with strong double-sided mounting tape.'),
+    'microphone': ('air', 'a 3 mm hole over the microphone', 'Fix it behind the hole, the microphone centred on it, with strong double-sided mounting tape.'),
     'dht': ('air', 'a few 3 mm air holes beside it', 'Fix it near the holes, away from the board and power parts, which warm the air.'),
     'bmp280': ('air', 'a few 3 mm air holes beside it', 'Fix it near the holes, away from the board and power parts, which warm the air.'),
     'encoder': ('reach', 'a 7 mm round hole', 'Push its shaft through from inside, tighten its nut, and press the knob on.'),
@@ -119,6 +135,10 @@ def deck_box(place, bank=True, board=DEFAULT_BOARD, usb=True):
         x0 = end - (12.0 if usb else 2.0)
         bank_x, bank_z = -62.0, -46.0                     # a small bank lies behind the breadboard's left half
         x1, z0, z1 = bb_x1 + 4, (bank_z - 15) if (bank and usb) else -30.0, 28.0
+    elif board == 'lolin-s2-mini':
+        # the S2 Mini (34 x 25 mm) lies behind the breadboard's left half, USB-C to the right; a small bank sits just right of it
+        bank_x, bank_z = 36.0, -72.0                      # its left end 18 mm past the USB-C plug, room for the cable to bend
+        x0, x1, z0, z1 = -88.0, max(bb_x1 + 4, (bank_x + 25) if (bank and usb) else -5.0), -88.0, 28.0
     else:
         # the Uno lies behind the breadboard like the Pi; its USB-B jack and plug reach about x 29
         right = max(bb_x1, 30.0)
@@ -298,6 +318,74 @@ def low(text):
                     for w in str(text or '').split(' '))
 
 
+def page_check(path):
+    """Run the built page's own drawing checks (Node.js, if this computer has it). Returns the problems found, or None when skipped."""
+    import shutil, subprocess
+    js = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'build-anything', 'scripts', 'check_page.js')
+    node = shutil.which('node')
+    if not node or not os.path.exists(js):
+        return None
+    try:
+        r = subprocess.run([node, js, path], capture_output=True, text=True, timeout=90)
+        res = json.loads((r.stdout or '').strip().splitlines()[-1])
+    except Exception:
+        return None
+    if res.get('runtime'):
+        return ['The page script stopped while loading: %s' % res['runtime']]
+    return res.get('errors') or []
+
+
+def finish_page(path):
+    """After writing the page: refuse it if its 3D drawing has wiring problems the spec checks cannot see."""
+    probs = page_check(path)
+    if probs is None:
+        print('Drawing check skipped (Node.js is not available here): open the page and make sure no red "This guide has problems" box shows at the top.')
+        return True
+    if probs:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        print('NOT BUILT: the 3D drawing has %d problem(s). Fix the spec (never edit the built page by hand) and build again:' % len(probs))
+        for p in probs:
+            print('  - ' + p)
+        return False
+    print('Drawing check passed: every wire end sits in its own free hole.')
+    return True
+
+
+def load_frame(path):
+    """The finished printed frame from a Mechanics page (mechanical-build): its meshes, where each part, servo, horn and screw ends up,
+    the deck's height and the ground. None when there is no such page."""
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding='utf-8') as fh:
+            m = re.search(r'<script id="spec" type="application/json">(.*?)</script>', fh.read(), re.S)
+        d = json.loads(m.group(1))
+        items = [{'type': i['type'], 'part': i.get('part'), 'M': i['M'], 'deck': i.get('part') == 'deck'}
+                 for i in d['inst'] if i.get('until') is None and i['type'] in ('part', 'servo', 'horn') and i.get('id') != 'coupon']
+        deck = next((i for i in d['inst'] if i.get('part') == 'deck' and i.get('until') is None), None)
+        if deck is None:
+            return None
+        deck_z = float(deck['M'][11])
+        import array, base64
+        dm = d['meshes']['deck']
+        q = array.array('H'); q.frombytes(base64.b64decode(dm['v']))
+        if sys.byteorder == 'big':
+            q.byteswap()
+        deck_w, deck_l = [(max(q[k::3]) - min(q[k::3])) * dm['s'] for k in (0, 1)]
+        fast = [{'kind': f['kind'], 'pos': f['pos'], 'dir': f['dir'], 'd': f['d'], 'len': f['len'], 'deck': f['kind'] in ('standoff', 'm3') and f['pos'][2] > -1}
+                for f in d.get('fast') or [] if f.get('until') is None]
+        used = {i['part'] for i in items if i['type'] == 'part'}
+        norm = lambda t: re.sub(r'[^a-z]', '', str(t).lower().replace('back', 'rear').replace('servo', ''))
+        servos = {norm(i.get('label')): (float(i['M'][3]), float(i['M'][7]), float(i['M'][11])) for i in d['inst'] if i['type'] == 'servo' and i.get('until') is None}
+        return {'meshes': {k: v for k, v in d['meshes'].items() if k in used}, 'colors': d.get('colors') or {}, 'sv': d['sv'], 'horn': d['horn'],
+                'items': items, 'fast': fast, 'deck_z': deck_z, 'ground': float(d.get('ground') or 0.0), 'servos': servos, 'deck_w': deck_w, 'deck_l': deck_l}
+    except Exception:
+        return None
+
+
 def main():
     if len(sys.argv) != 3:
         print(__doc__)
@@ -306,10 +394,36 @@ def main():
     spec, err = load_spec(spec_path)
     if err:
         return fail([err])
+    if (spec.get('circuit') or {}).get('board') == 'nano-shield' or spec.get('board') == 'nano-shield':
+        return fail(['The on-board guide cannot draw the Nano I/O shield yet. For a build whose author published a 3D model with the electronics in it, '
+                     'the Mechanics tab draws every wire inside the robot (mechanical-build, "wires"); give the shield circuit to --wiring as the look-up page. '
+                     'Otherwise use "arduino-nano" on the breadboard on the deck.'])
     errors = validate(spec)
     if errors:
         return fail(errors)
     body = spec['body']   # validate() checked every field's type
+    frame = load_frame(os.environ.get('MBG_FRAME_PAGE')) if body.get('printed_frame') else None
+    if frame:
+        # the real printed frame stands on the ground; its deck and base plate set the heights, and its servos are where the leads start
+        body['deck_y'] = round(frame['deck_z'] - frame['ground'], 1)
+        body['floor_y'] = round(-frame['ground'], 1)
+        body['deck_on_top'] = True
+        body['cavity_mm'] = [round(frame['deck_w'] + 4), round(frame['deck_l'] + 4), 120]      # what the printed deck can carry
+        body['measured'] = True
+        y0 = body['deck_y'] - frame['deck_z']
+        for k, v in (spec.get('placement') or {}).items():       # "on_deck": [x, z] puts a part on the printed deck, wherever its height turns out
+            if isinstance(v, dict) and isinstance(v.get('on_deck'), list) and len(v['on_deck']) == 2:
+                v['at'] = [float(v['on_deck'][0]), round(body['deck_y'] + 3.0, 1), float(v['on_deck'][1])]
+        norm = lambda t: re.sub(r'[^a-z]', '', str(t).lower().replace('back', 'rear').replace('servo', ''))
+        for k, v in (spec.get('placement') or {}).items():
+            if isinstance(v, dict) and 'at' in v:
+                hit = frame['servos'].get(norm(v.get('name') or k))
+                if hit:
+                    v['at'] = [round(hit[0], 1), round(hit[2] + y0, 1), round(-hit[1], 1)]
+                    v['in_frame'] = True
+        spec['frame'] = {k: frame[k] for k in ('meshes', 'colors', 'sv', 'horn', 'items', 'fast', 'deck_z')}
+        spec['frame']['y0'] = y0
+        spec.pop('model', None)                             # the simple outline is not needed: the real parts are drawn
     cav = body.get('cavity_mm')
     for t in mains_hits([x.get('name') for x in (spec.get('extra_parts') or []) if isinstance(x, dict)] + [body.get('name')])[:3]:
         errors.append('Mains wiring: "%s": %s' % (t[:80], MAINS_MSG))
@@ -439,6 +553,7 @@ def main():
         pi_power = 'Plug in the Pi\'s power supply' if wall else 'Connect the Pi to its power bank'
     else:
         pi_power = ('Plug in %s\'s USB supply' % the) if wall else ('Connect %s to its power bank' % the)
+    printed = bool(body.get('printed_frame'))             # the body is the printed frame of the Mechanics tab: parts go on its deck with screws and cable ties
     has_batt = any(p.get('shape') == 'battery' or 'batter' in (p.get('label') or '').lower() for p in place if p.get('type') == 'device')
     has_supply = any(any(str(r).startswith('source') for r in (p.get('roles') or {}).values()) for p in place if p.get('type') == 'device')
     pumps = [p for p in place if p.get('shape') == 'pump']
@@ -535,6 +650,8 @@ def main():
         dw, dd = (db['w'], db['d']) if rot == 0 else (db['d'], db['w'])
         cand.append((min(w - 6 - dw, L - 6 - dd), rot, dw, dd))
     cand.sort(key=lambda c: -c[0])
+    if body.get('deck_turn') in (0, 90):                      # the spec fixes which way the deck parts lie
+        cand = [c for c in cand if (c[1] > 0.1) == (body['deck_turn'] == 90)]
     spare, rot, dw, dd = cand[0]
 
     def under_deck(x, z, sw, sd):   # overlaps the deck's footprint by more than the clash check's 1.5 mm
@@ -549,7 +666,7 @@ def main():
     for k, v in explicit.items():
         a = v['at']
         items[k] = {'x': float(a[0]), 'y': float(a[1]), 'z': float(a[2]), 'ry': math.radians(v.get('ry', 0)), 'rz': math.radians(v.get('rz', 0)),
-                    'slot': 'explicit', 'name': v.get('name') or '', 'note': v.get('note') or '', 'outside': bool(v.get('outside'))}
+                    'slot': 'explicit', 'name': v.get('name') or '', 'note': v.get('note') or '', 'outside': bool(v.get('outside')), 'in_frame': bool(v.get('in_frame'))}
         if not v.get('outside'):
             lo_, hi_ = item_box(items[k], size_of(pid[k]), a[1])
             sw, sh_, sd = hi_[0] - lo_[0], hi_[1] - lo_[1], hi_[2] - lo_[2]
@@ -576,6 +693,8 @@ def main():
             row('%s at the %s of the deck' % (p.get('label') or LABEL[p['type']], s[5:]), '%d mm of deck edge' % sd, free - sd)
     boxes = []
     for k, it in items.items():
+        if it.get('in_frame'):
+            continue                                        # part of the printed frame: the Mechanics tab's own collision check covers it
         y0 = it['y'] if k not in wheels else wr - MOTOR_H / 2
         lo_, hi_ = item_box(it, size_of(pid[k]), y0)
         boxes.append((tuple(lo_), tuple(hi_), pid[k].get('label') or k))
@@ -763,12 +882,15 @@ def main():
         k, lab = p['id'], (p.get('label') or LABEL[p['type']])
         what = ('Stick it down in the middle of the floor with strong hook-and-loop tape, switch toward the side so you can reach it.'
                 if p.get('shape') == 'battery' else 'Fix it to the floor with hook-and-loop tape or two small screws.')
+        if printed:
+            what = ('Strap it down in the middle of the printed deck with two cable ties through the deck\'s slots, switch toward the side so you can reach it.'
+                    if p.get('shape') == 'battery' else 'Fix it to the printed deck with two M3 x 10 mm screws and nuts through the deck\'s holes.')
         if re.search(r'(wall|plug[- ]?in|mains|ac)[ -]?(adapter|supply|charger)|\b\d+ ?v (dc )?(adapter|power supply|supply)\b|power (adapter|brick)', lab, re.I):
             what = ('This plugs into the wall socket, so it stays outside the %s. Drill an 8 mm hole in the back wall, push a rubber grommet into it, '
                     'and pass only its lead (or the wires from its plug adapter) through to the inside.' % word)
         elif p.get('type') == 'speaker' and items[k]['slot'] in ('front', 'rear'):
             what = ('Drill a grid of 3 mm holes in the %s wall, the size of the speaker, so the sound gets out. Fix the speaker behind them, facing the holes, '
-                    'with hot glue round its rim (not on the cone).' % ('front' if items[k]['slot'] == 'front' else 'back'))
+                    'with a ring of strong double-sided mounting tape round its rim (nothing on the cone), or with two small screws and washers that catch the rim.' % ('front' if items[k]['slot'] == 'front' else 'back'))
         S.append(('mount:%s' % k, 'Fit the ' + low(lab), 'cable', what, 'Table', items[k]['slot'].replace('-', ' ').capitalize()))
     for p in off:
         k = p['id']; s_ = items[k]['slot']; lab = p.get('label') or LABEL[p['type']]
@@ -781,12 +903,19 @@ def main():
         k = p['id']
         if items[k]['slot'] == 'explicit':
             lab = p.get('label') or LABEL[p['type']]
-            S.append(('mount:%s' % k, 'Fit the ' + low(lab), 'cable', items[k]['note'] or 'Fix it in place as the 3D view shows.', 'Table', items[k]['name'] or 'In place'))
-    S.append(('standoffs', 'Deck plate on the floor' if on_floor else 'Deck plate on standoffs', 'cable', body.get('deck_note') or
+            S.append(('mount:%s' % k, ('Find the lead of the ' if printed and p.get('type') == 'servo' else 'Fit the ') + low(lab), 'cable', items[k]['note'] or 'Fix it in place as the 3D view shows.', 'Table', items[k]['name'] or 'In place'))
+    S.append(('standoffs', 'Build the printed frame first (Mechanics tab)' if printed else 'Deck plate on the floor' if on_floor else 'Deck plate on standoffs', 'cable', body.get('deck_note') or
               ('Stick the deck plate to the floor of the %s with hook-and-loop tape. Nothing goes under it, so it needs no standoffs.' % word if on_floor else
                'Screw four standoffs about %d mm tall to the floor and screw the deck plate on top. Run the loose wires up through the gap first.' % round(deck_y - plate_top)),
               'Floor', 'Deck plate'))
+    if printed:                                             # the frame comes before anything is fitted to it
+        fr = S.pop()
+        first = next((n for n, q in enumerate(S) if str(q[0]).startswith('mount:')), len(S))
+        S.insert(first, fr)
     S.append(('deck', 'Move the deck parts across', 'cable',
+              ('Lift %s, keeping the wires in place, and fix them onto the printed deck%s: a board or driver with M3 x 10 mm screws and nuts through the deck\'s holes, '
+               'a breadboard by its own peel-off sticky backing with a cable tie over it through the deck\'s slots.' % (
+                   (('the breadboard and the Pi' if wall else 'the breadboard, the Pi and its power bank') if B['pi'] else deck_parts), ' turned sideways' if rot else '')) if printed else
               ('Lift %s together, keeping their wires in place, and stick them onto the deck plate%s with hook-and-loop tape.' % ((('the breadboard and the Pi' if wall else 'the breadboard, the Pi and its power bank') if B['pi'] else deck_parts), ' turned sideways' if rot else '')
                if (B['pi'] or not B['on_bb'] or not (wall or vin)) else
                'Lift %s, keeping its wires in place, and stick it onto the deck plate%s with hook-and-loop tape.' % (deck_parts, ' turned sideways' if rot else '')),
@@ -829,7 +958,9 @@ def main():
         else:
             hold = PANEL_NEED.get(kd, ('', '', 'Fix it in place with double-sided foam tape.'))[2]
             if not shell_on:
-                hold = 'Fix it to the %s edge of the %s, facing straight out, with hot glue or a small bracket.' % ('front' if f_ in ('front', 'lid') else f_, word)
+                hold = 'Fix it to the %s edge of the %s, facing straight out, with %s.' % (
+                    'front' if f_ in ('front', 'lid') else f_, word,
+                    'an HC-SR04 mounting bracket (a small holder made for it) and two screws' if kd == 'hcsr04' else 'a small right-angle bracket and two screws through its mounting holes')
             tx = ('Pull the %s out of the breadboard. One pin at a time, push the pin end of a female-to-male jumper wire into the hole that pin used, and its socket end onto that same pin, '
                   'working along the row so the order stays the same. %s' % (low(lb), hold))
         S.append(('panel:%s' % k, ('Take the %s outside' % low(lb)) if f_ == 'outside' else 'Fit the %s on the %s' % (low(lb), f_), 'cable', tx, 'Breadboard', f_.capitalize()))
@@ -888,13 +1019,16 @@ def main():
                           'buy': body.get('shell_buy') or (body.get('shell_name') or 'RC car body shell 1/16 clear lexan'),
                           'check': 'Inside at least %d x %d mm and %d mm tall; a clear shell can be painted inside.' % (round(w), round(L), round(deck_y - plate_top + 45))}]
                         if shell_on and wheels and not any(str(body.get('shell_name') or '#').lower() in str(q.get('name') or '').lower() for q in circuit.get('parts') or [] if isinstance(q, dict)) else [])
-                     + ([] if on_floor else [{'name': '4 standoffs, M3, about %d mm tall' % round(deck_y - plate_top), 'where': word.capitalize(),
+                     + ([] if (on_floor or printed) else [{'name': '4 standoffs, M3, about %d mm tall' % round(deck_y - plate_top), 'where': word.capitalize(),
                           'why': 'Hold the deck plate above the %s.' % ('battery' if has_batt else 'parts on the floor'), 'buy': 'M3 nylon standoff assortment kit',
                           'check': 'M3 thread, with lengths that add up to about %d mm (two can screw together).' % round(deck_y - plate_top)}])
-                     + [{'name': 'Deck plate (a piece of stiff plastic or card about %d x %d mm)' % (round(dw + 10), round(dd + 10)), 'where': word.capitalize(),
-                         'why': 'The flat shelf the breadboard and board sit on inside the %s.' % word, 'buy': False, 'note': 'Cut from any stiff plastic sheet, a plastic lid or thick card.'},
-                        {'name': 'Hook-and-loop tape (sticky-back)', 'where': word.capitalize(), 'why': 'Holds the breadboard and parts down, and lets you lift them out again.', 'buy': 'sticky back hook and loop tape strips'},
-                        {'name': 'Small cable ties', 'where': word.capitalize(), 'why': 'Keep the wires tidy.', 'buy': 'small cable ties 100 mm'}]
+                     + ([{'name': 'Printed frame with its deck, standoffs and screws', 'where': word.capitalize(), 'why': 'The robot\'s body: every moving part and the deck the electronics sit on.', 'buy': False,
+                          'note': 'Built in the Mechanics tab, which has its own print list and screw list.'},
+                         {'name': 'M3 x 10 mm screws with nuts', 'where': 'Deck', 'why': 'Fix the board and the driver to the printed deck.', 'buy': 'M3 x 10mm pan head machine screws with nuts'}] if printed else
+                        [{'name': 'Deck plate (a piece of 3 mm plywood or stiff plastic sheet about %d x %d mm)' % (round(dw + 10), round(dd + 10)), 'where': word.capitalize(),
+                         'why': 'The flat shelf the breadboard and board sit on inside the %s.' % word, 'buy': False, 'note': 'Cut from 3 mm plywood or any stiff plastic sheet, such as a plastic lid.'},
+                        {'name': 'Hook-and-loop tape (sticky-back)', 'where': word.capitalize(), 'why': 'Holds the breadboard and parts down, and lets you lift them out again.', 'buy': 'sticky back hook and loop tape strips'}])
+                     + [{'name': 'Small cable ties', 'where': word.capitalize(), 'why': 'Keep the wires tidy.', 'buy': 'small cable ties 100 mm'}]
                      # the Pi's own supply, unless the circuit's parts list already names it
                      + ([] if (pi_supply_listed or vin) else
                         [{'name': circuit.get('power_label') or ('5V 3A USB power supply' if B['pi'] else '5V 1A USB power supply'), 'where': 'Wall', 'why': 'Powers %s; the lead goes out through the back.' % the}] if wall else
@@ -905,6 +1039,7 @@ def main():
                      + ([{'name': '12 mm panel-mount momentary push button with wires', 'where': 'Case', 'why': 'The button you press from outside the case.', 'buy': '12mm panel mount momentary push button with wire leads',
                           'check': 'Momentary (springs back), normally open, 12 mm thread, two wires already attached.'}] if any(kd == 'button' for _, kd, _, _ in PANELS) else [])
                      + ([{'name': '5 mm LED holder (bezel)', 'where': 'Case', 'why': 'Holds the LED in its hole.', 'buy': '5mm LED holder bezel'}] if any(kd == 'led' for _, kd, _, _ in PANELS) else [])
+                     + bracket_parts(PANELS, pid, shell_on, circuit, spec)
                      + ([{'name': 'Rubber grommets (assorted, up to 12 mm)', 'where': word.capitalize() + ' back', 'why': 'Protect the leads where they leave the %s.' % word, 'buy': 'rubber grommet assortment kit'}] if shell_on else [])
                      + list(spec.get('extra_parts') or []))
     circ_checks = circuit.get('extra_checks') or []
@@ -927,6 +1062,8 @@ def main():
         spec['title'].replace('&', '&amp;').replace('<', '&lt;')))
     with open(sys.argv[2], 'w', encoding='utf-8') as f:
         f.write(page)
+    if not finish_page(sys.argv[2]):
+        sys.exit(1)
     print('BUILT %s' % sys.argv[2])
     print('Inside %s: %d x %d x %d mm. Deck %s, breadboard %s.' % ('measured' if body.get('measured') else 'ESTIMATED', w, L, h,
           'turned sideways' if rot else 'straight', 'half' if db['ncol'] == 30 else 'full'))

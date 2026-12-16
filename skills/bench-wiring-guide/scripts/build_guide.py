@@ -311,7 +311,7 @@ CODE_KW = re.compile(r'\b(pin|forward|backward|enable|echo|trigger)\s*=\s*(\d+)'
 
 def art(word):
     """'an ESP32', 'a Nano', 'a Uno' (said "you-no")."""
-    return ('an ' if word[:1] in 'AEIOaeio' and not word.startswith('Uno') else 'a ') + word
+    return ('an ' if (word[:1] in 'AEIOaeio' and not word.startswith('Uno')) or re.match(r'S\d', word) else 'a ') + word   # "an S2 Mini" (said "ess")
 
 
 def mains_msg(B):
@@ -387,6 +387,8 @@ def code_pins(code, B, errors):
             return tok
         if re.fullmatch(r'A[0-2]', tok) and B['family'] == 'pico':
             return 26 + int(tok[1])
+        if B['id'] == 'lolin-s2-mini' and re.fullmatch(r'A(?:1\d|\d)', tok):
+            return int(tok[1:]) + 1
         if B['id'] == 'xiao-esp32c3' and re.fullmatch(r'D(?:10|\d)|A[0-3]|SDA|SCL', tok):
             return {'SDA': 'D4', 'SCL': 'D5'}.get(tok, 'D' + tok[1:] if tok[0] == 'A' else tok)
         if tok in ('LED_BUILTIN', 'BUILTIN_LED'):
@@ -456,7 +458,7 @@ PIN_ROLE = {'CS': 'CS', 'SS': 'CS', 'NSS': 'CS', 'CE': 'CS', 'DC': 'DC', 'A0DC':
             'PWMA': 'PWMA', 'PWMB': 'PWMB', 'DIO0': 'DIO0', 'G0': 'DIO0', 'IRQ': 'IRQ', 'INT': 'IRQ'}
 NOT_PIN = re.compile(r'(COUNT|NUM|LEDS\b|PIXELS?\b|N_LEDS|HOUR|MINUTE|SECOND|_MS\b|MS$|DELAY|STEPS|SPEED|BAUD|ADDR|WIDTH|HEIGHT|SIZE|MAX|MIN|LEVEL|THRESH|DRY|WET|TIME|ANGLE|'
                      r'FREQ|RATE|BRIGHT|PERIOD|LIMIT|OFFSET|CHANNEL|INTERVAL|DIST|TEMP|VOLUME|PORT)', re.I)
-HW_SPI = {'esp32-devkit': {23: 'MOSI', 19: 'MISO', 18: 'SCK'}, 'esp32-s3': {11: 'MOSI', 13: 'MISO', 12: 'SCK'},
+HW_SPI = {'esp32-devkit': {23: 'MOSI', 19: 'MISO', 18: 'SCK'}, 'esp32-s3': {11: 'MOSI', 13: 'MISO', 12: 'SCK'}, 'lolin-s2-mini': {11: 'MOSI', 9: 'MISO', 7: 'SCK'},
           'xiao-esp32c3': {10: 'MOSI', 9: 'MISO', 8: 'SCK'}, 'arduino-nano': {11: 'MOSI', 12: 'MISO', 13: 'SCK'},
           'arduino-uno': {11: 'MOSI', 12: 'MISO', 13: 'SCK'}, 'arduino-uno-r4': {11: 'MOSI', 12: 'MISO', 13: 'SCK'}}
 
@@ -658,7 +660,7 @@ def check(spec):
     LAST['board'] = bid
     the = B['the']                                   # "the Pi", "the ESP32", "the Nano", "the Uno"
     AN = art(B['short'])                             # "an ESP32", "a Nano", "a Uno"
-    VIN_LAB = 'VSYS' if B.get('family') == 'pico' else '5V' if bid in ('esp32-s3', 'xiao-esp32c3') else 'VIN'
+    VIN_LAB = 'VSYS' if B.get('family') == 'pico' else '5V' if bid in ('esp32-s3', 'xiao-esp32c3') else 'VBUS' if bid == 'lolin-s2-mini' else 'VIN'
     The = the[0].upper() + the[1:]
     unsupported = UNSUPPORTED if B['logic'] < 4 else UNSUPPORTED[1:]   # a 5V HC-SR04 is fine on a 5V Arduino
     if not PI_B:
@@ -796,6 +798,14 @@ def check(spec):
                               'for sound. For sound clips use a DFPlayer Mini MP3 module (part type "dfplayer") with a small speaker; to record a voice, use '
                               'an ESP32 or a Raspberry Pi instead.' % (q['label'], B['name']))
 
+    if bid == 'lolin-s2-mini':
+        if re.search(r'SerialBT|BluetoothSerial|BTstack|BLEDevice|NimBLE|BluetoothHCI', re.sub(r'//[^\n]*', '', spec.get('code') or '')):
+            errors.append('The sketch uses Bluetooth, but the S2 Mini (ESP32-S2) has no Bluetooth at all, only Wi-Fi. Control the build over Wi-Fi '
+                          '("wifi": true), or use the ESP32 DevKit for Bluetooth.')
+        code_ = re.sub(r'//[^\n]*', '', spec.get('code') or '')
+        if re.search(r'\banalogRead\s*\(', code_) and not re.search(r'analogReadResolution\s*\(|8191', spec.get('code') or ''):
+            errors.append('The sketch uses analogRead, but on the S2 Mini (ESP32-S2) it gives 0 to 8191, not 0 to 4095 as on other ESP32 boards, so a threshold '
+                          'written for those would be wrong. Add analogReadResolution(12); in setup(), or write the thresholds for 0 to 8191 and say so in a comment.')
     if bid == 'xiao-esp32c3':
         if re.search(r'BluetoothSerial', re.sub(r'//[^\n]*', '', spec.get('code') or '')):
             errors.append('The sketch uses BluetoothSerial, but the XIAO ESP32C3 has no classic Bluetooth (only Bluetooth Low Energy). Control the build over Wi-Fi '
@@ -850,7 +860,7 @@ def check(spec):
                         continue
                     if 'pi' in e:
                         errors.append('Step %d: {"pi": %s} is a Raspberry Pi header pin, but this build uses the %s. Name the board\'s own pin as printed, '
-                                      'for example {"board": "%s"}.' % (i, e['pi'], B['name'], 'D25' if bid == 'esp32-devkit' else 'GP15' if bid == 'pico-w' else 'IO4' if bid == 'esp32-s3' else 'D2'))
+                                      'for example {"board": "%s"}.' % (i, e['pi'], B['name'], 'D25' if bid == 'esp32-devkit' else 'GP15' if bid == 'pico-w' else 'IO4' if bid in ('esp32-s3', 'lolin-s2-mini') else 'D2'))
                         continue
                     if 'board' not in e:
                         continue
@@ -883,6 +893,10 @@ def check(spec):
                         used[e['board']] = used.get(e['board'], 0) + 1
         for e in pend:
             cands = multi[B['pins'][e['board']]['label']]
+            if B.get('shield'):
+                # a plain "5V" or "GND" on the shield: the power header first, then the V or G pin of a row whose S pin nothing uses, from row 13 down
+                sig = {x['board'] for st in steps for w in (st.get('wires') or []) for x in (w.get('from'), w.get('to')) if isinstance(x, dict) and x.get('board') in B['pins'] and B['pins'][x['board']]['kind'] == 'IO'}
+                cands = sorted(cands, key=lambda c: (B['pins'][c]['row'] != 'pow', c.split('.')[-1] in sig, B['pins'][c]['row'] != 'dig', -(B['pins'][c]['idx'] or 0)))
             if geo:
                 cands = sorted(cands, key=lambda c: (geo[c]['flat'], -len(geo[c]['holes'])))
             room = [c for c in cands if used.get(c, 0) < (len(geo[c]['holes']) if geo and not geo[c]['flat'] else 1)]
@@ -989,8 +1003,9 @@ def check(spec):
                           else 'ADC_VREF is the reference for the analogue inputs, not a supply: take 3.3V for parts from the 3V3 pin.'))
         if cnt > room:
             where_ = ('one free hole beside it' if room == 1 else '%d free holes beside it' % room) if geo else 'one socket'
-            errors.append('%s %s has %d wires but has room for %d (%s). Split on the breadboard instead, through a rail or a part\'s column.'
-                          % (B['short'], bref(n), cnt, room, where_))
+            errors.append('%s %s has %d wires but has room for %d (%s). %s'
+                          % (B['short'], bref(n), cnt, room, where_, 'Use the V or G pin of another row instead: every V pin is the same 5V and every G pin the same ground.'
+                             if B.get('shield') else 'Split on the breadboard instead, through a rail or a part\'s column.'))
     for (pid, pn), cnt in pin_uses.items():
         t = parts[pid]['spec']['type']
         limit = 2 if ((t == 'led' and pn == 'IN') or t == 'dfplayer') else 4
@@ -1011,6 +1026,12 @@ def check(spec):
     for a_, b_ in B.get('joined') or []:
         if a_ in pi_used or b_ in pi_used:
             nets.join(('pi', a_), ('pi', b_))
+    if B.get('shield'):
+        # every V pin on the shield is one 5V track and every G pin one ground track
+        for k_ in ('5V', 'GND'):
+            same = [n for n in pi_used if B['pins'][n]['kind'] == k_]
+            for n in same[1:]:
+                nets.join(('pi', same[0]), ('pi', n))
 
     # ---- electrical checks on each net
     def kind(n):
@@ -1025,6 +1046,7 @@ def check(spec):
     net_of, backfeed = {}, []
     LAST['backfeed'] = backfeed
     LAST['vin_power'] = []
+    LAST['fed5'] = False
     for pid, q in parts.items():
         for pn, sv in q['rules']['source'].items():
             if not (1 <= sv <= MAX_SUPPLY_V) or sv != sv:
@@ -1067,6 +1089,8 @@ def check(spec):
                 if bid == 'esp32-devkit':
                     watch.append('%s powers the ESP32 through VIN (5 to 12V) and its %s. Switch it off before you plug the ESP32 into a computer to upload.'
                                  % (packs, B['regulator']))
+                elif bid == 'lolin-s2-mini':
+                    watch.append('%s powers the S2 Mini through its VBUS pin (5V). VBUS is joined straight to the USB-C socket with no diode: always switch this supply off before you plug the S2 Mini into a computer, or it can push current into the computer\'s USB port.' % packs)
                 elif bid == 'esp32-s3':
                     watch.append('%s powers the ESP32-S3 through its 5V pin. Switch it off before you plug the ESP32-S3 into a computer to upload.' % packs)
                 elif B['family'] == 'pico':
@@ -1088,7 +1112,7 @@ def check(spec):
                 errors.append('%s %s is wired straight to ground, which holds %s in reset. Wire it through a push button, or leave it unconnected.' % (B['short'], bref(ctl[0]), the))
             if any(B['pins'][c]['kind'] == 'AREF' for c in ctl):
                 watch.append('%s AREF is wired. Call analogReference(EXTERNAL) in setup() before the first analogRead(), or the board can be damaged.' % B['short'])
-        vs = [5.0] * ('5V' in src) + [3.3] * ('3.3V' in src) + [v for v, _ in ext]
+        vs = [5.0] * ('5V' in src) + [3.3] * ('3.3V' in src) + [5.0 if ('5V' in src and 4.5 <= v <= 5.5) else v for v, _ in ext]   # 4 NiMH cells (4.8V) on a 5V line are that 5V supply
         v = max(vs) if vs else None
         volts = None if v is None else ('5V' if abs(v - 5) < 0.05 else vlabel(v))
         names = sorted(set(k for k in src if k not in ('VIN', 'CTRL')))
@@ -1145,6 +1169,8 @@ def check(spec):
             if n[0] == 'rail':
                 need = n[1]
                 ok = ('GND' in src) if need == 'GND' else (need in src)
+                if not ok and need == '5V' and not PI_B and ext and v and 4.75 <= v <= 5.5:
+                    ok = True   # a 5V supply (a buck converter, a USB lead) feeds the 5V rail, and the board takes its power from the rail
                 if not ok:
                     side = (' (%s)' % n[2]) if need == 'GND' else ''
                     hint = ''
@@ -1158,7 +1184,8 @@ def check(spec):
                     if PI_B:
                         errors.append('The %s rail%s is used but no Pi %s pin feeds it.%s' % (need, side, need, hint))
                     else:
-                        feeder = {'5V': '5V' if B['family'] == 'arduino' else 'VIN (USB 5V)', '3.3V': '3V3', 'GND': 'GND'}[need]
+                        feeder = {'5V': '5V' if B['family'] == 'arduino' else 'VBUS (USB 5V)' if bid == 'lolin-s2-mini' else '5V' if bid in ('esp32-s3', 'xiao-esp32c3') else 'VIN (USB 5V)',
+                                  '3.3V': '3V3', 'GND': 'GND'}[need]
                         errors.append('The %s rail%s is used but no %s %s pin feeds it.%s' % (need, side, B['short'], feeder, hint))
                 if need in ('5V', '3.3V') and volts and volts != need:
                     errors.append('The %s rail is fed with %s.' % (need, volts))
@@ -1406,7 +1433,11 @@ def check(spec):
         total = B['base_ma'] + sum(int(q['spec'].get('ma', 250 if (one_servo and q['spec']['type'] == 'servo') else PEAK_MA[q['spec']['type']])) for q in on_board)
         vin = bool(LAST['vin_power'])
         LAST['board_ma'] = total
-        if vin:
+        fed5 = [n for n in pi_used if B['pins'][n]['kind'] == '5V' and (net_of.get(('pi', n)) or {}).get('ext')]
+        LAST['fed5'] = bool(fed5)
+        if fed5 and not vin:
+            pass                                            # the supply on the 5V line is checked with everything it feeds, above
+        elif vin:
             watch.append('Power: %s and the parts it feeds draw up to about %d mA from the battery on %s. You still need a USB cable to upload the sketch.' % (the, total, VIN_LAB))
         else:
             watch.append('Power: %s and the parts it feeds draw up to about %d mA, all through its %s lead. A USB power bank or a 5V USB supply rated 1A or more '
@@ -1597,7 +1628,7 @@ def check(spec):
                         'color': wire_color.get(n) or wire_color.get(gp[0]) or 'grey'})
     sch.sort(key=lambda r: (r['part'], r['pin']))
     if not PI_B:
-        LAST['board_power'] = 'vin' if LAST['vin_power'] else 'usb'
+        LAST['board_power'] = 'vin' if LAST['vin_power'] else '5v' if LAST.get('fed5') else 'usb'
         spec['board_power'] = LAST['board_power']
         if not errors and geo:
             board_step_text(spec, B, geo, board_steps)
@@ -1727,6 +1758,22 @@ def board_checks(spec, B, parts, net_of, nets, pi_used, geo, board_steps, errors
             for pid, pn in on_pin[gid]:
                 if is_i2c_pin(parts[pid], pn) and pn.lower() not in caps:
                     errors.append('%s %s is on %s, but the XIAO\'s I2C %s is %s. Wire it there.' % (parts[pid]['label'], pn, name, pn.upper(), 'D4' if pn.upper() == 'SDA' else 'D5'))
+        elif bid == 'lolin-s2-mini':
+            g = P[gid]['gpio']
+            if g == 46:
+                errors.append('IO46 is not on the S2 Mini\'s headers.')
+            if g in (19, 20):
+                errors.append('IO19 and IO20 carry the S2 Mini\'s USB link and are not on its headers. Use another pin.')
+            if analog:
+                if 'adc1' not in caps and 'adc2' not in caps:
+                    errors.append('%s gives an analogue voltage, but %s cannot read one. Use IO1 to IO10.' % (desc(analog), name))
+                elif 'adc2' in caps and wifi:
+                    errors.append('%s gives an analogue voltage on %s, an ADC2 pin, and this build uses Wi-Fi ("wifi": true). ADC2 pins cannot read analogue '
+                                  'while Wi-Fi is on. Use IO1 to IO10.' % (desc(analog), name))
+                elif 'adc2' in caps:
+                    watch.append('%s reads %s on %s, an ADC2 pin. ADC2 pins stop reading while Wi-Fi is on; if you add Wi-Fi later, move it to IO1 to IO10.' % (short, desc(analog), name))
+            if g == 15 and (buttons or reads):
+                watch.append('IO15 also drives the S2 Mini\'s blue LED. Fine for an output; a button or sensor on it may read wrongly. Use another pin for inputs.')
         elif bid == 'esp32-s3':
             g = P[gid]['gpio']
             if g == 46 and (drive or reads or buttons):
@@ -1859,6 +1906,30 @@ def board_checks(spec, B, parts, net_of, nets, pi_used, geo, board_steps, errors
         if st and not st['ext']:
             on5 |= set(m[1] for m in st['members'] if m[0] == 'part')
     sv5 = [parts[p]['label'] for p in on5 if parts[p]['spec']['type'] == 'servo' or parts[p]['spec'].get('shape') == 'servo']
+    # a servo's signal wire on a supply or ground pin: the servo can never be driven, and the code's pin drives nothing
+    for pid_, q in parts.items():
+        if not (q['spec']['type'] == 'servo' or q['spec'].get('shape') == 'servo'):
+            continue
+        if B.get('shield'):
+            # its 3-pin plug sits on one row: S, V and G must all be that row's
+            rows = set()
+            for st_ in spec.get("steps") or []:
+                for w in st_.get('wires') or []:
+                    ends = (w.get('from'), w.get('to'))
+                    if any(isinstance(e, dict) and e.get('part') == pid_ for e in ends):
+                        for e in ends:
+                            if isinstance(e, dict) and e.get('board') in B['pins'] and B['pins'][e['board']]['row'] in ('dig', 'ana'):
+                                rows.add(e['board'].split('.')[-1])
+            if len(rows) > 1:
+                errors.append('%s: its plug is one 3-pin block, so its signal, 5V and ground go on ONE row of the shield (S, V and G of the same number), not on rows %s.'
+                              % (q['label'], ', '.join(sorted(rows))))
+        for pn in ('signal', 'SIG', 'S', 'PWM', 'IN'):
+            st = net_of.get(('part', pid_, pn))
+            if st and st['gpio'] and any('analog-only' in B['pins'][g_].get('caps', ()) for g_ in st['gpio'] if not PI_B and g_ in B['pins']):
+                errors.append('%s: its signal wire goes to %s, which can only read analogue voltages and cannot drive a servo. Use a D pin.' % (q['label'], bref(st['gpio'][0])))
+            if st and not st['gpio'] and (st['v'] or st['gnd']):
+                errors.append('%s: its signal wire goes to %s, not to a board pin. Put the signal (orange or yellow) wire on the pin the code drives%s.'
+                              % (q['label'], 'ground' if st['gnd'] else st['volts'] or 'a supply pin', ' (the S pin of that row)' if B.get('shield') else ''))
     if len(sv5) > 1:
         errors.append('%s run from %s\'s own 5V. Two or more servos need their own 5 to 6V supply (a 4 x AA pack or a UBEC), with grounds joined: '
                       'the board\'s USB 5V cannot carry their stall current.' % (' and '.join(sv5), B['the']))
@@ -1874,11 +1945,11 @@ def board_checks(spec, B, parts, net_of, nets, pi_used, geo, board_steps, errors
     if B['family'] == 'esp32' and p33:
         tot = B['base_ma'] + ma33
         if tot > B['v33_ma']:
-            errors.append('The ESP32 (about %d mA with Wi-Fi) and the parts on its 3V3 pin (about %d mA) need about %d mA, more than the board\'s %s gives (about %d mA). '
-                          'Power the bigger parts from VIN (5V) or their own supply.' % (B['base_ma'], ma33, tot, B['regulator'], B['v33_ma']))
+            errors.append('%s (about %d mA with Wi-Fi) and the parts on its 3V3 pin (about %d mA) need about %d mA, more than the board\'s %s gives (about %d mA). '
+                          'Power the bigger parts from VIN (5V) or their own supply.' % (B['the'][0].upper() + B['the'][1:], B['base_ma'], ma33, tot, B['regulator'], B['v33_ma']))
         else:
-            watch.append('3V3 pin: the ESP32 (up to about %d mA with Wi-Fi) and the parts on its 3V3 pin (about %d mA) share its %s, which gives about %d mA in total.'
-                         % (B['base_ma'], ma33, B['regulator'], B['v33_ma']))
+            watch.append('3V3 pin: %s (up to about %d mA with Wi-Fi) and the parts on its 3V3 pin (about %d mA) share its %s, which gives about %d mA in total.'
+                         % (B['the'], B['base_ma'], ma33, B['regulator'], B['v33_ma']))
     elif p33 and ma33 > B['v33_ma']:
         errors.append('The parts on the %s\'s 3V3 pin draw about %d mA, but it gives only about %d mA. Power them from 5V (if they take it) or a 3.3V regulator module.'
                       % (short, ma33, B['v33_ma']))
@@ -1910,6 +1981,12 @@ def board_checks(spec, B, parts, net_of, nets, pi_used, geo, board_steps, errors
             opt = ('Optional, instead of flat wires under the ESP32: a second breadboard, or a 30-pin ESP32 expansion board and female-to-male jumper wires')
             if isinstance(spec.get('parts'), list) and not any(isinstance(p_, dict) and p_.get('name') == opt for p_ in spec['parts']):
                 spec['parts'].append({'name': opt, 'why': 'Easier for beginners: every ESP32 pin then has free holes, so no wire has to go under the board (see the watch list).'})
+    elif bid == 'lolin-s2-mini':
+        passes.append('The S2 Mini stands beside the breadboard, not in it: each wire goes from its pin with a female jumper end, so no two pins can short through the breadboard.')
+        watch.append('Buy the S2 Mini with its header pins soldered on, or solder its four 8-pin headers on first with the long pins pointing up on the side with the chip, as in the 3D view (if yours came with the pins soldered pointing down, turn it over: then go by the numbers printed on the board, because the columns swap sides). Its inner and outer pin columns are '
+                     'only 2.54 mm apart, so it never goes into a breadboard: use female-to-male jumper wires from its pins. The pins are printed as plain numbers: IO33 is the pin marked 33.')
+        watch.append('First upload on a new S2 Mini: hold the 0 button, press and let go of RST, let go of 0, then pick the new port in Tools > Port and click Upload. '
+                     'After uploading press RST once. Later uploads usually work without the buttons.')
     elif bid == 'esp32-s3':
         passes.append('Every wire to the ESP32-S3 goes to its far row, which has a free hole (row a) beside each pin on genuine boards and on the wider copies alike.')
         watch.append('Press the ESP32-S3 in with its USB end at column 1 and its far-row legs (the row with 5V and 3V3) in row b. The near-row legs land in row i or row j, '
@@ -2007,7 +2084,7 @@ def device_joins(spec):
 
 LEAD_DEV = re.compile(r'motor|battery|batteries|\bpack\b|adapter|supply|ubec|buck|boost|strip|lock|solenoid|pump|valve|fan|speaker|bulb|cell|power bank|usb|charger|lipo|18650|capacitor|diode|\bwire\b|electromagnet|heater|peltier', re.I)
 HEADER_DEV = re.compile(r'relay|sensor|module|pir|hc-?sr04|dht|ld2410|radar|oled|display|screen|lcd|tft|e-?paper|gps|rtc|clock|sd card|mmwave|\bir\b|keypad|joystick|encoder|mosfet|driver|camera|rfid|rc522|lora|amp|max98357|dfplayer|mp3|accelerometer|mpu|imu|gyro|bme|bmp|scale|hx711|load cell amp|neopixel ring|ring|matrix|buzzer|microphone|mic\b|tof|vl53', re.I)
-F_BOARDS = ('pi-zero-2w', 'pi', 'pi-4', 'pi-5', None, '')
+F_BOARDS = ('pi-zero-2w', 'pi', 'pi-4', 'pi-5', None, '', 'lolin-s2-mini', 'nano-shield')   # boards with male header pins that a jumper's female end goes onto
 JNAME = {('M', 'M'): 'male-to-male', ('F', 'M'): 'female-to-male', ('M', 'F'): 'female-to-male', ('F', 'F'): 'female-to-female'}
 
 
@@ -2028,9 +2105,13 @@ def jumper_ends(spec):
         if not isinstance(e, dict):
             return 'M', ''
         if 'pi' in e or 'board' in e:
-            return ('F', 'the Pi\'s header pin') if board_f else ('M', '')
+            return ('F', 'the S2 Mini\'s pin' if spec.get('board') == 'lolin-s2-mini' else 'the shield\'s pin' if spec.get('board') == 'nano-shield' else 'the Pi\'s header pin') if board_f else ('M', '')
         if 'part' in e and e['part'] in place:
             q = place[e['part']]; lab = str(q.get('label') or q['id']); pin = str(e.get('pin') or '')
+            if spec.get('board') == 'nano-shield' and (q.get('type') == 'servo' or re.search(r'servo', lab, re.I) or q.get('shape') == 'servo'):
+                return 'L', ''   # a servo's plug goes straight onto the shield's 3-pin row: no jumper
+            if spec.get('board') == 'nano-shield' and re.search(r'header', lab, re.I):
+                return 'F', 'the header pin of the %s' % lab
             if q.get('type') == 'servo':
                 return 'M', 'servo'
             if q.get('type') != 'device':
@@ -2086,7 +2167,19 @@ def jumper_ends(spec):
     spec['jumper_counts'] = count
     ent = [e for e in spec.get('parts') or [] if isinstance(e, dict) and re.search(r'jumper|dupont', str(e.get('name', '')), re.I)]
     if ent:
-        e = ent[0]; e['why'] = (str(e.get('why') or '').rstrip() + (' ' if e.get('why') else '') + line).strip()
+        e = ent[0]
+        blob = ' '.join([str(e.get('name', '')), str(e.get('buy', ''))] + [str(o.get('title', '')) for o in e.get('options') or [] if isinstance(o, dict)]).lower()
+        kinds_named = set(k for k in count if re.search(r'(?<![a-z])' + k.replace('-to-', r'[- ]?(?:to|/)[- ]?'), blob))
+        missing = [k for k, n in count.items() if n and k not in kinds_named]
+        if kinds_named and missing and not re.search(r'mixed|assort|kit|set of|all three|3 kinds|three kinds', blob):
+            # the listed jumpers are one kind, but the build also needs another kind: list a mixed pack instead of a wrong link
+            print('JUMPER LIST FIXED: "%s" is only %s, but this build also needs %s. Listed a mixed Dupont pack instead.' % (
+                e.get('name'), ' and '.join(sorted(kinds_named)), ' and '.join(missing)))
+            for k_ in ('options', 'buy', 'check'):
+                e.pop(k_, None)
+            e['name'] = 'Jumper wires, mixed Dupont pack (male-to-male, female-to-male, female-to-female)'
+            e['why'] = ''
+        e['why'] = (str(e.get('why') or '').rstrip() + (' ' if e.get('why') else '') + line).strip()
     else:
         spec.setdefault('parts', []).append({'name': 'Jumper wires, mixed Dupont pack (male-to-male, female-to-male, female-to-female)', 'why': line})
     print('JUMPERS: %s.' % need)
@@ -2124,6 +2217,42 @@ def pi_pin1(spec):
             if any(isinstance(e, dict) and 'pi' in e for w in st.get('wires') or [] for e in (w.get('from'), w.get('to'))):
                 st['text'] = (str(st.get('text') or '').rstrip() + ' Finding the pin: pin 1 is the header pin nearest the microSD card end, with a square solder pad. Odd numbers (1, 3, 5…) run along the inner row, even numbers (2, 4, 6…) along the board’s edge.').strip()
                 break
+
+
+def page_check(path):
+    """Run the built page's own drawing checks (Node.js, if this computer has it). Returns the problems found, or None when skipped."""
+    import shutil, subprocess
+    js = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'build-anything', 'scripts', 'check_page.js')
+    node = shutil.which('node')
+    if not node or not os.path.exists(js):
+        return None
+    try:
+        r = subprocess.run([node, js, path], capture_output=True, text=True, timeout=90)
+        res = json.loads((r.stdout or '').strip().splitlines()[-1])
+    except Exception:
+        return None
+    if res.get('runtime'):
+        return ['The page script stopped while loading: %s' % res['runtime']]
+    return res.get('errors') or []
+
+
+def finish_page(path):
+    """After writing the page: refuse it if its 3D drawing has wiring problems the spec checks cannot see."""
+    probs = page_check(path)
+    if probs is None:
+        print('Drawing check skipped (Node.js is not available here): open the page and make sure no red "This guide has problems" box shows at the top.')
+        return True
+    if probs:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        print('NOT BUILT: the 3D drawing has %d problem(s). Fix the spec (never edit the built page by hand) and build again:' % len(probs))
+        for p in probs:
+            print('  - ' + p)
+        return False
+    print('Drawing check passed: every wire end sits in its own free hole.')
+    return True
 
 
 def main():
@@ -2171,6 +2300,8 @@ def main():
         spec['title'].replace('&', '&amp;').replace('<', '&lt;')))
     with open(sys.argv[2], 'w', encoding='utf-8') as f:
         f.write(page)
+    if not finish_page(sys.argv[2]):
+        sys.exit(1)
     print('BUILT %s' % sys.argv[2])
     print('Checks passed: %d. To watch: %d.' % (len([c for c in spec['checks'] if c['status'] == 'pass']),
                                                 len([c for c in spec['checks'] if c['status'] == 'watch'])))

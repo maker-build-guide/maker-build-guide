@@ -28,8 +28,8 @@
   }
  ],
  "linkages": [
-  "Spine: a 6 mm rod comes up from the post through the puppet's hand opening, with the servos fixed to it.",
-  "Mouth: the servo arm pushes a stiff wire that ends in the lower jaw.",
+  "Spine: an M6 threaded rod comes up from the box through the puppet's hand opening. Each servo sits in a printed rod bracket clamped on it between two nuts.",
+  "Mouth: the servo carries a printed arm on its horn (Mechanics tab) that reaches into the lower jaw and moves it directly.",
   "Ears: each ear servo's arm lifts a thin wire sewn along the inside of the ear."
  ],
  "model": {

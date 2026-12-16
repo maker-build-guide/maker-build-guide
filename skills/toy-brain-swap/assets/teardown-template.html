@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--ink:#1c2333;--mut:#5a6478;--line:#d9dfea;--accent:#2f5fd0;--ok:#1d8a55;--warn:#b45309;--warnbg:#fff7e6}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--surface:#1b202b;--ink:#e8ecf4;--mut:#a3adc2;--line:#2c3445;--accent:#7ea2ff;--ok:#4cc38a;--warn:#f0b35a;--warnbg:#2a2213}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:16px 14px 90px}h1{font-size:1.35rem;margin:6px 0 4px}h2{font-size:1.08rem;margin:0 0 8px}
+.lead{color:var(--mut);margin:0 0 12px}.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.warn{background:var(--warnbg);border-color:var(--warn)}.warn h2{color:var(--warn)}ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+.step{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:start}.step input{width:24px;height:24px;margin-top:2px;accent-color:var(--ok)}
+.step h3{margin:0;font-size:1.02rem}.step p{margin:6px 0 0}.chk{margin-top:8px;padding:8px 10px;border-left:3px solid var(--ok);background:rgba(29,138,85,.08);border-radius:0 8px 8px 0;font-size:.95rem}
+.num{color:var(--mut);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.done h3{text-decoration:line-through;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent);white-space:nowrap}
+.scroll{overflow-x:auto}.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.src a{color:var(--accent)}.mut{color:var(--mut);font-size:.92rem}button.go{font:inherit;font-weight:600;border:0;border-radius:12px;background:var(--accent);color:#fff;padding:11px 18px;min-height:44px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="h1"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="prog"><div class="mut" id="pt"></div><div class="bar"><i id="pb"></i></div></div>
+  <div class="card warn"><h2>Before you open anything</h2><ul id="safety"></ul></div>
+  <div class="card"><h2>What you need for this part</h2><ul id="tools"></ul></div>
+  <div class="card" id="vercard" hidden><h2>Which version do you have?</h2><p id="ver" style="margin:0"></p></div>
+  <div id="steps"></div>
+  <div class="card"><h2>Your label list</h2><p class="mut" style="margin:0 0 8px">Every wire you keep gets one of these labels on a strip of masking tape. The Wiring tab uses the same words.</p><div class="scroll"><table><thead><tr><th>Label</th><th>What it is</th><th>How to be sure</th></tr></thead><tbody id="labels"></tbody></table></div></div>
+  <div class="card" id="nextcard"><h2>When every box is ticked</h2><p id="next" style="margin:0 0 10px"></p><button class="go" id="go" type="button" hidden>Go to the Wiring tab</button></div>
+  <div class="card src" id="srccard" hidden><h2>Where this comes from</h2><p class="mut" style="margin:0 0 6px">What is inside this toy was worked out and published by the people below. This guide has not opened one itself: the checks in each step are how you confirm it on yours.</p><ul id="src"></ul></div>
+</div>
+<script id="spec" type="application/json">__SPEC__</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('spec').textContent), $ = function(id){ return document.getElementById(id); };
+  var KEY = 'mbg-toy-' + (D.key || D.title || ''), ST = {}; try{ ST = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ ST = {}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+  function li(ul, t){ var e = document.createElement('li'); e.textContent = t; ul.appendChild(e); }
+  $('h1').textContent = D.title; $('lead').textContent = D.lead || '';
+  (D.safety || []).forEach(function(t){ li($('safety'), t); }); (D.tools || []).forEach(function(t){ li($('tools'), t); });
+  if(D.versions){ $('ver').textContent = D.versions; $('vercard').hidden = false; }
+  var N = (D.steps || []).length;
+  function prog(){ var n = 0; for(var i = 0; i < N; i++) if(ST[i]) n++; $('pt').textContent = n + ' of ' + N + ' steps done'; $('pb').style.width = (N ? 100 * n / N : 0) + '%'; return n; }
+  (D.steps || []).forEach(function(s, i){ var c = document.createElement('div'); c.className = 'card step' + (ST[i] ? ' done' : '');
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!ST[i]; cb.id = 'cb' + i; cb.setAttribute('aria-label', 'Done: ' + s.title);
+    var b = document.createElement('div'), n = document.createElement('div'); n.className = 'num'; n.textContent = 'Step ' + (i + 1) + ' of ' + N;
+    var h = document.createElement('h3'), lab = document.createElement('label'); lab.htmlFor = cb.id; lab.textContent = s.title; h.appendChild(lab);
+    var p = document.createElement('p'); p.textContent = s.text; b.appendChild(n); b.appendChild(h); b.appendChild(p);
+    if(s.check){ var k = document.createElement('div'); k.className = 'chk'; k.textContent = 'Check: ' + s.check; b.appendChild(k); }
+    cb.addEventListener('change', function(){ ST[i] = cb.checked; c.classList.toggle('done', cb.checked); save(); prog(); });
+    c.appendChild(cb); c.appendChild(b); $('steps').appendChild(c); });
+  (D.labels || []).forEach(function(l){ var tr = document.createElement('tr'); [l.tag, l.what, l.how].forEach(function(t, i){ var td = document.createElement('td');
+      if(i === 0){ var sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = t; td.appendChild(sp); } else td.textContent = t || ''; tr.appendChild(td); }); $('labels').appendChild(tr); });
+  $('next').textContent = D.next || 'Every wire you need now carries a label. Go on to the wiring: it uses the same label words.';
+  var inHub = false; try{ inHub = window.parent !== window; }catch(e){}
+  window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'tabs' && e.source === window.parent && Array.isArray(d.ids)){ var to = d.ids.indexOf('guide') >= 0 ? 'guide' : d.ids.indexOf('wiring') >= 0 ? 'wiring' : '';
+      if(to){ $('go').hidden = false; $('go').textContent = to === 'guide' ? 'Go to the Build guide' : 'Go to the Wiring tab'; $('go').onclick = function(){ try{ window.parent.postMessage({mbg: 'tab', id: to}, '*'); }catch(x){} }; } } });
+  if((D.sources || []).length){ $('srccard').hidden = false; D.sources.forEach(function(s){ var e = document.createElement('li'), a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.title;
+      e.appendChild(a); if(s.by) e.appendChild(document.createTextNode(' by ' + s.by)); if(s.gave) e.appendChild(document.createTextNode(': ' + s.gave)); $('src').appendChild(e); }); }
+  prog();
+  window.__toyState = function(){ return {steps: N, done: prog(), labels: (D.labels || []).length, sources: (D.sources || []).length}; };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+{
+ "title": "Six-legged walker: mechanics",
+ "kind": "custom",
+ "servo": "mg90s",
+ "stands": "legs",
+ "deck": true,
+ "plate": {
+  "w_mm": 90,
+  "l_mm": 176
+ },
+ "payload_g": 150,
+ "chains": [
+  {
+   "id": "leg1",
+   "name": "Front left leg",
+   "at": [
+    -28,
+    66
+   ],
+   "parts": [
+    {
+     "type": "bracket",
+     "joint": "Front left hip",
+     "range": [
+      -20,
+      20
+     ]
+    },
+    {
+     "type": "link",
+     "joint": "Front left knee",
+     "len_mm": 60,
+     "range": [
+      -20,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leg2",
+   "name": "Front right leg",
+   "at": [
+    28,
+    66
+   ],
+   "parts": [
+    {
+     "type": "bracket",
+     "joint": "Front right hip",
+     "range": [
+      -20,
+      20
+     ]
+    },
+    {
+     "type": "link",
+     "joint": "Front right knee",
+     "len_mm": 60,
+     "range": [
+      -20,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leg3",
+   "name": "Middle left leg",
+   "at": [
+    -30,
+    0
+   ],
+   "parts": [
+    {
+     "type": "bracket",
+     "joint": "Middle left hip",
+     "range": [
+      -20,
+      20
+     ]
+    },
+    {
+     "type": "link",
+     "joint": "Middle left knee",
+     "len_mm": 60,
+     "range": [
+      -20,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leg4",
+   "name": "Middle right leg",
+   "at": [
+    30,
+    0
+   ],
+   "parts": [
+    {
+     "type": "bracket",
+     "joint": "Middle right hip",
+     "range": [
+      -20,
+      20
+     ]
+    },
+    {
+     "type": "link",
+     "joint": "Middle right knee",
+     "len_mm": 60,
+     "range": [
+      -20,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leg5",
+   "name": "Rear left leg",
+   "at": [
+    -28,
+    -66
+   ],
+   "parts": [
+    {
+     "type": "bracket",
+     "joint": "Rear left hip",
+     "range": [
+      -20,
+      20
+     ]
+    },
+    {
+     "type": "link",
+     "joint": "Rear left knee",
+     "len_mm": 60,
+     "range": [
+      -20,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leg6",
+   "name": "Rear right leg",
+   "at": [
+    28,
+    -66
+   ],
+   "parts": [
+    {
+     "type": "bracket",
+     "joint": "Rear right hip",
+     "range": [
+      -20,
+      20
+     ]
+    },
+    {
+     "type": "link",
+     "joint": "Rear right knee",
+     "len_mm": 60,
+     "range": [
+      -20,
+      20
+     ]
+    }
+   ]
+  }
+ ],
+ "bed_mm": 180,
+ "clearance_mm": 0.3,
+ "material": "PETG"
+}

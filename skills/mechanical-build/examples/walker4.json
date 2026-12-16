@@ -1,0 +1,14 @@
+{
+ "title": "Four-legged walker: mechanics",
+ "kind": "walker4",
+ "servo": "mg90s",
+ "leg_mm": 60,
+ "payload_g": 200,
+ "bed_mm": 180,
+ "clearance_mm": 0.3,
+ "material": "PETG",
+ "deck_mm": [
+  156,
+  176
+ ]
+}

@@ -18,14 +18,16 @@ Generate STL files for the parts that hold a body install together, sized from t
 - The parts are designed and checked by a script, not printed or test-fitted. Say so every time.
 - Hole and slot sizes are for typical parts. Tell the person to measure their own servo, rod and speaker, and to print one servo plate as a test first.
 - Only the four parts below exist. Do not describe or promise other printable parts. For anything else, say it is not available yet.
+- Legs, arms, grippers and servo joints are not made here: the mechanical-build skill designs those, with their own STL files and assembly guide.
+- Where a bought part does the same job (a servo bracket, a speaker grille, a project-box tray), name it with a real listing as the alternative for people without a 3D printer.
 - STL only. STEP files need a CAD engine this plugin does not include.
 
 ## The parts
 
 | File | Print | What it does |
 |---|---|---|
-| `servo_plate.stl` | one per servo | The servo drops through a slot and screws down by its ears. Corner holes tie the plate to the spine rod. |
-| `rod_flange.stl` | 2 | Fixes the spine rod to the top of the post. |
+| `servo_plate.stl` | one per servo held flat | The servo drops through a slot and screws down by its ears. Corner holes bolt the plate to a lid, wall or frame. Servos on a toy's spine rod use the rod bracket from mechanical-build instead. |
+| `rod_flange.stl` | 2 | Clamp the box lid from both sides where the threaded spine rod passes through, under its two nuts. |
 | `speaker_ring.stl` | 1 | Holds the speaker against the fabric. Not needed when the install guide put the speaker in the base box: tell the person to skip it. |
 | `electronics_tray.stl` | 1 | Screw-down points for the Pi Zero and the servo driver, strap slots for the power bank (the base-box design is Pi only). |
 

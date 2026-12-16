@@ -160,7 +160,37 @@ svg.sch{width:100%;height:auto;color:var(--ink)}svg.sch text{font:11px Inter,sys
   <p class="eyebrow" id="count"></p>
   <h2 id="stitle"></h2>
   <div id="subs" aria-hidden="true"><span id="subtext"></span></div>
+  <div id="watchbox" hidden style="margin:10px 0 2px">
+    <button type="button" id="watchbtn" style="font:inherit;font-weight:600;padding:10px 16px;border-radius:12px;border:0;background:var(--accent,#2563eb);color:#fff;cursor:pointer;min-height:44px">&#9654; Watch it work</button>
+    <div id="watchplayer" hidden role="dialog" aria-modal="true" aria-label="The finished build, working" style="position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.6);align-items:center;justify-content:center;padding:10px;box-sizing:border-box">
+      <div style="display:flex;flex-direction:column;width:min(760px,100%);height:min(600px,100%);background:var(--surface,#fff);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line,#d5dbe5)">
+          <strong style="font-size:1rem">The finished build, working</strong>
+          <button type="button" id="watchclose" style="font:inherit;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:transparent;color:inherit;cursor:pointer;min-height:40px">Close</button>
+        </div>
+        <iframe id="watchframe" title="The finished build, working" allow="autoplay; fullscreen" style="display:block;flex:1 1 auto;width:100%;min-height:0;border:0"></iframe>
+      </div>
+    </div>
+  </div>
   <p id="stext"></p>
+  <script>
+  // After the last step: play the finished build working, right here in the guide. Shown only inside the tabbed page, when it has a Preview.
+  (function(){
+    var box = document.getElementById('watchbox'), btn = document.getElementById('watchbtn'), pl = document.getElementById('watchplayer'), fr = document.getElementById('watchframe'), cnt = document.getElementById('count');
+    var has = false, open = false;
+    function done(){ return /^Finished/.test((cnt && cnt.textContent) || ''); }
+    try{ document.body.appendChild(pl); }catch(e){}      // on top of the whole page, whatever the step card's own scrolling does
+    function close(){ open = false; pl.hidden = true; pl.style.display = 'none'; fr.removeAttribute('src'); try{ btn.focus(); }catch(e){} }
+    document.getElementById('watchclose').addEventListener('click', close);
+    pl.addEventListener('click', function(e){ if(e.target === pl) close(); });
+    document.addEventListener('keydown', function(e){ if(open && e.key === 'Escape') close(); });
+    function sync(){ var on = has && done(); box.hidden = !on; if(!on && open) close(); }
+    btn.addEventListener('click', function(){ if(open){ close(); return; } open = true; fr.src = 'preview.html#embed'; pl.hidden = false; pl.style.display = 'flex'; try{ document.getElementById('watchclose').focus(); }catch(e){} });
+    window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'tabs' && e.source === window.parent && Array.isArray(d.ids)){ has = d.ids.indexOf('preview') >= 0; sync(); } });
+    if(cnt && window.MutationObserver) new MutationObserver(sync).observe(cnt, {childList: true, characterData: true, subtree: true});
+    window.__watchState = function(){ return {has: has, open: open, shown: !box.hidden}; };
+  })();
+  </script>
   <p class="mych" id="mych" hidden></p>
   <p class="note2" id="ghostnote" hidden></p>
   <p id="tourmsg" aria-live="polite"></p>
@@ -208,7 +238,7 @@ svg.sch{width:100%;height:auto;color:var(--ink)}svg.sch text{font:11px Inter,sys
           <button id="asksend" class="btn primary" type="button">Ask</button>
         </div>
         <div class="askbtns">
-          <label id="guidecam" class="bigbtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo<input type="file" id="guidefile" accept="image/*" capture="environment"></label>
+          <label id="guidecam" class="bigbtn" title="Take a photo or choose one from your gallery or files" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo<input type="file" id="guidefile" accept="image/*"></label>
           <button id="guidemic" class="bigbtn" type="button" hidden>Speak</button>
           <label id="askphoto" hidden><input type="file" id="askfile" accept="image/*"></label>
           <button id="askmic" type="button" hidden>Speak</button>
@@ -296,6 +326,30 @@ __SPEC__
       B.bottom = ['GP0','GP1','GND.4','GP2','GP3','GP4','GP5','GND.5','GP6','GP7','GP8','GP9','GND.6','GP10','GP11','GP12','GP13','GND.7','GP14','GP15'];
       B.gpio = {};
       B.rowT = 2; B.rowB = 2; B.len = 51; B.wid = 21; B.endL = 1.37; B.span = [1, 20];
+    } else if(id === 'lolin-s2-mini'){
+      B.s2 = true; B.name = 'LOLIN S2 Mini (ESP32-S2)'; B.tag = 'LOLIN S2 Mini'; B.short = 'S2 Mini'; B.the = 'the S2 Mini'; B.usb = 'USB-C';
+      // stands beside the breadboard, pins up: its inner and outer pin columns are one breadboard column apart, so it never goes in
+      B.UX = -30; B.UZ = -72; B.len = 34.3; B.wid = 25.4; B.top = []; B.bottom = []; B.gpio = {};
+      var S2C = {lo:['EN','IO3','IO5','IO7','IO9','IO11','IO12','3V3'], li:['IO1','IO2','IO4','IO6','IO8','IO10','IO13','IO14'],
+                 ri:['IO40','IO38','IO36','IO34','IO21','IO17','GND','IO15'], ro:['IO39','IO37','IO35','IO33','IO18','IO16','GND.2','VBUS']};
+      var S2Z = {lo:11.43, li:8.89, ri:-8.89, ro:-11.43};    // antenna end to the left (-x), USB-C to the right: the left columns come nearest you
+      Object.keys(S2C).forEach(function(c){ S2C[c].forEach(function(n,i){ B.pins[n] = {id:n, label:n.split('.')[0], x:B.UX-B.len/2+6+i*2.54, z:B.UZ+S2Z[c], row:c}; }); });
+    } else if(id === 'nano-shield'){
+      // the Arduino Nano plugged into a Nano I/O shield: every pin D2 to D13 and A0 to A7 is a 3-pin row printed G V S. No breadboard unless a part needs one.
+      B.shield = true; B.name = 'Arduino Nano on a Nano I/O shield'; B.tag = 'Nano I/O shield'; B.short = 'Nano'; B.the = 'the Nano'; B.usb = 'mini-USB';
+      var PL0 = (SPEC.place || (CI0 && CI0.place) || []);
+      B.nobb = !PL0.some(function(q){ return q && q.type !== 'device' && q.type !== 'servo' && q.type !== 'speaker'; });
+      B.UX = -10; B.UZ = B.nobb ? -22 : -72; B.len = 57; B.wid = 53; B.top = []; B.bottom = []; B.gpio = {};
+      var x0 = B.UX - B.len/2 + 14;
+      for(var di = 2; di <= 13; di++){ var xd = x0 + (di-2)*2.54, nd = 'D'+di;          // digital rows along the far edge: G at the edge, then V, then S
+        B.pins['GND.'+nd] = {id:'GND.'+nd, label:'GND', x:xd, z:B.UZ-B.wid/2+3.2, row:'dig', n:String(di)}; B.pins['5V.'+nd] = {id:'5V.'+nd, label:'5V', x:xd, z:B.UZ-B.wid/2+5.74, row:'dig', n:String(di)};
+        B.pins[nd] = {id:nd, label:nd, x:xd, z:B.UZ-B.wid/2+8.28, row:'dig', n:String(di)}; }
+      for(var ai = 0; ai <= 7; ai++){ var xa = x0 + 6 + ai*2.54, na = 'A'+ai;            // analogue rows along the near edge
+        B.pins['GND.'+na] = {id:'GND.'+na, label:'GND', x:xa, z:B.UZ+B.wid/2-3.2, row:'ana', n:na}; B.pins['5V.'+na] = {id:'5V.'+na, label:'5V', x:xa, z:B.UZ+B.wid/2-5.74, row:'ana', n:na};
+        B.pins[na] = {id:na, label:na, x:xa, z:B.UZ+B.wid/2-8.28, row:'ana', n:na}; }
+      ['5V','GND','3V3','VIN'].forEach(function(n,i){ B.pins[n] = {id:n, label:n, x:B.UX-B.len/2+4.5, z:B.UZ-3.81+i*2.54, row:'pow'}; });
+      ['D2','D3','D4','D5','D6','D7','D8','D9','D10','D11','D12','D13'].forEach(function(n){ B.gpio[n] = +n.slice(1); });
+      for(var ag = 0; ag <= 7; ag++) B.gpio['A'+ag] = 14 + ag;
     } else if(/^arduino-uno/.test(id)){
       B.r4 = id === 'arduino-uno-r4'; B.name = B.r4 ? 'Arduino UNO R4 WiFi' : 'Arduino Uno R3'; B.short = B.r4 ? 'Uno R4' : 'Uno'; B.the = B.r4 ? 'the Uno R4' : 'the Uno'; B.usb = B.r4 ? 'USB-C' : 'USB-B';
       B.UX = -20; B.UZ = -70; B.len = 68.58; B.wid = 53.34; B.top = []; B.bottom = []; B.gpio = {};
@@ -317,7 +371,7 @@ __SPEC__
       B.zc = (-ROW[B.rowT] + ROW[B.rowB]) / 2;               // middle of the board across the gap
       B.x0 = colX(1) - B.endL; B.x1 = B.x0 + B.len;           // USB end, far end
     }
-    Object.keys(B.pins).forEach(function(k){ var p = B.pins[k]; p.gpio = (B.gpio[p.label] != null) ? B.gpio[p.label] : (id === 'esp32-devkit' ? gpioOf(p.label) : (id === 'pico-w' && /^GP\d+$/.test(p.label)) ? +p.label.slice(2) : (id === 'esp32-s3' && /^IO\d+$/.test(p.label)) ? +p.label.slice(2) : null); });
+    Object.keys(B.pins).forEach(function(k){ var p = B.pins[k]; p.gpio = (B.gpio[p.label] != null) ? B.gpio[p.label] : (id === 'esp32-devkit' ? gpioOf(p.label) : (id === 'pico-w' && /^GP\d+$/.test(p.label)) ? +p.label.slice(2) : ((id === 'esp32-s3' || id === 'lolin-s2-mini') && /^IO\d+$/.test(p.label)) ? +p.label.slice(2) : null); });
     // a written label to the pin's id (the build script already writes ids; this keeps hand-made pages working)
     B.norm = function(lab){
       var s = String(lab).toUpperCase().replace(/\s+/g,''); if(B.pins[s]) return s;
@@ -326,19 +380,24 @@ __SPEC__
       if(id === 'xiao-esp32c3'){ if(/^A[0-3]$/.test(s)) return 'D'+s.slice(1); if(s === 'SDA') return 'D4'; if(s === 'SCL') return 'D5'; if(s === 'VIN' || s === 'VBUS') return '5V'; }
       if(id === 'esp32-s3'){ var ms = /^(?:GPIO|IO|G|D)?(\d+)$/.exec(s); if(ms && B.pins['IO'+(+ms[1])]) return 'IO'+(+ms[1]); if(s === 'G') return 'GND'; if(s === 'VIN') return '5V'; if(s === 'EN' || s === 'RESET') return 'RST'; }
       if(id === 'pico-w'){ var mp = /^(?:GPIO|GP|IO|G|D)?(\d+)$/.exec(s); if(mp && B.pins['GP'+(+mp[1])]) return 'GP'+(+mp[1]); if(s === '5V') return 'VBUS'; if(s === 'RESET' || s === 'RST') return 'RUN'; if(/^A[0-2]$/.test(s)) return 'GP'+(26+(+s.slice(1))); if(s === '3V3(OUT)' || s === '3V3OUT') return '3V3'; }
+      if(id === 'nano-shield'){ var mr = /^([SVG])(A?\d+)$/.exec(s); if(mr){ var rn = /^A/.test(mr[2]) ? mr[2] : 'D'+(+mr[2]); if(B.pins[rn]) return mr[1] === 'S' ? rn : (mr[1] === 'V' ? '5V.' : 'GND.') + rn; } var mdg = /^(\d+)$/.exec(s); if(mdg && B.pins['D'+(+mdg[1])]) return 'D'+(+mdg[1]); if(s === 'V' || s === 'VCC') return '5V'; if(s === 'G') return 'GND'; }
       if(id === 'arduino-nano'){ if(s === 'D0' || s === 'RX') return 'RX0'; if(s === 'D1' || s === 'TX') return 'TX1'; if(s === 'RESET') return 'RST'; }
       if(/^arduino-uno/.test(id)){ if(s === 'RST') return 'RESET'; }
+      if(id === 'lolin-s2-mini'){ var m2 = /^(?:GPIO|IO|G|D)?(\d+)$/.exec(s); if(m2 && B.pins['IO'+(+m2[1])]) return 'IO'+(+m2[1]); if(s === '5V' || s === 'VIN') return 'VBUS'; if(s === 'RST' || s === 'RESET') return 'EN'; if(/^A\d+$/.test(s) && +s.slice(1) <= 19) return 'IO'+(+s.slice(1)+1); if(s === 'SDA') return 'IO33'; if(s === 'SCL') return 'IO35'; if(s === 'G') return 'GND'; }
       if(B.pins[s]) return s;
       var same = Object.keys(B.pins).filter(function(k){ return B.pins[k].label === s; });
       if(same.length){ var pick = same.filter(function(k){ return !(B.used[k]||0) && !B.pins[k].flat; })[0] || same[0]; return pick; }
       return null;
     };
-    B.desc = function(pid){ var p = B.pins[pid]; if(!p) return B.short + ' ' + pid; return B.short + ' ' + p.label + ((id === 'esp32-devkit' && p.gpio != null && p.label !== 'D'+p.gpio) ? ' · GPIO'+p.gpio : ''); };
+    B.desc = function(pid){ var p = B.pins[pid]; if(!p) return B.short + ' ' + pid;
+      if(id === 'nano-shield'){ if(p.row === 'pow') return 'Shield ' + p.label + ' (power header)'; var kd = p.label === '5V' ? 'V' : p.label === 'GND' ? 'G' : 'S'; return 'Shield row ' + p.n + ' ' + kd + (kd === 'S' ? ' (' + p.label + ')' : ''); } return B.short + ' ' + p.label + ((id === 'esp32-devkit' && p.gpio != null && p.label !== 'D'+p.gpio) ? ' · GPIO'+p.gpio : ''); };
     // where a wire to this pin lands: the free hole beside the leg in the same column, under the board for a flat wire, or the Uno's socket
     B.end = function(pid){
       var p = B.pins[pid]; if(!p) return null;
       var n = B.used[pid] || 0; B.used[pid] = n + 1;
       if(/^arduino-uno/.test(id)) return {x:p.x, y:12.2, z:p.z, housing:true};
+      if(id === 'lolin-s2-mini') return {x:p.x, y:6.2, z:p.z, housing:true};    // a female jumper end pushed down over the pin
+      if(id === 'nano-shield') return {x:p.x, y:6.4, z:p.z, housing:true};
       var r = p.holes[Math.min(n, p.holes.length-1)];
       return {x:colX(p.col), y:TOP, z:p.side*ROW[r], housing:!p.flat, flat:p.flat};
     };
@@ -411,6 +470,48 @@ __SPEC__
       }
       var lab = H.makeLabel(B.tag || B.name, 5); lab.position.set(xm, 21, zc-4); G.add(lab);
       var u = H.makeLabel('USB', 3.4); u.position.set(xs-5, 12, zc+7); G.add(u);
+    } else if(B.shield){
+      var X = B.UX, Z = B.UZ, yb = 2;
+      pcb(X, yb, Z, B.len, 1.6, B.wid, '#1d4f9e', function(g,S){
+        g.font = '700 '+Math.round(1.25*S)+'px system-ui,sans-serif';
+        Object.keys(B.pins).forEach(function(k){ var p = B.pins[k], px = (p.x-(X-B.len/2))*S, pz = (p.z-(Z-B.wid/2))*S;
+          if(p.row === 'pow'){ g.fillText(p.label, px + 4.2*S, pz + 0.4*S); return; }
+          var kd = p.label === '5V' ? 'V' : p.label === 'GND' ? 'G' : 'S';
+          if(p.label === 'GND'){ g.fillText(p.n, px, pz + (p.row === 'dig' ? -1.9 : 1.9)*S + 0.4*S); }
+          var edge = p.row === 'dig' ? -1 : 1, first = p.row === 'dig' ? p.n === '2' : p.n === 'A0';
+          if(first) g.fillText(kd, px - 2.4*S, pz + 0.4*S); });
+        g.font = '700 '+Math.round(2.4*S)+'px system-ui,sans-serif'; g.fillText('NANO I/O SHIELD', (B.len*0.62)*S, (B.wid*0.5+8)*S);
+      });
+      [[-24,-22],[-24,22],[24,-22],[24,22]].forEach(function(f){ cy(X+f[0], 0, Z+f[1], 1.4, yb, std(0x333333,0.8)); });
+      Object.keys(B.pins).forEach(function(k){ var p = B.pins[k]; bx(p.x, yb+1.6, p.z, 2.3, 2.5, 2.3, BLACKP); bx(p.x, yb+4.1, p.z, 0.64, 6, 0.64, p.label === 'GND' ? std(0x8a8f98,0.4,0.8) : p.label === '5V' ? std(0xd0402f,0.4,0.6) : GOLD); });
+      // the Nano sitting in the shield's two sockets, USB to the left
+      var nx = X + 2, nz = Z - 1;
+      bx(nx, yb+1.6, nz-7.62, 38.1, 8.5, 2.6, BLACKP); bx(nx, yb+1.6, nz+7.62, 38.1, 8.5, 2.6, BLACKP);
+      pcb(nx, yb+10.1, nz, 43.2, 1.6, 17.8, '#19458a', function(g,S){ g.font = '700 '+Math.round(2.2*S)+'px system-ui,sans-serif'; g.fillText('NANO', 26*S, 9.6*S); });
+      bx(nx+3, yb+11.7, nz, 7.5, 1.1, 7.5, BLACKP, Math.PI/4);                                   // ATmega328P
+      bx(nx-43.2/2+2.4, yb+11.7, nz, 7.6, 3.9, 7.8, SILVER);                                   // mini-USB socket
+      bx(nx+14, yb+11.7, nz-3, 3, 1.3, 3, std(0xd9d9d9,0.4,0.6));                               // reset button
+      bx(X-B.len/2+3, yb+1.6, Z+14, 9, 10.5, 13, BLACKP);                                       // DC jack (feeds VIN)
+      var lab4 = H.makeLabel(B.tag, 5); lab4.position.set(X, 24, Z-B.wid/2-4); G.add(lab4);
+    } else if(B.s2){
+      var X = B.UX, Z = B.UZ, yb = 2, ph = 2.5;                    // on small feet, the header pins pointing up
+      pcb(X, yb, Z, B.len, 1.6, B.wid, '#1c2f5e', function(g,S){
+        g.font = '600 '+Math.round(1.3*S)+'px system-ui,sans-serif';
+        Object.keys(B.pins).forEach(function(k){ var p = B.pins[k], px = (p.x-(X-B.len/2))*S, out = (p.row === 'lo' || p.row === 'ro'), sg = (p.z > Z) ? 1 : -1;
+          var pz = (p.z-(Z-B.wid/2) + (out ? sg*1.9 : -sg*1.9))*S, txt = /^IO/.test(p.label) ? p.label.slice(2) : p.label;
+          g.save(); g.translate(px, pz); g.rotate(-Math.PI/2); g.fillText(txt, 0, 0); g.restore(); });
+        g.font = '700 '+Math.round(2.4*S)+'px system-ui,sans-serif'; g.fillText('S2 MINI', (B.len*0.5)*S, (B.wid*0.5)*S);
+      });
+      [[-12,-10],[-12,10],[12,-10],[12,10]].forEach(function(f){ cy(X+f[0], 0, Z+f[1], 1.2, yb, std(0x333333,0.8)); });
+      ['lo','li','ri','ro'].forEach(function(c){ var ks = Object.keys(B.pins).filter(function(k){ return B.pins[k].row === c; }), a = B.pins[ks[0]], b = B.pins[ks[ks.length-1]];
+        bx((a.x+b.x)/2, yb+1.6, a.z, Math.abs(b.x-a.x)+2.54, ph, 2.5, BLACKP);
+        ks.forEach(function(k){ var p = B.pins[k]; bx(p.x, yb+1.6+ph, p.z, 0.64, 6, 0.64, GOLD); }); });
+      bx(X+0.5, yb+1.6, Z, 7, 0.9, 7, BLACKP);                    // the ESP32-S2 chip between the inner columns
+      bx(X-B.len/2+2.2, yb+1.6, Z, 3.2, 0.1, 14, std(0xc9a64a,0.35,0.8));    // the printed antenna at the far left end
+      bx(X+B.len/2-3.4, yb+1.6, Z, 7.4, 3.2, 9, SILVER);          // USB-C socket on the right
+      bx(X+B.len/2-10, yb+1.6, Z-4.5, 3, 1.4, 3.6, std(0x2b2b2b,0.5)); bx(X+B.len/2-10, yb+1.6, Z+4.5, 3, 1.4, 3.6, std(0x2b2b2b,0.5));   // the 0 and RST buttons
+      bx(X+B.len/2-14, yb+1.6, Z+2.5, 1.6, 0.6, 0.9, new THREE.MeshStandardMaterial({color:0x2f6fff, emissive:0x10205a}));            // the blue LED on IO15
+      var lab3 = H.makeLabel(B.tag, 5); lab3.position.set(X, 21, Z-6); G.add(lab3);
     } else {
       var X = B.UX, Z = B.UZ, yb = 2;                             // the Uno stands on small feet
       pcb(X, yb, Z, B.len, 1.6, B.wid, '#00838a', function(g,S){
@@ -445,6 +546,8 @@ __SPEC__
   // the board's own USB lead, from its supply (a power bank or USB supply), or nothing when a battery feeds VIN
   function boardUsb(){ if(BOARD.pi) return null;
     if(BOARD.onbb) return {x:BOARD.x0-1.5, y:TOP+2.5+2.9, z:BOARD.zc, dir:-1};
+    if(BOARD.s2) return {x:BOARD.UX+BOARD.len/2+1, y:2+1.6+1.6, z:BOARD.UZ, dir:1};
+    if(BOARD.shield) return {x:BOARD.UX+2-43.2/2-2, y:2+11.7+1.9, z:BOARD.UZ-1, dir:-1};
     return {x:BOARD.UX+34.29+6.2, y:2+1.6+5.5, z:BOARD.UZ+11.43, dir:1}; }
   // Ask box rules for an ESP32 or Arduino build: its pin names, and how the Arduino IDE uploads to it
   function boardRules(r){
@@ -452,11 +555,13 @@ __SPEC__
       ? 'This board is a Raspberry Pi Pico W or Pico 2 W, programmed from the Arduino IDE with the "Raspberry Pi Pico/RP2040/RP2350" board package by Earle F. Philhower (add https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json under File > Preferences > Additional boards manager URLs, then install it from Boards Manager; it is not the "Arduino Mbed OS RP2040 Boards" package) and the board "Raspberry Pi Pico W" or "Raspberry Pi Pico 2W" to match the board. First upload: hold the BOOTSEL button while plugging in the USB data cable, pick "UF2 Board" under Tools > Port, then click Upload. Afterwards the Pico shows as a normal serial port (a COM port on Windows, /dev/cu.usbmodem on a Mac, /dev/ttyACM0 on Linux): pick that for later uploads. If an upload ever fails or no port shows, repeat the BOOTSEL step. Pin numbers in the sketch are the GP numbers (GP15 is 15); GP26, GP27 and GP28 are A0, A1 and A2. Every pin is 3.3V only: never connect 5V to a GP pin. I2C is on GP4 (SDA) and GP5 (SCL). VBUS is the USB 5V, VSYS takes a 1.8 to 5.5V battery, 3V3 gives up to about 300 mA. Leave 3V3_EN and ADC_VREF unconnected. '
       : (BOARD.id === 'xiao-esp32c3')
       ? 'This board is a Seeed Studio XIAO ESP32C3, programmed from the Arduino IDE with the "esp32 by Espressif Systems" board package and the board "XIAO_ESP32C3". To upload: plug it in with a USB-C data cable, pick its port under Tools > Port, then click Upload. If no port shows or the upload fails, hold the tiny B (boot) button while plugging the cable in, then upload again. In the sketch use the names printed on the board: D0 to D10 (A0, A1, A2 for analogue on D0, D1, D2). Every pin is 3.3V only. I2C is on D4 (SDA) and D5 (SCL). D0, D8 and D9 are start-up pins: avoid them for parts that pull a pin low at power-up. It has Wi-Fi and Bluetooth Low Energy, not classic Bluetooth. Power it through USB-C; do not feed its 5V pin. '
+      : (BOARD.id === 'lolin-s2-mini')
+      ? 'This board is a LOLIN (Wemos) S2 Mini with an ESP32-S2 chip, programmed from the Arduino IDE with the "esp32 by Espressif Systems" board package and the board "LOLIN S2 Mini". Its pins are printed as plain numbers (IO33 is the pin marked 33). To upload: plug it in with a USB-C data cable, pick its port under Tools > Port, then click Upload. The first time, or if no port shows or the upload fails: hold the 0 button, press and let go of RST, let go of 0, pick the port that appears, upload, then press RST once. It has Wi-Fi but no Bluetooth. It stands beside the breadboard (never in it) and is wired with female-to-male jumper wires. '
       : (BOARD.id === 'esp32-s3')
       ? 'This board is an ESP32-S3 DevKitC-1 (or a copy of it), programmed from the Arduino IDE with the "esp32 by Espressif Systems" board package and the board "ESP32S3 Dev Module". To upload: use a USB-C data cable in the socket marked UART or COM if the board has two, pick the port under Tools > Port, then click Upload. If the upload stops at "Connecting....", hold the BOOT button until the percentage starts. Pin numbers in the sketch are the GPIO numbers printed on the board (IO4 is 4). Every pin is 3.3V only. This guide wires only the far row (the side with 5V and 3V3), because boards differ in width. Analogue inputs that work with Wi-Fi: IO4 to IO10. I2C can use any two pins, named in Wire.begin(SDA, SCL). Avoid IO46 and IO3 (start-up pins). '
       : (BOARD.id === 'esp32-devkit')
       ? 'This board is an ESP32 DevKit V1, programmed from the Arduino IDE with the "esp32 by Espressif Systems" board package (Boards Manager; Arduino IDE 2 lists it with no extra set-up, and it is not the "Arduino ESP32 Boards" package; only if it is missing, add Espressif\'s package_esp32_index.json link under File > Preferences > Additional boards manager URLs) and the board "DOIT ESP32 DEVKIT V1". To upload: use a USB data cable (a charge-only cable shows no port), pick the port under Tools > Port (a COM port on Windows, a /dev/cu.usbserial or /dev/cu.SLAB port on a Mac, /dev/ttyUSB0 on Linux; a CP210x or CH340 USB driver may be needed), then click Upload. If the upload stops at "Connecting..." or says "Failed to connect to ESP32" or "Timed out waiting for packet header", hold the BOOT button until the upload starts, and check nothing pulls GPIO0, GPIO2 or GPIO12 at start-up. Its pins take 3.3V at most. The serial monitor speed must match the sketch (often 115200). '
-      : 'This board is an ' + BOARD.name + ', programmed from the Arduino IDE (board "' + (BOARD.id === 'arduino-nano' ? 'Arduino Nano", processor "ATmega328P", or "ATmega328P (Old Bootloader)" for most clone boards' : BOARD.id === 'arduino-uno-r4' ? 'Arduino UNO R4 WiFi", from the "Arduino UNO R4 Boards" package in Boards Manager; each pin gives only about 8 mA, so loads go through a driver' : 'Arduino Uno"') + '). To upload: plug it in by USB, pick its port under Tools > Port (a COM port on Windows, /dev/cu.usbserial or /dev/cu.usbmodem on a Mac, /dev/ttyUSB0 or /dev/ttyACM0 on Linux), then click Upload. Clone boards often need the CH340 USB driver. "avrdude: stk500_getsync(): not in sync" means the wrong board, processor or port, or something connected to D0 or D1. ' + (/^arduino-uno/.test(BOARD.id) ? 'On the Uno the digital sockets are printed as plain numbers (D5 is the one marked ~5). ' : '') + 'Its pins work at 5V; analogue inputs are A0 to A' + (BOARD.id === 'arduino-nano' ? '7 (A6 and A7 are analogue only)' : '5') + ', I2C is A4 (SDA) and A5 (SCL). ';
+      : 'This board is an ' + BOARD.name + ', programmed from the Arduino IDE (board "' + (BOARD.id === 'arduino-nano' || BOARD.id === 'nano-shield' ? 'Arduino Nano", processor "ATmega328P", or "ATmega328P (Old Bootloader)" for most clone boards' : BOARD.id === 'arduino-uno-r4' ? 'Arduino UNO R4 WiFi", from the "Arduino UNO R4 Boards" package in Boards Manager; each pin gives only about 8 mA, so loads go through a driver' : 'Arduino Uno"') + '). To upload: plug it in by USB, pick its port under Tools > Port (a COM port on Windows, /dev/cu.usbserial or /dev/cu.usbmodem on a Mac, /dev/ttyUSB0 or /dev/ttyACM0 on Linux), then click Upload. Clone boards often need the CH340 USB driver. "avrdude: stk500_getsync(): not in sync" means the wrong board, processor or port, or something connected to D0 or D1. ' + (/^arduino-uno/.test(BOARD.id) ? 'On the Uno the digital sockets are printed as plain numbers (D5 is the one marked ~5). ' : '') + 'Its pins work at 5V; analogue inputs are A0 to A' + (BOARD.id === 'arduino-nano' ? '7 (A6 and A7 are analogue only)' : '5') + ', I2C is A4 (SDA) and A5 (SCL). ';
     return r.replace('Use physical pin numbers.', BOARD.id === 'pico-w' ? 'Use the Pico pin names, such as GP15, 3V3 or GND.' : 'Use the pin names printed on the board, such as D5, A0 or GND.')
             .replace('straight down over the Pi header', 'straight down over the ' + BOARD.short + ' and its pins')
             .replace('(a different GPIO pin,', '(a different pin,')
@@ -580,8 +685,27 @@ __SPEC__
   function carPin(o, q){ var v0 = {x:q.x-o.tab.x, y:q.y, z:q.z-o.tab.z}, cz0 = Math.cos(o.car.rz), sz0 = Math.sin(o.car.rz); v0 = {x:v0.x*cz0 - v0.y*sz0, y:v0.x*sz0 + v0.y*cz0, z:v0.z}; var cx0 = Math.cos(o.car.rx||0), sx0 = Math.sin(o.car.rx||0); v0 = {x:v0.x, y:v0.y*cx0 - v0.z*sx0, z:v0.y*sx0 + v0.z*cx0}; var off = rotY(v0, o.car.ry); return {x:o.car.x+off.x, y:o.car.y+off.y, z:o.car.z+off.z, housing:q.kind==='off'}; }
   function isOff(e){ return !!(e && e.part && OFF[e.part]); }
   // Resolve every circuit wire once (table frame), so stage 1 and the plug-back steps share it
-  var CW = (CI.steps||[]).map(function(s){
-    return (s.wires||[]).map(function(w){ var a=resolve(w.from,w.to), b=resolve(w.to,w.from); if(!a||!b) return null;
+
+  // Every wire end must sit in its own free breadboard hole: not between holes, not in a hole a part's leg already uses, not under a board, and never two in one hole.
+  function holeCheck(list){
+    var seen = {}, legs = {}, cover = {}, key = function(c, sd, r){ return c + ':' + sd + ':' + r; };
+    Object.keys(parts).forEach(function(id){ var o = parts[id]; Object.keys(o.pins).forEach(function(n){ var q = o.pins[n]; if(!q || q.kind !== 'bb') return; var lr = q.leg != null ? q.leg : (q.first || 1) - 1;
+      legs[key(q.num, q.side, lr)] = o.label + ' ' + n; if(o.type === 'module' && o.spec && o.spec.rows === 2) for(var r = 0; r < lr; r++) cover[key(q.num, q.side, r)] = o.label; }); });
+    if(!BOARD.pi && BOARD.onbb) Object.keys(BOARD.pins).forEach(function(pid){ var q = BOARD.pins[pid]; if(!q || !q.col || !q.side || typeof q.row !== 'number') return;
+      legs[key(q.col, q.side, q.row)] = BOARD.short + ' ' + q.label; for(var r = 0; r < q.row; r++) cover[key(q.col, q.side, r)] = BOARD.name; });
+    list.forEach(function(it){ var p = it.p; if(!p || Math.abs(p.y - TOP) > 0.6 || Math.abs(p.z) > 14.6) return;
+      var c = Math.round((p.x + 50)/2.54 + 14), sd = p.z < 0 ? -1 : 1, r = -1; ROW.forEach(function(v, j){ if(Math.abs(Math.abs(p.z) - v) < 0.3) r = j; });
+      var h = holeOf(p) || ('column ' + c);
+      if(r < 0 || Math.abs(colX(c) - p.x) > 0.3){ errors.push('Step ' + it.s + ': a wire end is drawn between holes, near ' + h + '. Every wire end must sit in a hole.'); return; }
+      var k = key(c, sd, r);
+      if(legs[k]) errors.push('Step ' + it.s + ': a wire goes into ' + h + ', the hole the ' + legs[k] + ' leg already uses. Use a free hole in the same column.');
+      else if(cover[k] && !p.flat) errors.push('Step ' + it.s + ': a wire goes into ' + h + ', which is under the ' + cover[k] + '. Use a free hole in the same column that is not covered.');
+      (seen[k] = seen[k] || {h:h, s:[]}).s.push(it.s); });
+    Object.keys(seen).forEach(function(k){ var v = seen[k]; if(v.s.length > 1) errors.push('Two wires end in the same hole (' + v.h + '), in step' + (v.s[0] === v.s[1] ? ' ' + v.s[0] : 's ' + v.s.join(' and ')) + '. A hole takes one wire: move one of them to a free hole in the same column.'); });
+  }
+  var HC = [];
+  var CW = (CI.steps||[]).map(function(s, si){
+    return (s.wires||[]).map(function(w){ var a=resolve(w.from,w.to), b=resolve(w.to,w.from); if(!a||!b) return null; HC.push({p:a, s:si+1}, {p:b, s:si+1});
       var off = isOff(w.from) || isOff(w.to), ca = null, cb = null;
       if(off){ ca = isOff(w.from) ? carPin(OFF[w.from.part], OFF[w.from.part].pins[w.from.pin]) : deckWorld(a); ca.housing = a.housing;
                cb = isOff(w.to) ? carPin(OFF[w.to.part], OFF[w.to.part].pins[w.to.pin]) : deckWorld(b); cb.housing = b.housing;
@@ -590,6 +714,7 @@ __SPEC__
                  pr[1].fp = [deckWorld(p), deckWorld({x:p.x, y:TOP+0.7, z:p.z}), deckWorld({x:p.x, y:TOP+0.7, z:ez})]; }); }
       return {a:a, b:b, off:off, ca:ca, cb:cb, from:w.from, to:w.to}; }).filter(Boolean);
   });
+  holeCheck(HC);
   function cdesc(i){ var w0 = (CI.steps[i].wires||[])[0] || {from:{},to:{}}, L = CI.steps[i].labels || []; return [L[0]||describe(w0.from), L[1]||describe(w0.to)]; }
   function tabC(o){ return {x:o.tab.x, y:20, z:o.tab.z}; }
   function carC(o){ return {x:o.car.x, y:o.car.y+20, z:o.car.z}; }
@@ -697,7 +822,7 @@ __SPEC__
     function mbgOpenOut(ev){ var w = window; while(w.parent && w.parent !== w){ try{ if(!w.parent.document) break; w = w.parent; }catch(e){ break; } }
       if(w === window) return; try{ ev.preventDefault(); var d = w.document, a = d.createElement('a'); a.href = this.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.display = 'none';
         d.body.appendChild(a); a.click(); setTimeout(function(){ try{ a.remove(); }catch(e){} }, 1000); }catch(e){} }
-    function mbgBuy(td, p){ if(!p) return; if(p.buy !== false && !(Array.isArray(p.options) && p.options.length) && /^\s*(3d[- ]?)?printed\b|3d[- ]?print/i.test(String(p.name || ''))) p = {buy: false, note: p.note || 'Not bought. You 3D-print these from the 3D parts tab, or cut the same shapes from stiff card or thin plywood.'}; if(p.buy === false){ if(p.note){ var fr = document.createElement('p'); fr.className = 'mbgcwhy mbgfree'; var fb = document.createElement('b'); fb.textContent = 'Buying: '; fr.appendChild(fb); fr.appendChild(document.createTextNode(String(p.note))); td.appendChild(fr); } return; } var q = String(p.buy || p.name || '').replace(/^\s*\d+\s*x\s*/i, '').replace(/\s*\([^)]*\)/g, '').trim(); if(typeof p.buy !== 'string') q = q.split(/\s*;\s*|,?\s+and\s+an?\s+/)[0].replace(/[,:]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 7).join(' '); if(!q) return;
+    function mbgBuy(td, p){ if(!p) return; if(p.buy !== false && !(Array.isArray(p.options) && p.options.length) && /^\s*(3d[- ]?)?printed\b|3d[- ]?print/i.test(String(p.name || ''))) p = {buy: false, note: p.note || 'Not bought. You 3D-print these from the 3D parts tab, or cut the same shapes from 3 mm plywood or plastic sheet or thin plywood.'}; if(p.buy === false){ if(p.note){ var fr = document.createElement('p'); fr.className = 'mbgcwhy mbgfree'; var fb = document.createElement('b'); fb.textContent = 'Buying: '; fr.appendChild(fb); fr.appendChild(document.createTextNode(String(p.note))); td.appendChild(fr); } return; } var q = String(p.buy || p.name || '').replace(/^\s*\d+\s*x\s*/i, '').replace(/\s*\([^)]*\)/g, '').trim(); if(typeof p.buy !== 'string') q = q.split(/\s*;\s*|,?\s+and\s+an?\s+/)[0].replace(/[,:]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 7).join(' '); if(!q) return;
       if(!document.getElementById('mbgbuycss')){ var st = document.createElement('style'); st.id = 'mbgbuycss';
         st.textContent = '.mbgprow td{display:block;padding:0!important;border:0!important;background:none!important}.mbgprow td::before{display:none!important}.mbgcard{border:1px solid rgba(127,127,127,.28);border-radius:16px;padding:14px 14px 12px;margin:0 0 14px;background:var(--surface,#fff);box-shadow:0 1px 2px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.06)}.mbgchead{display:flex;align-items:flex-start;gap:10px}.mbgnum{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;font:700 13px/26px Inter,system-ui,sans-serif;text-align:center;margin-top:1px}.mbgcname{font-weight:700;font-size:16px;line-height:1.35}.mbgcwhy{margin:6px 0 0;font-size:14px;line-height:1.45;opacity:.85}.mbgcwhy b{font-weight:600}.mbgsec{display:block;margin:12px 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.65}.mbgbuy{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin-top:6px;font-size:12px}.mbgbuy b{font-weight:600;opacity:.7;margin-right:1px}.mbgbuy a{font-size:12px;line-height:1;padding:5px 7px;border-radius:999px;border:1px solid rgba(127,127,127,.35);color:inherit;text-decoration:none;white-space:nowrap}.mbgbuy a:active{opacity:.6}.mbgchk{display:block;margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(180,83,9,.08);font-size:13px;line-height:1.4}.mbgchk b{font-weight:700;color:#b45309}.mbgfree{margin-top:10px!important;padding:8px 10px;border-radius:10px;background:rgba(14,116,144,.08)}.mbgfree b{color:#0e7490}.mbgdate{display:block;margin-top:6px;font-size:11.5px;opacity:.7}.mbgopt{background:rgba(79,70,229,.04)}.mbgbuy{margin-top:10px!important}.mbgopts{display:grid;gap:6px;margin-top:2px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}tr.mbgbuyrow td{border-top:0!important;padding-top:0!important}tr.mbgbuyrow td::before{display:none!important}.mbgopt{display:block;padding:8px 10px;border:1px solid rgba(127,127,127,.32);border-radius:12px;color:inherit;text-decoration:none;min-height:44px}.mbgopt:active{opacity:.6}.mbgopt b{display:block;font-size:13.5px;line-height:1.3;color:#4f46e5}.mbgopt span{display:block;font-size:12px;line-height:1.35;opacity:.8;margin-top:2px}.mbgopt .mbgnote{color:#b45309;opacity:1;font-weight:600}';
         document.head.appendChild(st); }
@@ -734,7 +859,7 @@ __SPEC__
     el('chksum').textContent='Safety checks ('+np+' pass, '+nw+' to watch)';
     // ---------- First-time setup and upload help for the build's own board: "New to this" (one step at a time, with checks and a test upload first) or "Done this before" (checklist); only the person's own computer ----------
     function mbgSetup(box, B, mk){
-      var id = (B && B.id) || 'pi-zero-2w', nano = id === 'arduino-nano', uno = /^arduino-uno/.test(id), s3 = id === 'esp32-s3', xiao = id === 'xiao-esp32c3', esp = id === 'esp32-devkit' || s3 || xiao, pico = id === 'pico-w', r4 = id === 'arduino-uno-r4', pi = !!(B && B.pi);
+      var id = (B && B.id) || 'pi-zero-2w', nano = id === 'arduino-nano', uno = /^arduino-uno/.test(id), s3 = id === 'esp32-s3', xiao = id === 'xiao-esp32c3', s2 = id === 'lolin-s2-mini', esp = id === 'esp32-devkit' || s3 || xiao || s2, pico = id === 'pico-w', r4 = id === 'arduino-uno-r4', pi = !!(B && B.pi);
       var file = SPEC.code_file || (pi ? 'main.py' : 'sketch.ino'), libs = (SPEC.install || []).length > 0, short = (B && B.short) || 'board';
       var ua = navigator.userAgent || '', phone = /Android|iPhone|iPad|iPod/i.test(ua);
       var OSD = /Windows/i.test(ua) ? 'win' : (/Mac OS X|Macintosh/i.test(ua) && !phone) ? 'mac' : (/Linux/i.test(ua) && !phone) ? 'linux' : 'win';
@@ -762,10 +887,10 @@ __SPEC__
           S.push(['Boards Manager: install Raspberry Pi Pico/RP2040/RP2350.', 'Click the board icon on the left (Boards Manager), type pico, and click Install on Raspberry Pi Pico/RP2040/RP2350 by Earle F. Philhower. Do not pick "Arduino Mbed OS RP2040 Boards". It takes a few minutes.', 'INSTALLED under Raspberry Pi Pico/RP2040/RP2350.']);
           S.push(['Hold BOOTSEL and plug the Pico in (micro-USB data cable).', 'Find the small white button on the Pico marked BOOTSEL. Hold it down, plug the Pico into your computer with a micro-USB data cable, then let go. Phone charging cables often carry no data: if nothing shows, try another cable.', 'The computer shows a new drive, named RPI-RP2 or RP2350.']);
           S.push(['Select the board (Pico W or Pico 2W) and the UF2 Board port.', 'Click Select Board at the top, then Select other board and port. Type pico and click Raspberry Pi Pico 2W or Raspberry Pi Pico W, whichever name is printed on your board. Under Ports, click UF2 Board. Click OK.', 'The board name at the top.']); }
-        else S.push(['Plug the ' + short + ' in with a USB data cable (' + (nano ? 'mini-USB' : uno ? (r4 ? 'USB-C' : 'USB-B') : (s3 || xiao) ? 'USB-C' : 'micro-USB') + ').', 'Plug the ' + short + ' into your computer with a USB data cable (' + (nano ? 'mini-USB' : uno ? (r4 ? 'USB-C' : 'USB-B') : (s3 || xiao) ? 'USB-C' : 'micro-USB') + '). Phone charging cables often carry no data: if nothing shows in the next step, try another cable.', 'A light on the ' + short + ' turns on.']);
-        if(!pico) S.push(['Select the board (' + (esp ? (s3 ? 'ESP32S3 Dev Module' : xiao ? 'XIAO_ESP32C3' : 'ESP32 Dev Module') : 'Arduino ' + (nano ? 'Nano' : r4 ? 'UNO R4 WiFi' : 'Uno')) + ') and its port.', 'Click Select Board at the top, then Select other board and port. Type ' + (esp ? (s3 ? 'ESP32S3 Dev Module' : xiao ? 'XIAO_ESP32C3' : 'ESP32 Dev Module') : nano ? 'Nano' : r4 ? 'UNO R4' : 'Uno') + ' and click ' + (esp ? (s3 ? 'ESP32S3 Dev Module' : xiao ? 'XIAO_ESP32C3' : 'ESP32 Dev Module') : 'Arduino ' + (nano ? 'Nano' : r4 ? 'UNO R4 WiFi' : 'Uno')) + '. Under Ports, click the one that appeared, ' + {win: 'such as COM3 (any number).', mac: 'such as /dev/cu.usbserial-110 or /dev/cu.wchusbserial-110.', linux: 'such as /dev/ttyUSB0 or /dev/ttyACM0.'}[os] + ' Click OK.', 'The board name at the top, with a USB symbol. If no port shows, open "Something went wrong?" below.']);
+        else S.push(['Plug the ' + short + ' in with a USB data cable (' + (nano ? 'mini-USB' : uno ? (r4 ? 'USB-C' : 'USB-B') : (s3 || xiao || s2) ? 'USB-C' : 'micro-USB') + ').', 'Plug the ' + short + ' into your computer with a USB data cable (' + (nano ? 'mini-USB' : uno ? (r4 ? 'USB-C' : 'USB-B') : (s3 || xiao || s2) ? 'USB-C' : 'micro-USB') + '). Phone charging cables often carry no data: if nothing shows in the next step, try another cable.', 'A light on the ' + short + ' turns on.']);
+        if(!pico) S.push(['Select the board (' + (esp ? (s3 ? 'ESP32S3 Dev Module' : xiao ? 'XIAO_ESP32C3' : s2 ? 'LOLIN S2 Mini' : 'ESP32 Dev Module') : 'Arduino ' + (nano ? 'Nano' : r4 ? 'UNO R4 WiFi' : 'Uno')) + ') and its port.', 'Click Select Board at the top, then Select other board and port. Type ' + (esp ? (s3 ? 'ESP32S3 Dev Module' : xiao ? 'XIAO_ESP32C3' : s2 ? 'LOLIN S2 Mini' : 'ESP32 Dev Module') : nano ? 'Nano' : r4 ? 'UNO R4' : 'Uno') + ' and click ' + (esp ? (s3 ? 'ESP32S3 Dev Module' : xiao ? 'XIAO_ESP32C3' : s2 ? 'LOLIN S2 Mini' : 'ESP32 Dev Module') : 'Arduino ' + (nano ? 'Nano' : r4 ? 'UNO R4 WiFi' : 'Uno')) + '. Under Ports, click the one that appeared, ' + {win: 'such as COM3 (any number).', mac: 'such as /dev/cu.usbserial-110 or /dev/cu.wchusbserial-110.', linux: 'such as /dev/ttyUSB0 or /dev/ttyACM0.'}[os] + ' Click OK.', 'The board name at the top, with a USB symbol. If no port shows, open "Something went wrong?" below.']);
         if(nano) S.push(['Processor: ATmega328P (Old Bootloader for most low-cost copies).', 'Click Tools, then Processor, then ATmega328P. If the test upload in the next step fails with "not in sync", come back and choose ATmega328P (Old Bootloader): most low-cost copies of the Nano need it.', 'A tick beside your choice.']);
-        S.push(['Test upload: File > Examples > 01.Basics > Blink, Upload.', 'Before your build code, check that the computer and board talk: click File, Examples, 01.Basics, Blink. A new window opens. Click the arrow at the top (Upload).' + (esp ? ' If "Connecting...." keeps going, hold the BOOT button on the ESP32 until the percentage starts. If it says LED_BUILTIN was not declared, add the line #define LED_BUILTIN 2 at the very top and upload again.' : pico ? ' After this first upload the Pico restarts and shows up as a normal port: for every later upload, click the board name at the top and pick that port (a COM number on Windows, /dev/cu.usbmodem on a Mac, /dev/ttyACM0 on Linux).' : ''), '"Done uploading" at the bottom, and a small light on the ' + short + ' blinking once a second. Your setup works.']);
+        S.push(['Test upload: File > Examples > 01.Basics > Blink, Upload.', 'Before your build code, check that the computer and board talk: click File, Examples, 01.Basics, Blink. A new window opens. Click the arrow at the top (Upload).' + (s2 ? ' The first time, the S2 Mini needs its buttons: hold 0, press and let go of RST, let go of 0, pick the new port that appears, click Upload, then press RST when it says Done.' : esp ? ' If "Connecting...." keeps going, hold the BOOT button on the ESP32 until the percentage starts. If it says LED_BUILTIN was not declared, add the line #define LED_BUILTIN 2 at the very top and upload again.' : pico ? ' After this first upload the Pico restarts and shows up as a normal port: for every later upload, click the board name at the top and pick that port (a COM number on Windows, /dev/cu.usbmodem on a Mac, /dev/ttyACM0 on Linux).' : ''), '"Done uploading" at the bottom, and a small light on the ' + short + ' blinking once a second. Your setup works.']);
         if(libs) S.push(['Install the libraries listed below.', 'Click the books icon on the left (Library Manager). Search for each library listed in the "Set up the Arduino IDE" box below and click Install. Click Install all if it asks.', 'INSTALLED under each library.']);
         S.push(['New sketch, paste the code, save as ' + file + ', Upload (battery off).', 'Click File, New Sketch. Select everything in it and delete it. Copy the code from the box below and paste it in. Save it as ' + file.replace(/\.ino$/, '') + '. Switch the motor or servo battery off, then click Upload (the arrow).', '"Done uploading". Switch the battery back on and the build starts.']);
         S.push(['Serial Monitor at the speed in Serial.begin to watch messages.', 'To see what the board is doing, click the magnifier icon at the top right (Serial Monitor) and set the speed at the bottom to the number in the code\'s Serial.begin line (' + (esp ? '115200' : '9600') + ' in most sketches).', 'Messages from your build scrolling in.']);
@@ -807,10 +932,10 @@ __SPEC__
         body.appendChild(fixBlock(false)); }
       if(!document.getElementById('mbgsetupcss')){ var st = document.createElement('style'); st.id = 'mbgsetupcss';
         st.textContent = '.mbgsetup{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line,#e3e7ef);border-radius:14px;background:var(--surface,#fff)}.mbgsetup>summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}'
-          + '.mbgseg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.mbgseg span{font-size:13px;font-weight:600;margin-right:2px}.mbgseg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#d5dbe6);background:transparent;color:inherit;font:600 13px/1 inherit;cursor:pointer}.mbgseg button[aria-pressed=true]{background:#4f46e5;border-color:#4f46e5;color:#fff}'
+          + '.mbgseg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.mbgseg span{font-size:13px;font-weight:600;margin-right:2px}.mbgseg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#d5dbe6);background:transparent;color:inherit;font-weight:600;font-size:13px;line-height:1;font-family:inherit;cursor:pointer}.mbgseg button[aria-pressed=true]{background:#4f46e5;border-color:#4f46e5;color:#fff}'
           + '.mbgstep{margin:10px 0;padding:12px;border-radius:14px;background:color-mix(in srgb,#4f46e5 6%,transparent);border:1px solid color-mix(in srgb,#4f46e5 25%,transparent)}.mbgk{margin:0 0 4px;font-size:12px;font-weight:700;color:#4f46e5;letter-spacing:.02em}.mbgt{margin:0 0 6px;line-height:1.5}'
           + '.mbgsee{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#16a34a 10%,transparent);font-size:13.5px;line-height:1.45}.mbgdone{margin:0 0 8px;font-weight:700;color:#16a34a}'
-          + '.mbgnavrow{display:flex;gap:8px;margin-top:10px}.mbgnav{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line,#d5dbe6);background:transparent;color:inherit;font:600 14px/1 inherit;cursor:pointer}.mbgnav.main{background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;border:0}.mbgnav:disabled{opacity:.4}'
+          + '.mbgnavrow{display:flex;gap:8px;margin-top:10px}.mbgnav{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line,#d5dbe6);background:transparent;color:inherit;font-weight:600;font-size:14px;line-height:1;font-family:inherit;cursor:pointer}.mbgnav.main{background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;border:0}.mbgnav:disabled{opacity:.4}'
           + '.mbgsetup ol,.mbgsetup ul{margin:6px 0;padding-left:20px}.mbgsetup li{margin:6px 0;line-height:1.45}.mbgsetup pre{margin:6px 0 4px;white-space:pre-wrap;word-break:break-all}.mbgfix{margin-top:8px}.mbgfix>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}';
         document.head.appendChild(st); }
       draw(); box.insertBefore(d, box.firstChild);
@@ -881,7 +1006,8 @@ __SPEC__
     var req = text.slice(i).split('\n')[0].trim();
     var full = req + '\nI am at ' + (k < N ? (typeof stepLabel === 'function' ? stepLabel(k) : 'step ' + (k+1) + ' of ' + N) + ' ("' + S[k].t + '")' : 'the end of the guide') + ' of "' + (SPEC.title || 'my build') + '".'
       + (MYCH.length ? '\nMy changes so far: ' + MYCH.map(function(c){ return c.text; }).join('; ') + '.' : '')
-      + '\nPlease keep my place so the updated guide continues from this step.';
+      + '\nPlease keep my place so the updated guide continues from this step.'
+      + '\nChange the spec and rebuild with the plugin scripts (do not edit the page by hand), so every wiring and drawing check runs again.';
     setTimeout(function(){
       if(!holder || !holder.parentNode) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Copy update request';
@@ -1175,7 +1301,7 @@ __SPEC__
       parts:SPEC.parts, linkages:SPEC.linkages, steps:S.map(function(s,i){ return (i+1)+'. '+s.t+': '+s.d; }), checks:SPEC.checks, config:SPEC.config, install:SPEC.install, code:SPEC.code, code_note:SPEC.code_note});
   });
   makeHandoff(function(){
-    var b = SPEC.body || {}, L = [(BOARD.pi ? 'I am building a Raspberry Pi project' : 'I am building ' + (BOARD.id === 'pico-w' ? 'a Raspberry Pi Pico project (Pico W or Pico 2 W' : BOARD.id === 'xiao-esp32c3' ? 'a XIAO ESP32C3 project (Seeed Studio XIAO ESP32C3' : BOARD.id === 'esp32-s3' ? 'an ESP32-S3 project (ESP32-S3 DevKitC-1' : BOARD.id === 'esp32-devkit' ? 'an ESP32 project (ESP32 DevKit V1' : 'an Arduino project (' + BOARD.name) + ', programmed from the Arduino IDE)') + ' that carries all its electronics on board ' + (LY.wheels ? '(a robot car or similar)' : '(a gadget, robot or other build in a ' + (LY.kind||'case') + ')') + ' from a step-by-step install guide, and I need help to continue.',
+    var b = SPEC.body || {}, L = [(BOARD.pi ? 'I am building a Raspberry Pi project' : 'I am building ' + (BOARD.id === 'pico-w' ? 'a Raspberry Pi Pico project (Pico W or Pico 2 W' : BOARD.id === 'xiao-esp32c3' ? 'a XIAO ESP32C3 project (Seeed Studio XIAO ESP32C3' : BOARD.id === 'lolin-s2-mini' ? 'an ESP32-S2 project (LOLIN S2 Mini' : BOARD.id === 'esp32-s3' ? 'an ESP32-S3 project (ESP32-S3 DevKitC-1' : BOARD.id === 'esp32-devkit' ? 'an ESP32 project (ESP32 DevKit V1' : 'an Arduino project (' + BOARD.name) + ', programmed from the Arduino IDE)') + ' that carries all its electronics on board ' + (LY.wheels ? '(a robot car or similar)' : '(a gadget, robot or other build in a ' + (LY.kind||'case') + ')') + ' from a step-by-step install guide, and I need help to continue.',
       'Project: ' + (SPEC.title||'') + '.' + (SPEC.goal ? ' Goal: ' + String(SPEC.goal).replace(/[.!?]+$/,'') + '.' : ''),
       (LY.kind||(LY.wheels ? 'chassis' : 'body')).replace(/^./, function(c){ return c.toUpperCase(); }) + ': ' + (b.name||'') + '. Inside ' + (b.measured ? 'measured' : 'ESTIMATED, not measured') + ' at ' + CM[0] + ' x ' + CM[1] + ' x ' + CM[2] + ' mm (width, length, height).',
       'Layout: ' + (LY.wheels ? 'motors and battery on the chassis floor' : (LY.battery ? 'the battery and other loose parts' : 'the loose parts') + ' in or on the ' + (LY.kind||'body')) + (BOARD.pi ? '; breadboard, Pi Zero 2 W' + (LY.wall ? ' (powered from ' + (LY.power_label || 'a USB wall supply') + ')' : ' and the Pi\'s own power bank')
@@ -1252,9 +1378,12 @@ __SPEC__
         ALLLAB.forEach(function(s){ var v = s.visible, q = s.parent, dep = 0; while(v && q && dep++ < 30){ v = q.visible; q = q.parent; } if(!v || !s.parent){ s.__dc = 0; return; }
           s.getWorldPosition(DCW); DCV.copy(DCW).project(cam); if(DCV.z > 1 || DCV.z < -1){ s.__dc = 0; return; }
           var d = Math.max(1, cam.position.distanceTo(DCW)), ws = s.getWorldScale(new THREE.Vector3()), h = ws.y*0.8*k/d, w = ws.x*(s.__fw||1)*k/d;
+          // a name far away on a phone is drawn bigger (up to 5 times) so its letters stay readable; the clash test below then keeps the room clear
+          if(!s.__b || Math.abs(s.scale.y - s.__b[1]*(s.__k || 1)) > 1e-3){ s.__b = [s.scale.x, s.scale.y]; s.__k = 1; } var k0 = s.__k || 1, hb = h / k0, kb = Math.max(1, Math.min(5, 16 / Math.max(1, hb)));
+          if(Math.abs(kb - k0) > 0.04){ s.scale.set(s.__b[0]*kb, s.__b[1]*kb, 1); s.__k = kb; } else kb = k0; h = hb*kb; w = w / k0 * kb;
           list.push({s:s, x:(DCV.x+1)/2*Wd, y:(1-DCV.y)/2*H, w:w, h:h, pr:(s.__top ? 1e6 : 0) + (s.__sz||5)*1000 - d}); });
         list.sort(function(a, b){ return b.pr - a.pr; });
-        list.forEach(function(L){ var clash = L.h < 5 || kept.some(function(K){ var ox = Math.min(L.x + L.w/2, K.x + K.w/2) - Math.max(L.x - L.w/2, K.x - K.w/2), oy = Math.min(L.y + L.h/2, K.y + K.h/2) - Math.max(L.y - L.h/2, K.y - K.h/2);
+        list.forEach(function(L){ var clash = L.h < 5 || L.x - L.w/2 < 2 || L.x + L.w/2 > Wd - 2 || L.y - L.h/2 < 2 || L.y + L.h/2 > H - 2 || (L.y - L.h/2 < 56 && L.x + L.w/2 > Wd - 200) || (L.y + L.h/2 > H - 58 && L.x + L.w/2 > Wd - 60) || kept.some(function(K){ return K.s.__text === L.s.__text; }) || kept.some(function(K){      /* also left out: cut off at an edge, or under the view's own buttons */ var ox = Math.min(L.x + L.w/2, K.x + K.w/2) - Math.max(L.x - L.w/2, K.x - K.w/2), oy = Math.min(L.y + L.h/2, K.y + K.h/2) - Math.max(L.y - L.h/2, K.y - K.h/2);
             return ox > 0 && oy > 0 && ox*oy > 0.12*Math.min(L.w*L.h, K.w*K.h); });
           L.s.__dc = clash ? 0 : 1; if(!clash) kept.push(L); }); }
       ALLLAB.forEach(function(s){ var tg = s.__dc === 0 ? 0 : 1, m = s.material; if(Math.abs(m.opacity - tg) > 0.01){ m.opacity += (tg - m.opacity)*0.25; } else m.opacity = tg; });
@@ -1810,11 +1939,38 @@ __SPEC__
     var CARG = {floor:[], caster:[], stand:[]}, cx = CAR.x, cz = CAR.z, PT = LY.plate_top; var WALLS = null, WALLM = null, LIDM = null, LIDG = null, wallOp = 0, wallTarget = 0, lidOp = 0, lidTarget = 0;
     TG = scene;
     var acr = std(0x1d2026,0.35,0.1,{transparent:true,opacity:0.96});
-    CARG.floor.push(box(cx,PT-PLATE,cz,LY.w,PLATE,LY.L,acr));
+    if(!SPEC.frame) CARG.floor.push(box(cx,PT-PLATE,cz,LY.w,PLATE,LY.L,acr));
     if(LY.caster){ var cr = Math.max(4,(PT-PLATE)/2); CARG.caster.push(put(new THREE.Mesh(new THREE.SphereGeometry(cr,24,16),SILVER),cx,cr,cz-LY.L/2+16)); CARG.caster.push(cyl(cx,cr,cz-LY.L/2+16,cr+2,PT-PLATE-cr,BLACKP)); }
     var dwid = Math.min(LY.w, (DROT ? LY.deck.d : LY.deck.w)+8), dlen = Math.min(LY.L, (DROT ? LY.deck.w : LY.deck.d)+8);
-    if(LY.deck_y - PT > 0.5) [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(s){ CARG.stand.push(cyl(cx+s[0]*(dwid/2-6),PT,cz+s[1]*(dlen/2-6),2.6,LY.deck_y-PT,std(0xd4af37,0.3,0.9))); });
-    CARG.stand.push(box(cx,LY.deck_y,cz,dwid,PLATE,dlen,std(0x2b2f36,0.35,0.1,{transparent:true,opacity:0.92})));
+    if(!SPEC.frame && LY.deck_y - PT > 0.5) [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(s){ CARG.stand.push(cyl(cx+s[0]*(dwid/2-6),PT,cz+s[1]*(dlen/2-6),2.6,LY.deck_y-PT,std(0xd4af37,0.3,0.9))); });
+    if(!SPEC.frame) CARG.stand.push(box(cx,LY.deck_y,cz,dwid,PLATE,dlen,std(0x2b2f36,0.35,0.1,{transparent:true,opacity:0.92})));
+    if(SPEC.frame) (function(){
+      // The real printed frame from the Mechanics tab: its own meshes, servos, horns, screws and standoffs, where they end up. Its axes are x right, y forward, z up.
+      var FR = SPEC.frame, sv = FR.sv || {}, HN = FR.horn || {}, GEO = {};
+      function fstd(col, rough, metal){ return new THREE.MeshStandardMaterial({color: col, roughness: rough == null ? 0.65 : rough, metalness: metal || 0, flatShading: true}); }
+      function b64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+      Object.keys(FR.meshes || {}).forEach(function(name){ var mm = FR.meshes[name], q = new Uint16Array(b64(mm.v)), pos = new Float32Array(q.length);
+        for(var i = 0; i < q.length; i++) pos[i] = mm.o[i % 3] + q[i] * mm.s;
+        var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        g.setIndex(new THREE.BufferAttribute(mm.big ? new Uint32Array(b64(mm.i)) : new Uint16Array(b64(mm.i)), 1)); g.computeVertexNormals(); GEO[name] = g; });
+      function zcyl(r, z0, z1, mat, seg){ var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, seg || 24), mat); m.rotation.x = Math.PI / 2; m.position.z = (z0 + z1) / 2; return m; }
+      function bx(x0, x1, y0, y1, z0, z1, mat){ var m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return m; }
+      function servoModel(){ var g = new THREE.Group(), body = fstd(0x2f6fbf, 0.5), top = fstd(0x1f4f8f, 0.5), near = sv.L / 2 - sv.off, far = -(sv.L / 2 + sv.off), w = sv.W / 2, mid = (near + far) / 2;
+        g.add(bx(far, near, -w, w, -sv.below, sv.case_top, body)); g.add(bx(mid - sv.ear_len / 2, mid + sv.ear_len / 2, -w, w, 0, sv.ear_t, body));
+        g.add(zcyl(sv.boss_r, sv.case_top, sv.boss_top, top)); g.add(bx(-9, 0, -2.8, 2.8, sv.case_top, sv.boss_top, top)); g.add(zcyl(2.4, sv.boss_top, sv.spline_top, fstd(0xf2f2ee, 0.4), 16)); return g; }
+      function hornModel(){ var g = new THREE.Group(), mat = fstd(0xf4f4f0, 0.5), sh = new THREE.Shape();
+        sh.moveTo(0, -HN.r0); sh.lineTo(HN.len, -HN.r1); sh.absarc(HN.len, 0, HN.r1, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(0, HN.r0); sh.absarc(0, 0, HN.r0, Math.PI / 2, Math.PI * 1.5, false);
+        var arm = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: HN.t, bevelEnabled: false}), mat); arm.position.z = -HN.t; g.add(arm); g.add(zcyl(HN.hub_r, -HN.hub_h, 0, mat)); return g; }
+      function screwModel(f){ var g = new THREE.Group();
+        if(f.kind === 'standoff'){ g.add(zcyl(f.d / 2 + 0.4, 0, f.len, fstd(0xc9a24a, 0.35, 0.8), 6)); return g; }
+        var steel = fstd(f.kind === 'm3' ? 0x8f98a6 : 0x3a3f49, 0.35, 0.85); g.add(zcyl(f.d / 2, 0, f.len, steel, 12)); g.add(zcyl(f.d * 0.95, -f.d * 0.6, 0, steel, 16)); return g; }
+      var ROOT = new THREE.Matrix4().set(1, 0, 0, cx,  0, 0, 1, FR.y0,  0, -1, 0, cz,  0, 0, 0, 1);
+      function addF(o, M, deck){ o.matrixAutoUpdate = false; o.matrix.copy(ROOT).multiply(M); o.traverse(function(n){ if(n.isMesh){ n.castShadow = true; n.receiveShadow = true; } }); scene.add(o); (deck ? CARG.stand : CARG.floor).push(o); }
+      (FR.items || []).forEach(function(i){ var o = i.type === 'servo' ? servoModel() : i.type === 'horn' ? hornModel() : new THREE.Mesh(GEO[i.part], fstd((FR.colors || {})[i.part] || '#7c8aa0', 0.6));
+        var a = i.M, M = new THREE.Matrix4().set(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]); addF(o, M, i.deck); });
+      (FR.fast || []).forEach(function(f){ var z = new THREE.Vector3().fromArray(f.dir).normalize(), x = Math.abs(z.z) < 0.9 ? new THREE.Vector3(0, 0, 1).cross(z).normalize() : new THREE.Vector3(1, 0, 0).cross(z).normalize(), y = z.clone().cross(x);
+        var M = new THREE.Matrix4().makeBasis(x, y, z); M.setPosition(f.pos[0], f.pos[1], f.pos[2]); addF(screwModel(f), M, f.deck); });
+    })();
     CARG.stand.push(label('Deck plate',cx,LY.deck_y+8,cz+dlen/2+6,5));
     CARG.floor.push(label((function(){ var b0 = SPEC.body || {}, nm = String(b0.word || b0.name || 'Chassis').split(/[,(]/)[0].trim(); if(nm.length > 26) nm = nm.slice(0, 24).replace(/\s+\S*$/, '') + '…'; return nm.charAt(0).toUpperCase() + nm.slice(1); })(),cx,PT+5,cz+LY.L/2+8,5));
     var SHELL = null, SHM = null, GM = [];
@@ -1881,20 +2037,42 @@ __SPEC__
       var g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); ms.forEach(function(m){ inner.add(m.clone()); });
       var bb = new THREE.Box3().setFromObject(inner), c = bb.getCenter(new THREE.Vector3()); inner.position.set(-c.x, -bb.min.y, -c.z);
       var H = LY.wheels === false ? LY.h : LY.deck_y + 40 - LY.plate_top, f = pp.face, ht = bb.max.y - bb.min.y;
+      var up = /^(hcsr04|tof|irobs)$/.test(pp.kind || '');   // a forward-looking sensor stands upright on the breadboard, already facing the front (-z); a screen, button or LED faces up
+      if(up && f !== 'outside'){ inner.position.set(-c.x, -c.y, -bb.min.z - 4);   // its eyes or lens poke 4 mm through the hole, the board stays inside
+        if(f === 'lid') g.rotation.x = Math.PI/2; else if(f === 'back') g.rotation.y = Math.PI; else if(f === 'left') g.rotation.y = Math.PI/2; else if(f === 'right') g.rotation.y = -Math.PI/2;
+        if(f === 'lid') g.position.set(CAR.x + sp, LY.plate_top + H, CAR.z);
+        else if(f === 'front') g.position.set(CAR.x + sp, LY.plate_top + H*0.55, CAR.z - LY.L/2 + 1);
+        else if(f === 'back') g.position.set(CAR.x + sp, LY.plate_top + H*0.55, CAR.z + LY.L/2 - 1);
+        else if(f === 'left') g.position.set(CAR.x - LY.w/2 + 1, LY.plate_top + H*0.55, CAR.z + sp);
+        else g.position.set(CAR.x + LY.w/2 - 1, LY.plate_top + H*0.55, CAR.z + sp); }
+      else {
       if(/^(front|back|left|right)$/.test(f)) inner.position.y = -bb.min.y - ht + Math.min(6, ht*0.35);   // body behind the wall, only the knob, cap or screen face through the hole
       if(f === 'lid'){ g.position.set(CAR.x + sp, LY.plate_top + H - (bb.max.y - bb.min.y) - 1, CAR.z); }
       else if(f === 'front'){ g.rotation.x = -Math.PI/2; g.position.set(CAR.x + sp, LY.plate_top + H*0.55, CAR.z - LY.L/2 + 1); }
       else if(f === 'back'){ g.rotation.x = Math.PI/2; g.position.set(CAR.x + sp, LY.plate_top + H*0.55, CAR.z + LY.L/2 - 1); }
       else if(f === 'left'){ g.rotation.z = Math.PI/2; g.position.set(CAR.x - LY.w/2 + 1, LY.plate_top + H*0.55, CAR.z + sp); }
       else if(f === 'right'){ g.rotation.z = -Math.PI/2; g.position.set(CAR.x + LY.w/2 - 1, LY.plate_top + H*0.55, CAR.z + sp); }
-      else { g.position.set(CAR.x - LY.w/2 - 40, 0, CAR.z + LY.L/2 + 30); }
-      g.visible = false; scene.add(g); PROXY[pp.id] = {g:g, ms:ms}; });
+      else { g.position.set(CAR.x - LY.w/2 - 40, 0, CAR.z + LY.L/2 + 30); } }
+      g.visible = false; scene.add(g);
+      // its jumper leads: from each hole a pin used on the breadboard to that pin, now on the case
+      var LD = new THREE.Group(), o = parts[pp.id], moved = AT.deck != null && PANEL_AT[pp.id] != null && PANEL_AT[pp.id] > AT.deck; g.updateMatrixWorld(true);
+      if(o) Object.keys(o.pins).forEach(function(n, li){ var q = o.pins[n]; if(!q || q.kind !== 'bb') return; var lr = q.leg != null ? q.leg : (q.first || 1) - 1;
+        var hl = {x:colX(q.num), y:TOP, z:q.side*ROW[lr]}, hw = moved ? deckWorld(hl) : hl, pw = inner.localToWorld(new THREE.Vector3(hl.x, TOP + 1.5, hl.z));
+        var role = ((o.spec.roles || {})[n] || '') + ' ' + n, col = /gnd/i.test(role) ? 0x2b2d31 : /power|vcc|vin|5v|3v3|3\.3/i.test(role) ? 0xd8423a : [0xf2c230, 0x3fae5a, 0x3b82d6, 0xa05bd6][li % 4], mat = std(col, 0.45);
+        var dir = pw.clone().sub(new THREE.Vector3(hw.x, hw.y, hw.z)), mid = new THREE.Vector3((hw.x + pw.x)/2, Math.max(hw.y, pw.y) + 14 + li*1.2, (hw.z + pw.z)/2);
+        var pts = [new THREE.Vector3(hw.x, hw.y + 8, hw.z), new THREE.Vector3(hw.x, hw.y + 14, hw.z), mid, new THREE.Vector3(pw.x, pw.y - 10, pw.z), new THREE.Vector3(pw.x, pw.y - 3, pw.z)];
+        LD.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.7, 8), mat));
+        var hs = new THREE.Mesh(new THREE.BoxGeometry(2.4, 8, 2.4), std(0x2a2b2f, 0.6)); hs.position.set(hw.x, hw.y + 4, hw.z); LD.add(hs);
+        var fs = new THREE.Mesh(new THREE.BoxGeometry(2.6, 7, 2.6), std(0x2a2b2f, 0.6)); fs.position.set(pw.x, pw.y - 3.5, pw.z); LD.add(fs); });
+      LD.visible = false; scene.add(LD);
+      PROXY[pp.id] = {g:g, ms:ms, leads:LD}; });
     var want = new THREE.Vector3(0,20,-100), wantDist = 620, easing = false, deckAtCar = false, shellOp = 0, shellTarget = 0, TMP = new THREE.Vector3(), spin = false;
     function settle(f){
       var dp = deckAtCar ? DECKT : {x:0,y:0,z:0}, dr = deckAtCar ? DROT : 0;
       DECKO.position.lerp(TMP.set(dp.x,dp.y,dp.z), f); DECKO.rotation.y += (dr - DECKO.rotation.y)*f;
       Object.keys(ITEM).forEach(function(id){ var it = ITEM[id], o = it.o, t = it.atCar ? o.car : {x:o.tab.x, y:0, z:o.tab.z, ry:0};
-        it.g.position.lerp(TMP.set(t.x,t.y,t.z), f); it.g.rotation.y += ((t.ry||0) - it.g.rotation.y)*f; it.g.rotation.z += ((t.rz||0) - it.g.rotation.z)*f; it.g.rotation.x += ((t.rx||0) - it.g.rotation.x)*f; if(it.lab && it.hideAtCar) it.lab.visible = !it.atCar; });
+        it.g.position.lerp(TMP.set(t.x,t.y,t.z), f); it.g.rotation.y += ((t.ry||0) - it.g.rotation.y)*f; it.g.rotation.z += ((t.rz||0) - it.g.rotation.z)*f; it.g.rotation.x += ((t.rx||0) - it.g.rotation.x)*f; if(it.lab && it.hideAtCar) it.lab.visible = !it.atCar;
+        if(((LY.items||{})[id]||{}).in_frame) it.g.visible = !it.atCar || it.g.position.distanceTo(TMP.set(o.car.x, o.car.y, o.car.z)) > 6; });   // this servo is already drawn in the printed frame
       if(WALLS){ wallOp += (wallTarget - wallOp)*f; lidOp += (lidTarget - lidOp)*f; WALLM.opacity = wallOp; LIDM.opacity = lidOp; WALLS.visible = wallOp > 0.01 || lidOp > 0.01; LIDG.visible = lidOp > 0.01; }
       if(SHELL){ shellOp += (shellTarget - shellOp)*f; SHM.opacity = shellOp*0.6; GM.forEach(function(m){ m.opacity = shellOp*0.6; }); SHELL.visible = shellOp > 0.01; }
     }
@@ -1940,7 +2118,7 @@ __SPEC__
       CARG.stand.forEach(function(m){ m.visible = on(idx, AT.standoffs); });
       Object.keys(ITEM).forEach(function(id){ ITEM[id].atCar = on(idx, MOUNT_AT[id]); });
       deckAtCar = on(idx, AT.deck);
-      Object.keys(PROXY).forEach(function(id){ var mv = on(idx, PANEL_AT[id]); PROXY[id].g.visible = mv; PROXY[id].ms.forEach(function(m){ m.visible = !mv; }); });
+      Object.keys(PROXY).forEach(function(id){ var mv = on(idx, PANEL_AT[id]); PROXY[id].g.visible = mv; if(PROXY[id].leads) PROXY[id].leads.visible = mv; PROXY[id].ms.forEach(function(m){ m.visible = !mv; }); });
       if(WALLS){ wallTarget = on(idx, AT.chassis) ? 0.22 : 0; lidTarget = on(idx, AT.body) ? (idx === N ? 0.9 : 0.45) : 0; }
       shellTarget = GM.length ? ((idx === N) ? 0.85 : on(idx, AT.drive) ? 0.55 : on(idx, AT.body) ? 0.4 : (AT.stage2 !== null && idx >= AT.stage2) ? 0.16 : 0)
         : ((idx === N) ? 0.92 : on(idx, AT.drive) ? 0.55 : on(idx, AT.body) ? 0.38 : 0);
@@ -2026,6 +2204,8 @@ __SPEC__
 .fsbtn{position:absolute;right:12px;bottom:12px;z-index:4;width:40px;height:40px;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
   color:#fff;background:rgba(18,22,28,.72);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .fsbtn svg{width:22px;height:22px}
+.fsctl button.dimmed{opacity:.5}
+.fsov #swatch{margin-right:7px;vertical-align:-1px}
 .fsbtn:focus-visible,.fsctl button:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
 .fsov{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg,#f4f6fb);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .fsov #stage{flex:1 1 auto;height:auto!important;min-height:50%!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
@@ -2110,7 +2290,7 @@ body.fsopen .sheet{z-index:60}
       [['prev','prev'],['next','next'],['play', $('tour') ? 'tour' : 'play']].forEach(([k, id]) => {
         const src = $(id), b = ov.querySelector('[data-fs=' + k + ']'); if(!b) return;
         if(!src || (k === 'play' && stage.contains(src))){ b.hidden = true; return; }   // the 3D view already shows its own Watch button
-        b.hidden = src.hidden; b.disabled = src.disabled; b.textContent = src.textContent.trim() || b.textContent;
+        b.hidden = src.hidden; b.disabled = src.disabled; b.textContent = src.textContent.trim() || b.textContent; b.classList.toggle('dimmed', src.classList.contains('mbgnext'));
       });
     }
     function open(){
@@ -2157,8 +2337,14 @@ body.fsopen .sheet{z-index:60}
     btn.addEventListener('click', () => ov ? close() : open());
     document.addEventListener('fullscreenchange', () => { if(ov && !document.fullscreenElement) close(); });
     document.addEventListener('webkitfullscreenchange', () => { if(ov && !document.webkitFullscreenElement) close(); });
-    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov && !document.querySelector('.sheet:not([hidden])')) close(); });
+    // Escape closes only the top layer: when the Ask sheet was open, it closes that and full screen stays
+    let escSheet = false;
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') escSheet = !!document.querySelector('.sheet:not([hidden]), #mbgask:not([hidden])'); }, true);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov && !escSheet && !document.querySelector('.sheet:not([hidden]), #mbgask:not([hidden])')) close(); });
     window.addEventListener('resize', () => { if(ov){ updateSwitch(); if(want && orientNow() === want) hint(''); } });
+    // The 3D view can change size without the window changing (a sideways layout settling, the hub showing this tab): measure it again then
+    if(window.ResizeObserver){ let last = '', q = 0; new ResizeObserver(() => { const k = stage.clientWidth + 'x' + stage.clientHeight; if(k === last) return; last = k;
+      if(!q) q = requestAnimationFrame(() => { q = 0; try{ window.dispatchEvent(new Event('resize')); }catch(e){} }); }).observe(stage); }
   }
 }
 </script>
@@ -2205,7 +2391,7 @@ body.pmopen{overflow:hidden}
   var ov = document.createElement('div'); ov.className = 'pmov'; ov.hidden = true; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Mark your photo');
   ov.innerHTML =
     '<div class="pmstrip"><span class="pmthumbs" style="display:contents"></span>'
-    + '<label class="pmadd" title="Add another photo" aria-label="Add another photo">+<input type="file" accept="image/*" capture="environment"></label><span class="pmcount"></span></div>'
+    + '<label class="pmadd" title="Add another photo" aria-label="Add another photo">+<input type="file" accept="image/*"></label><span class="pmcount"></span></div>'
     + '<div class="pmview"><canvas aria-label="Your photo. Draw a circle around a part, or tap it, to point at it."></canvas>'
     + '<div class="pmtools"><button type="button" data-pm="undo">Undo</button><button type="button" data-pm="clear">Clear</button><button type="button" data-pm="del">Remove photo</button></div>'
     + '<div class="pmhint">Draw a circle around the part you mean, or tap it.</div></div>'
@@ -2331,10 +2517,13 @@ body{-webkit-tap-highlight-color:transparent}
   .screen>.seg button{min-height:34px!important;font-size:12.5px!important}
   .bar{left:calc(60% + 12px)!important;right:6px!important;bottom:6px!important;width:auto!important;border-radius:14px!important;padding:5px!important;box-shadow:0 4px 18px rgba(15,23,42,.14)!important}
   .bar .in{gap:5px!important;max-width:none!important}
-  .bar button{min-height:42px!important;font-size:13.5px!important;padding:0 10px!important}
+  .bar button{min-height:42px!important;font-size:13.5px!important;padding:0 8px!important;min-width:0!important;flex:1 1 0!important}
+  .bar #next{flex:1.6 1 0!important}.bar #prev{min-width:0!important}.bar .btn svg,.bar button svg{display:none!important}
 }
 .screen #stage{min-height:0!important;border-radius:var(--r-lg)!important;box-shadow:var(--shadow-1)}
 .screen .stepcard{height:auto!important;max-height:58%;flex:0 1 auto!important;min-height:0;overflow-y:auto;border-radius:var(--r-lg)!important;box-shadow:var(--shadow-1);border:1px solid var(--line)}
+/* upright: the step card keeps one height on every step (its text scrolls inside), so the 3D view above it does not jump in size from step to step */
+@media (orientation:portrait),(min-height:541px){.screen .stepcard{flex:0 0 auto!important;height:44%!important;max-height:none}}
 .stepcard .eyebrow,.stepcard .kicker{letter-spacing:.06em}
 /* inside the one-page view the page title is already shown above, so it is dropped here and the (i) button moves onto the 3D view */
 .inhub .screen .top{display:none!important}
@@ -2881,11 +3070,20 @@ body{-webkit-tap-highlight-color:transparent}
     window.__mbgWiring = {start: start, stop: stop};
   })();
 
+  // ---------- A row of tabs wider than the screen fades at the edge that has more, so nobody misses the tabs off to the side ----------
+  (function(){
+    var css = document.createElement('style'); css.textContent = '.seg.mbgmorer{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}';
+    document.head.appendChild(css);
+    function mark(){ [].forEach.call(document.querySelectorAll('.seg'), function(g){ g.classList.toggle('mbgmorer', g.scrollWidth > g.clientWidth + 4 && g.scrollLeft + g.clientWidth < g.scrollWidth - 4); }); }
+    [].forEach.call(document.querySelectorAll('.seg'), function(g){ g.addEventListener('scroll', mark, {passive: true}); });
+    window.addEventListener('resize', mark); setTimeout(mark, 300); setTimeout(mark, 1500);
+  })();
+
   // ---------- Back and Next, and coming back to this tab, always show the 3D view and the step text ----------
   (function(){
     function toStep(){ if((window.scrollY || document.documentElement.scrollTop || 0) > 4){ try{ window.scrollTo({top: 0, behavior: 'auto'}); }catch(e){ window.scrollTo(0, 0); } } }
     ['prev', 'next'].forEach(function(id){ var b = document.getElementById(id); if(b) b.addEventListener('click', function(){ setTimeout(toStep, 0); }); });
-    window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'shown' && e.source === window.parent) toStep(); }); window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'ref' && e.source === window.parent && !document.getElementById('mbgref')){ var st = document.getElementById('stage'); if(st && st.parentNode){ var n = document.createElement('p'); n.id = 'mbgref'; n.textContent = 'You wire this build in the Build guide. Use this page to look up a connection.'; n.style.cssText = 'margin:0 2px 8px;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#64748b'; st.parentNode.insertBefore(n, st); } } }); (function(){ var tabs = document.querySelector('nav.tabs'), bar = document.querySelector('.bar'); if(!tabs || !bar) return; try{ if(sessionStorage.getItem('mbgMore') === '1') return; }catch(e){} var labels = [].slice.call(tabs.querySelectorAll('.tab')).filter(function(x){ return !x.hidden; }).map(function(x){ return x.textContent.trim(); }); if(!labels.length) return; var css = document.createElement('style'); css.textContent = 'body.fsopen #mbgmore{display:none}'; document.head.appendChild(css); var b = document.createElement('button'); b.type = 'button'; b.id = 'mbgmore'; b.textContent = labels.slice(0, 3).join(', ') + (labels.length > 3 ? ' and more' : '') + ' below \u2193'; b.style.cssText = 'position:fixed;transform:translateX(-50%);z-index:19;border:0;border-radius:99px;padding:7px 14px;font:600 12px/1.2 Inter,system-ui,sans-serif;background:rgba(15,23,42,.86);color:#fff;box-shadow:0 4px 14px rgba(15,23,42,.25);cursor:pointer;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; function place(){ var r = bar.getBoundingClientRect(); b.style.left = (r.left + r.width / 2) + 'px'; b.style.bottom = (window.innerHeight - r.top + 10) + 'px'; } function done(){ if(b.parentNode) b.parentNode.removeChild(b); try{ sessionStorage.setItem('mbgMore', '1'); }catch(e){} window.removeEventListener('scroll', chk); window.removeEventListener('resize', place); } function chk(){ if(tabs.getBoundingClientRect().top < bar.getBoundingClientRect().top - 30) done(); } b.addEventListener('click', function(){ done(); tabs.scrollIntoView({behavior: 'smooth', block: 'start'}); }); setTimeout(function(){ place(); document.body.appendChild(b); chk(); window.addEventListener('scroll', chk, {passive: true}); window.addEventListener('resize', place); }, 700); })();
+    window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'shown' && e.source === window.parent) toStep(); }); window.addEventListener('message', function(e){ var d = e.data; if(d && d.mbg === 'ref' && e.source === window.parent && !document.getElementById('mbgref')){ var st = document.getElementById('stage'); if(st && st.parentNode){ var n = document.createElement('p'); n.id = 'mbgref'; n.textContent = (typeof d.text === 'string' && d.text.length > 10 && d.text.length < 240) ? d.text : 'You wire this build in the Build guide. Use this page to look up a connection.'; n.style.cssText = 'margin:0 2px 8px;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#64748b'; st.parentNode.insertBefore(n, st); } } }); (function(){ var tabs = document.querySelector('nav.tabs'), bar = document.querySelector('.bar'); if(!tabs || !bar) return; try{ if(sessionStorage.getItem('mbgMore') === '1') return; }catch(e){} var labels = [].slice.call(tabs.querySelectorAll('.tab')).filter(function(x){ return !x.hidden; }).map(function(x){ return x.textContent.trim(); }); if(!labels.length) return; var css = document.createElement('style'); css.textContent = 'body.fsopen #mbgmore{display:none}'; document.head.appendChild(css); var b = document.createElement('button'); b.type = 'button'; b.id = 'mbgmore'; b.textContent = labels.slice(0, 3).join(', ') + (labels.length > 3 ? ' and more' : '') + ' below \u2193'; b.style.cssText = 'position:fixed;transform:translateX(-50%);z-index:5;border:0;border-radius:99px;padding:7px 14px;font:600 12px/1.2 Inter,system-ui,sans-serif;background:#4f46e5;color:#fff;box-shadow:0 4px 14px rgba(15,23,42,.3);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; function place(){ var st = document.getElementById('stage'), r = (st || bar).getBoundingClientRect(); if(st && (r.bottom < 70 || r.top > window.innerHeight - 70)){ b.style.display = 'none'; return; } b.style.display = ''; b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + (st ? 58 : -40)) + 'px'; b.style.bottom = 'auto'; b.style.maxWidth = Math.max(120, r.width - 24) + 'px'; }      /* on the 3D view, under its top buttons: never over the step text or the bottom bar */ function done(){ if(b.parentNode) b.parentNode.removeChild(b); try{ sessionStorage.setItem('mbgMore', '1'); }catch(e){} window.removeEventListener('scroll', chk); window.removeEventListener('resize', place); } function chk(){ if(tabs.getBoundingClientRect().top < bar.getBoundingClientRect().top - 30) done(); } b.addEventListener('click', function(){ done(); tabs.scrollIntoView({behavior: 'smooth', block: 'start'}); }); setTimeout(function(){ place(); document.body.appendChild(b); chk(); window.addEventListener('scroll', chk, {passive: true}); window.addEventListener('scroll', place, {passive: true}); window.addEventListener('resize', place); }, 700); })();
     window.__mbgToStep = toStep;
   })();
 
@@ -2936,7 +3134,7 @@ body{-webkit-tap-highlight-color:transparent}
 .mbggate .mbgrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .mbggate.done{border-color:#16a34a;background:light-dark(#f0fdf4,#0f2e1c);padding:6px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mbggate.done h3{color:light-dark(#166534,#86efac);margin:0;flex:1}
-.mbgsmall{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid light-dark(#d5dbe6,#3a4250);background:light-dark(#fff,#1c2230);color:light-dark(#111827,#e6edf3);font:600 13.5px/1 inherit;cursor:pointer}
+.mbgsmall{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid light-dark(#d5dbe6,#3a4250);background:light-dark(#fff,#1c2230);color:light-dark(#111827,#e6edf3);font-weight:600;font-size:13.5px;line-height:1;font-family:inherit;cursor:pointer}
 .mbgsmall.go{background:#4f46e5;border-color:#4f46e5;color:#fff}
 .mbgsmall.link{border:0;background:transparent;color:light-dark(#4338ca,#a5b4fc);text-decoration:underline;padding:0 6px}
 .mbgnw{margin:10px 0 0;color:inherit}
@@ -2945,14 +3143,16 @@ body{-webkit-tap-highlight-color:transparent}
 .mbgnw[open]>summary{background:light-dark(#eef2ff,#1e1b4b)}
 .mbgnw ol{margin:8px 0;padding-left:20px;font-size:14px;line-height:1.45}.mbgnw li{margin:4px 0}
 .mbgcp{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:light-dark(#eef2ff,#1e1b4b);color:light-dark(#1e1b4b,#e0e7ff);font-size:13.5px;line-height:1.4}
-.mbgcf{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0;padding:0 12px;border-radius:12px;border:1px solid light-dark(#d5dbe6,#3a4250);background:transparent;color:light-dark(#4338ca,#a5b4fc);font:600 13px/1 inherit;cursor:pointer}
-.mbgq{margin:10px 0 0}.mbgq textarea{width:100%;font:13.5px/1.4 inherit;border-radius:10px;padding:8px;margin:6px 0}
+.mbgcf{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0;padding:0 12px;border-radius:12px;border:1px solid light-dark(#d5dbe6,#3a4250);background:transparent;color:light-dark(#4338ca,#a5b4fc);font-weight:600;font-size:13px;line-height:1;font-family:inherit;cursor:pointer}
+.mbgq{margin:10px 0 0}.mbgq textarea{width:100%;font-size:13.5px;line-height:1.4;font-family:inherit;border-radius:10px;padding:8px;margin:6px 0}
 #next.mbgnext{opacity:.5}
 body.mbghide #mbgmore{display:none!important}
-/* full screen on a sideways phone: the strip is dark glass, so the help boxes are dark too */
+/* full screen on a sideways phone: the strip is dark glass, so the help boxes are dark too (upright, the panel stays light and so do they) */
+@media (orientation:landscape){
 .fsov .mbggate{background:rgba(20,16,4,.82);color:#fff}.fsov .mbggate h3{color:#fcd34d}.fsov .mbggate.done{background:rgba(6,40,20,.82)}.fsov .mbggate.done h3{color:#86efac}
 .fsov .mbgcp{background:rgba(255,255,255,.14);color:#fff}.fsov .mbgnw>summary{border-color:rgba(255,255,255,.3)}.fsov .mbgnw[open]>summary{background:rgba(255,255,255,.16)}
 .fsov .mbgsmall{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}.fsov .mbgsmall.go{background:#4f46e5}
+}
 .mbgtools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 #mbgprint{display:none}
 @media print{body>*:not(#mbgprint){display:none!important}#mbgprint{display:block!important;color:#000;background:#fff;font:11pt/1.45 system-ui,sans-serif}
@@ -2967,7 +3167,7 @@ body.mbghide #mbgmore{display:none!important}
   if(!card || !next || !stx) return;
   var REDUCE = false; try{ REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
   var circ = spec.circuit && typeof spec.circuit === 'object' ? spec.circuit : {};
-  var BD = String(spec.board || circ.board || ''), PI = !BD || /^pi-|^pi$/.test(BD), PICO = /^pico/.test(BD), XIAO = /xiao/.test(BD);
+  var BD = String(spec.board || circ.board || ''), PI = !BD || /^pi-|^pi$/.test(BD), PICO = /^pico/.test(BD), XIAO = /xiao/.test(BD), S2M = BD === 'lolin-s2-mini';
   var STEPS = (spec.steps || []).length + '-' + String(spec.title || '').length;
   var KEY = 'mbg:' + String(spec.title || 'build').slice(0, 80) + ':' + STEPS + ':gate';
   function rd(){ try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ return {}; } }
@@ -3035,7 +3235,7 @@ body.mbghide #mbgmore{display:none!important}
 
   // ---- "Not working?" on every step: the usual causes for this kind of step, then Ask Claude with the step filled in ----
   var nw = null;
-  function light(){ return PICO ? 'The Pico has no power light: check the computer sees it, or that the build reacts a few seconds after power.' : XIAO ? 'The XIAO has no power light: check the computer sees it when plugged in.' : PI ? 'The Pi’s small green light should flicker for the first 30 seconds or so while it starts.' : 'The board’s power light should be on.'; }
+  function light(){ return PICO ? 'The Pico has no power light: check the computer sees it, or that the build reacts a few seconds after power.' : XIAO ? 'The XIAO has no power light: check the computer sees it when plugged in.' : S2M ? 'The S2 Mini has no power light: check the computer sees it when plugged in (the first time, hold 0 and press RST).' : PI ? 'The Pi’s small green light should flicker for the first 30 seconds or so while it starts.' : 'The board’s power light should be on.'; }
   function causes(){
     var t = title() + ' ' + (stx.textContent || ''), bat = all(/batter|18650|lipo|\baa\b/i).length, own = all(/\b(adapter|supply|batter|ubec|buck)\b/i).length > 1;
     if(isPower() || done() || /\b(test|try|first drive|first run|check it works)\b/i.test(t)) return [
@@ -3063,7 +3263,7 @@ body.mbghide #mbgmore{display:none!important}
     return [
       'Compare with the 3D view: turn it with your finger or mouse to see the part from the same side as yours.',
       'A part does not fit: check it is the one in the parts list, and turned the same way as in the 3D view.',
-      'A screw or hole is missing: small parts can be held with double-sided foam tape or hot glue instead.'];
+      'A screw or hole is missing: drill a hole the size of the screw. A small flat board with no holes can be held with strong double-sided mounting tape. Anything that moves or carries weight always gets screws.'];
   }
   function askOff(q){ var ui = document.getElementById('askui'), off = document.getElementById('askoff'); if(!(ui && ui.hidden && off)) return false;
     var old = off.querySelector('.mbgq'); if(old) old.remove();

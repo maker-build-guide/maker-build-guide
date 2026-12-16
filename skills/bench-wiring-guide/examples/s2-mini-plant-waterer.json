@@ -1,0 +1,432 @@
+{
+ "title": "Wi-Fi plant waterer: wiring guide",
+ "goal": "Water my plant when the soil is dry, show the soil reading on a small screen, and show whether it is on Wi-Fi",
+ "board": "lolin-s2-mini",
+ "wifi": true,
+ "power_label": "5V USB supply or power bank (S2 Mini)",
+ "parts": [
+  {
+   "name": "LOLIN S2 Mini (ESP32-S2) with header pins",
+   "why": "The brain: reads the sensor, runs the pump, joins your Wi-Fi.",
+   "check": "32 pins in four columns of 8, USB-C at one end, the ESP32-S2 chip bare on the board (no metal can), \"S2 mini\" printed on it. Most come with the four 8-pin headers loose, to solder on yourself.",
+   "buy": "LOLIN S2 Mini ESP32-S2"
+  },
+  {
+   "name": "Capacitive soil moisture sensor v1.2",
+   "why": "Measures how wet the soil is, without bare metal that corrodes."
+  },
+  {
+   "name": "SSD1306 OLED display, 128 x 64, I2C (4 pins)",
+   "why": "Shows the soil reading and the Wi-Fi status."
+  },
+  {
+   "name": "MOSFET switch module (D4184 or IRLZ44N type, 3.3V logic)",
+   "why": "Lets the S2 Mini switch the pump's bigger current."
+  },
+  {
+   "name": "Small 5V submersible water pump with tubing",
+   "why": "Moves water from a jar to the plant."
+  },
+  {
+   "name": "5V 2A USB adapter with a USB-to-screw-terminal lead",
+   "why": "Powers the pump on its own, so it never pulls power from the S2 Mini."
+  },
+  {
+   "name": "Full-size breadboard (830 holes)",
+   "why": "Test everything before it goes into a case."
+  },
+  {
+   "name": "5V USB supply or power bank, and a USB-C data cable",
+   "why": "Powers the S2 Mini and uploads the sketch."
+  }
+ ],
+ "place": [
+  {
+   "id": "soil",
+   "type": "module",
+   "col": 32,
+   "label": "Soil sensor",
+   "pins": [
+    "GND",
+    "VCC",
+    "AOUT"
+   ],
+   "roles": {
+    "GND": "gnd",
+    "VCC": "power",
+    "AOUT": "analog"
+   },
+   "max_v": {
+    "VCC": 5.5
+   },
+   "color": "black",
+   "ma": 5
+  },
+  {
+   "id": "oled",
+   "type": "module",
+   "col": 45,
+   "label": "OLED screen",
+   "pins": [
+    "GND",
+    "VCC",
+    "SCL",
+    "SDA"
+   ],
+   "roles": {
+    "GND": "gnd",
+    "VCC": "power",
+    "SCL": "signal",
+    "SDA": "signal"
+   },
+   "color": "blue",
+   "ma": 20
+  },
+  {
+   "id": "fet",
+   "type": "device",
+   "label": "MOSFET module",
+   "pins": [
+    "TRIG",
+    "GND",
+    "VIN+",
+    "VIN-",
+    "OUT+",
+    "OUT-"
+   ],
+   "roles": {
+    "TRIG": "signal",
+    "GND": "gnd",
+    "VIN+": "power",
+    "VIN-": "gnd",
+    "OUT+": "load",
+    "OUT-": "load"
+   },
+   "joined": [
+    [
+     "GND",
+     "VIN-"
+    ]
+   ],
+   "max_v": {
+    "VIN+": 24
+   },
+   "size": [
+    34,
+    12,
+    17
+   ],
+   "color": "blue",
+   "ma": 0
+  },
+  {
+   "id": "psu",
+   "type": "device",
+   "label": "Pump supply (5V USB)",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "source:5",
+    "-": "gnd"
+   },
+   "size": [
+    40,
+    14,
+    24
+   ],
+   "max_a": 2
+  },
+  {
+   "id": "pump",
+   "type": "device",
+   "label": "Water pump",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "roles": {
+    "+": "load",
+    "-": "load"
+   },
+   "shape": "pump",
+   "from": "psu",
+   "ma": 300,
+   "size": [
+    45,
+    24,
+    24
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Soil reading",
+   "color": "yellow",
+   "text": "S2 Mini IO1 (the pin marked 1) to the soil sensor's AOUT pin. IO1 reads analogue and keeps working while Wi-Fi is on.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO1"
+     },
+     "to": {
+      "part": "soil",
+      "pin": "AOUT"
+     }
+    }
+   ]
+  },
+  {
+   "title": "3.3V to the top rail",
+   "color": "orange",
+   "text": "S2 Mini 3V3 (the outer left pin nearest the USB-C end) to the top 3.3V rail. It feeds the sensor and the screen.",
+   "wires": [
+    {
+     "from": {
+      "board": "3V3"
+     },
+     "to": {
+      "rail": "3.3V"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Ground to the bottom rail",
+   "color": "black",
+   "text": "S2 Mini GND (the inner right column, second pin from the USB-C end) to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "board": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor power",
+   "color": "orange",
+   "text": "Top 3.3V rail to the soil sensor's VCC. Powered from 3.3V its reading stays within what the S2 Mini can measure.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "soil",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sensor ground",
+   "color": "black",
+   "text": "Soil sensor GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "soil",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Screen power",
+   "color": "orange",
+   "text": "Top 3.3V rail to the screen's VCC.",
+   "wires": [
+    {
+     "from": {
+      "rail": "3.3V"
+     },
+     "to": {
+      "part": "oled",
+      "pin": "VCC"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Screen ground",
+   "color": "black",
+   "text": "Screen GND to the bottom ground rail.",
+   "wires": [
+    {
+     "from": {
+      "part": "oled",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Screen clock",
+   "color": "yellow",
+   "text": "S2 Mini IO35 (marked 35) to the screen's SCL pin.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO35"
+     },
+     "to": {
+      "part": "oled",
+      "pin": "SCL"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Screen data",
+   "color": "blue",
+   "text": "S2 Mini IO33 (marked 33) to the screen's SDA pin.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO33"
+     },
+     "to": {
+      "part": "oled",
+      "pin": "SDA"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump switch signal",
+   "color": "green",
+   "text": "S2 Mini IO5 (marked 5) to the MOSFET module's TRIG (or PWM) terminal.",
+   "wires": [
+    {
+     "from": {
+      "board": "IO5"
+     },
+     "to": {
+      "part": "fet",
+      "pin": "TRIG"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump switch ground",
+   "color": "black",
+   "text": "MOSFET module GND to the bottom ground rail. This joins the pump supply's ground to the S2 Mini's.",
+   "wires": [
+    {
+     "from": {
+      "part": "fet",
+      "pin": "GND"
+     },
+     "to": {
+      "rail": "GND",
+      "side": "bottom"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump",
+   "color": "red",
+   "text": "MOSFET module OUT+ to the pump's red wire, OUT- to its black wire.",
+   "wires": [
+    {
+     "from": {
+      "part": "fet",
+      "pin": "OUT+"
+     },
+     "to": {
+      "part": "pump",
+      "pin": "+"
+     }
+    },
+    {
+     "from": {
+      "part": "fet",
+      "pin": "OUT-"
+     },
+     "to": {
+      "part": "pump",
+      "pin": "-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump supply ground",
+   "color": "black",
+   "text": "Pump supply black (-) wire to the MOSFET module's VIN- terminal.",
+   "wires": [
+    {
+     "from": {
+      "part": "psu",
+      "pin": "-"
+     },
+     "to": {
+      "part": "fet",
+      "pin": "VIN-"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pump supply (last)",
+   "color": "red",
+   "text": "With the pump supply unplugged, its red (+) wire to the MOSFET module's VIN+ terminal. Never connect it to the S2 Mini or the rails.",
+   "wires": [
+    {
+     "from": {
+      "part": "psu",
+      "pin": "+"
+     },
+     "to": {
+      "part": "fet",
+      "pin": "VIN+"
+     }
+    }
+   ]
+  }
+ ],
+ "extra_checks": [
+  {
+   "status": "watch",
+   "text": "Never run the pump dry: keep its inlet under water in the jar before you plug in the pump supply."
+  },
+  {
+   "status": "watch",
+   "text": "Keep the electronics above and away from the water jar and the plant pot. Push the soil sensor in only up to its line."
+  }
+ ],
+ "code_intro": "Reads the soil every 5 seconds. When it is dry it runs the pump for 3 seconds, then waits a minute for the water to soak in. The screen shows the reading and the Wi-Fi status.",
+ "install": [
+  "Boards Manager (Tools > Board > Boards Manager): search esp32 and install \"esp32 by Espressif Systems\" (not \"Arduino ESP32 Boards\").",
+  "Library Manager: install \"Adafruit SSD1306\" (say yes to \"Adafruit GFX Library\" too).",
+  "Tools > Board: \"LOLIN S2 Mini\". Tools > Port: the port that appears when you plug the S2 Mini in. The first time: hold the 0 button, press and let go of RST, let go of 0, then pick the new port."
+ ],
+ "code": "// Plant waterer: reads the soil, waters when it is dry, shows it on the screen.\n#include <WiFi.h>\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nconst char* WIFI_NAME = \"your-wifi-name\";\nconst char* WIFI_PASSWORD = \"your-wifi-password\";\n\nconst int SOIL_PIN = 1;       // IO1: soil sensor AOUT (works with Wi-Fi on)\nconst int PUMP_PIN = 5;       // IO5: MOSFET module TRIG\nconst int DRY = 2600;         // reading above this means dry soil: adjust after testing\nconst unsigned long WATER_MS = 3000;\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid show(const char* line1, int soil) {\n  screen.clearDisplay();\n  screen.setTextSize(1);\n  screen.setTextColor(SSD1306_WHITE);\n  screen.setCursor(0, 0);\n  screen.println(WiFi.status() == WL_CONNECTED ? \"Wi-Fi: connected\" : \"Wi-Fi: not connected\");\n  screen.print(\"Soil: \");\n  screen.println(soil);\n  screen.println(line1);\n  screen.display();\n}\n\nvoid setup() {\n  pinMode(PUMP_PIN, OUTPUT);\n  digitalWrite(PUMP_PIN, LOW);           // pump off\n  analogReadResolution(12);              // the ESP32-S2 reads 0 to 8191 by default: this makes it 0 to 4095 like the other ESP32 boards\n  Wire.begin(33, 35);                    // SDA IO33, SCL IO35\n  screen.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);\n}\n\nvoid loop() {\n  int soil = analogRead(SOIL_PIN);\n  if (soil > DRY) {\n    show(\"Dry: watering\", soil);\n    digitalWrite(PUMP_PIN, HIGH);\n    delay(WATER_MS);\n    digitalWrite(PUMP_PIN, LOW);\n    delay(60000);                        // let the water soak in before checking again\n  } else {\n    show(\"Moist: no water needed\", soil);\n    delay(5000);\n  }\n}\n",
+ "code_note": "Put your Wi-Fi name and password in the sketch before uploading. No port, or the upload fails? Hold the S2 Mini's 0 button, press and let go of RST, let go of 0, pick the new port and upload again, then press RST. Dry soil reads higher numbers: note the reading in dry and in wet soil and set DRY between them.",
+ "libraries": [
+  "Adafruit SSD1306",
+  "Adafruit GFX Library"
+ ],
+ "tune": [
+  "Hold the soil sensor in the air and note the Soil number on the screen. Then put its tip in a glass of water and note that number. Open the code, set DRY to a number halfway between the two, and click Upload again."
+ ],
+ "works_when": "The screen shows the soil reading. Push the sensor into dry soil: within 5 seconds the pump runs for 3 seconds. In wet soil it stays off.",
+ "upload_power": "unplug the pump’s 5V USB adapter",
+ "run_power": "Unplug the S2 Mini’s USB-C cable from the computer and plug it into its 5V USB supply. Push the soil sensor into the soil, then plug in the pump’s 5V USB adapter."
+}

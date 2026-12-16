@@ -93,8 +93,8 @@
    "shape": "battery",
    "size": [
     70,
-    20,
-    36
+    36,
+    20
    ],
    "max_a": 10
   },
@@ -604,6 +604,6 @@
   "pip install adafruit-circuitpython-servokit"
  ],
  "code_file": "walk.py",
- "code": "from adafruit_servokit import ServoKit\nimport math, time\n\nkit = ServoKit(channels=16)\n# channel numbers: hip, knee for front-left, front-right, back-left, back-right\nLEGS = {'fl': (0, 1), 'fr': (2, 3), 'bl': (4, 5), 'br': (6, 7)}\nPHASE = {'fl': 0, 'br': 0, 'fr': math.pi, 'bl': math.pi}   # trot: diagonal legs together\n\n# the right-side servos are mounted mirror-image, so the same move needs the opposite angle there\nSIDE = {'fl': 1, 'bl': 1, 'fr': -1, 'br': -1}\n\ndef pose(t, stride=20, lift=40, turn=0):\n    for leg, (hip, knee) in LEGS.items():\n        p = t + PHASE[leg]\n        extra = turn if leg in ('fr', 'br') else -turn\n        kit.servo[hip].angle = 90 + SIDE[leg] * (stride + extra) * math.sin(p)\n        kit.servo[knee].angle = 90 - SIDE[leg] * lift * max(0, math.sin(p + math.pi / 2))\n\ndef walk(seconds, turn=0):\n    t0 = time.time()\n    while time.time() - t0 < seconds:\n        pose((time.time() - t0) * 2 * math.pi * 1.6, turn=turn)\n        time.sleep(0.02)\n\nfor ch in range(8):\n    kit.servo[ch].angle = 90\ntime.sleep(1)\nwalk(4)\nwalk(2.6, turn=8)\nfor ch in range(8):\n    kit.servo[ch].angle = 90\n",
+ "code": "from adafruit_servokit import ServoKit\nimport math, time\n\nkit = ServoKit(channels=16)\n\nSETUP = True   # True: every servo goes to 90 and holds, for building and lining up (Mechanics tab). Set to False when the robot is built.\n\n# name: [channel, DIR, TRIM, lowest, highest]\n# DIR is 1 or -1: it makes a positive number mean \"foot forward\" for a hip and \"foot lifted\" for a knee on every leg.\n#   If a joint moves the wrong way on your robot, flip its DIR.\n# TRIM is a few degrees, to line up the joint's middle position.\nJOINTS = {\n    'hip_fl':  [0, -1, 0, -35, 35], 'knee_fl': [1, -1, 0, -40, 40],\n    'hip_fr':  [2,  1, 0, -35, 35], 'knee_fr': [3,  1, 0, -40, 40],\n    'hip_bl':  [4, -1, 0, -35, 35], 'knee_bl': [5,  1, 0, -40, 40],\n    'hip_br':  [6,  1, 0, -35, 35], 'knee_br': [7, -1, 0, -40, 40],\n}\nPHASE = {'fl': 0, 'br': 0, 'fr': math.pi, 'bl': math.pi}   # trot: diagonal legs together\n\ndef move(name, degrees):\n    ch, direction, trim, lo, hi = JOINTS[name]\n    kit.servo[ch].angle = 90 + direction * max(lo, min(hi, degrees)) + trim\n\ndef middle():\n    for name in JOINTS:\n        move(name, 0)\n\ndef pose(t, stride=15, lift=20, turn=0):\n    for leg in PHASE:\n        p = t + PHASE[leg]\n        extra = turn if leg in ('fr', 'br') else -turn\n        move('hip_' + leg, (stride + extra) * math.sin(p))\n        move('knee_' + leg, lift * max(0, math.sin(p + math.pi / 2)))\n\ndef walk(seconds, turn=0):\n    t0 = time.time()\n    while time.time() - t0 < seconds:\n        pose((time.time() - t0) * 2 * math.pi * 1.6, turn=turn)\n        time.sleep(0.02)\n\nmiddle()\nif SETUP:\n    print(\"SETUP: every servo is at 90. Build the moving parts, line them up with TRIM, then set SETUP = False.\")\n    while True:\n        time.sleep(1)\ntime.sleep(1)\nwalk(4)\nwalk(2.6, turn=6)\nmiddle()\n",
  "code_note": "If a leg steps backward while the others step forward, or its knee pushes down instead of lifting, check that its servos are mounted as the 3D view shows, shafts pointing out from the body. SIDE sets which way each leg's servos turn: change that leg's 1 or -1 if it was mounted the other way round."
 }

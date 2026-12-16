@@ -1,0 +1,1 @@
+{"title": "Gripper claw: mechanics", "kind": "gripper", "servo": "mg90s", "finger_mm": 55, "bed_mm": 180, "clearance_mm": 0.3, "material": "PETG"}

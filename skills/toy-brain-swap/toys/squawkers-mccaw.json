@@ -1,0 +1,130 @@
+{
+ "title": "Open the toy: Squawkers McCaw parrot",
+ "toy": "FurReal Friends Squawkers McCaw animatronic parrot (Hasbro, 2007)",
+ "known": true,
+ "lead": "Take the feathers and shell off far enough to reach the parrot's circuit board, then find and label its two motors, speaker and battery wires. About 1 to 2 hours: this toy has many screws.",
+ "versions": "This profile is for the large Squawkers McCaw sold from 2007. Published teardowns agree it has two motors: one in the head (beak one way, eyelids the other way) and one at the hips (body tilt, wings and head turn through a set of cams). Wire colours below are the ones those teardowns report; confirm each pair with the battery test before you rely on it.",
+ "safety": [
+  "Take every battery out of the toy before you undo a single screw, and keep them out until the Wiring tab says to put them back.",
+  "Only open toys that run on batteries. A toy that plugs into the wall (mains power) is never opened with this guide.",
+  "Wait a minute after removing the batteries before touching the circuit board.",
+  "You are changing a toy for good. It will no longer do its original tricks, and the maker's warranty ends.",
+  "Keep the small screws and any springs in a cup: they are choking hazards and easy to lose. Not a job for small children."
+ ],
+ "tools": [
+  "Small cross-head (Phillips) screwdrivers, sizes 0 and 1",
+  "Masking tape and a pen, for labels",
+  "One loose AA battery (1.5V) with two jumper wires, to test what each motor does",
+  "Wire cutters or small scissors",
+  "Lever wire connectors, 2-way (Wago 221 style): one per wire you keep",
+  "Your phone, to photograph every stage before you change it",
+  "A multimeter, if you have one (useful, not required)",
+  "A seam ripper or small scissors, if the feathered skin is stitched on"
+ ],
+ "steps": [
+  {
+   "title": "Photograph the parrot and take the batteries out",
+   "text": "Photograph the parrot from the front, back and underneath. Open the battery door and take out every battery. Count the cells and write the number down: it tells you the motor voltage (cells x 1.5V).",
+   "check": "The battery box is empty and you have written down how many cells it held."
+  },
+  {
+   "title": "Take off the skin as far as the back",
+   "text": "The feathered skin is a fabric cover over a hard plastic body. Peel it back from the tail end. Where it is held by plastic tabs, unhook them; where it is stitched, cut the stitches, not the fabric. You only need the back and one side clear.",
+   "check": "You can see the plastic shell of the body and its screws."
+  },
+  {
+   "title": "Open the shell and photograph the inside",
+   "text": "Undo the shell screws and lift the back half away slowly: wires cross between the halves. Take sharp photos of the circuit board and of every plug and wire on it before you touch anything.",
+   "check": "You can see the main circuit board, the wires going up to the head and down to the hips, and your photos are sharp."
+  },
+  {
+   "title": "Find and label the battery and speaker wires",
+   "text": "Follow the two wires from the battery box to the board. Label the one from the + end BATT+ and the other BATT-. Follow the two wires from the speaker and label both SPEAKER.",
+   "check": "BATT+, BATT- and both SPEAKER wires carry labels."
+  },
+  {
+   "title": "Find the head motor pair",
+   "text": "Look for the pair of slightly thicker wires that runs up the neck to the motor in the head (published teardowns report blue and purple). Unplug it from the board, or cut it close to the board, and strip 8 mm from each end. Hold the two bare ends of the pair you think is the head motor on the two ends of the loose AA battery for one second. One way round the beak should open, and a spring closes it when you let go. The other way round the eyelids should move. Then swap the ends on the battery and try once more. One and a half volts is gentle: the part moves slowly and nothing can be harmed. Never use the toy's full battery box for this test.",
+   "check": "You saw the beak open one way and the eyelids move the other way. The pair is labelled BEAK."
+  },
+  {
+   "title": "Find the body motor pair",
+   "text": "Look for the pair that runs down to the motor at the hips (published teardowns report white and grey). Free it and strip the ends as before. Hold the two bare ends of the pair you think is the body motor on the two ends of the loose AA battery for one second. The body should lean, the wings lift or the head turn: the motor works through cams, so different things happen as it keeps turning, and the other way round gives different moves. Then swap the ends on the battery and try once more. One and a half volts is gentle: the part moves slowly and nothing can be harmed. Never use the toy's full battery box for this test.",
+   "check": "You saw the body, wings or head move. The pair is labelled BODY."
+  },
+  {
+   "title": "Leave the sensor wires alone",
+   "text": "The thin wires to the eyelid switches, the tongue switch and the light sensor stay on the old board. This first build does not use them: the beak is opened for a short time and closed by its spring, so no switch is needed.",
+   "check": "Only BEAK, BODY, SPEAKER, BATT+ and BATT- are free; every other wire is still on the old board."
+  },
+  {
+   "title": "Free the battery and speaker wires, and take the old board out",
+   "text": "Cut or unplug BATT+, BATT- and the two SPEAKER wires and strip 8 mm from each. Unscrew the old board and put it in a bag with its screws and sensor wires, in case you want the toy back as it was.",
+   "check": "Coming from the parrot: BEAK (2 wires), BODY (2), SPEAKER (2), BATT+ and BATT-, all labelled."
+  },
+  {
+   "title": "Put a lever connector on every wire",
+   "text": "Lift the lever, push one bare wire fully in, snap the lever down and tug the wire. One connector per wire, eight in all.",
+   "check": "Eight connectors, none touching another wire's bare metal."
+  },
+  {
+   "title": "Leave the shell open for now",
+   "text": "Rest the parrot on its side with the labelled wires reaching the table. The shell and skin go back on once everything works.",
+   "check": "All labelled wires reach the table, batteries still out."
+  }
+ ],
+ "labels": [
+  {
+   "tag": "BEAK",
+   "what": "The two wires of the head motor: beak one way round, eyelids the other.",
+   "how": "On the loose AA battery the beak opens one way round and the eyelids move the other way."
+  },
+  {
+   "tag": "BODY",
+   "what": "The two wires of the hip motor: body tilt, wings and head turn, through cams.",
+   "how": "On the loose AA battery the body, wings or head move."
+  },
+  {
+   "tag": "SPEAKER",
+   "what": "The two wires of the parrot's own speaker.",
+   "how": "They are soldered to the speaker. Either way round works."
+  },
+  {
+   "tag": "BATT+",
+   "what": "Plus of the parrot's battery box. Feeds the motor driver only.",
+   "how": "It comes from the box's + end. Its voltage is the number of cells times 1.5V."
+  },
+  {
+   "tag": "BATT-",
+   "what": "Minus of the battery box. Joins the breadboard's ground rail.",
+   "how": "It comes from the box's - end."
+  }
+ ],
+ "next": "Go on to the wiring: its steps use the same label words (BEAK, BODY, SPEAKER, BATT+ and BATT-).",
+ "sources": [
+  {
+   "title": "SquawkersMcGraw",
+   "by": "Playful Technology on GitHub",
+   "url": "https://github.com/playfultechnology/SquawkersMcGraw",
+   "gave": "two motors, which wires go to each, and the eyelid and tongue switches"
+  },
+  {
+   "title": "Animatronic Parrot thread",
+   "by": "an Arduino Forum member",
+   "url": "https://forum.arduino.cc/t/animatronic-parrot-mostly-audio-questions-turned-out-to-be-a-lot-of-other-stuff-too/1190403",
+   "gave": "two 6V motors; head motor opens the beak against a spring; body motor works cams in both directions"
+  },
+  {
+   "title": "Using the Raspberry Pi in the Tiki Room",
+   "by": "a Raspberry Pi Forums member",
+   "url": "https://forums.raspberrypi.com/viewtopic.php?t=61828",
+   "gave": "reversing the head motor blinks the eyes"
+  },
+  {
+   "title": "Hasbro Squawkers parrot hack",
+   "by": "Haunt Forum members",
+   "url": "https://www.hauntforum.com/threads/hasbro-squawkers-parrot-hack.22628/",
+   "gave": "where the beak and body motor wires run"
+  }
+ ]
+}

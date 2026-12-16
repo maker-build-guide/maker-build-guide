@@ -4,10 +4,10 @@
  "goal": "A feeder that calls my cat in my voice and drops a portion of food at meal times.",
  "body_note": "The feeder is an original illustration of a generic hopper feeder, not a copy of any product.",
  "story": [
-  "At meal time it plays your call through its speaker.",
-  "It beeps, then the agitator turns and the gate slides open.",
+  "At meal time its light comes on and it plays your call through its speaker.",
+  "The agitator turns and the gate swings open for 2 seconds.",
   "A portion of food drops into the bowl.",
-  "The gate closes. Lift the lid to refill."
+  "The gate closes and the light goes off. Lift the lid to refill."
  ],
  "model": {
   "stand": "table",
@@ -94,29 +94,34 @@
     ],
     "pos": [
      0,
-     0,
+     11,
      26
     ],
     "color": "#e0b416",
     "finish": "smooth",
-    "parent": "chute"
+    "parent": "chute",
+    "offset": [
+     0,
+     -11,
+     0
+    ]
    },
    {
     "id": "paddle",
     "shape": "box",
     "size": [
-     34,
-     4,
-     4
+     100,
+     6,
+     10
     ],
     "pos": [
      0,
-     12,
+     -58,
      0
     ],
     "color": "#d8362e",
     "finish": "smooth",
-    "parent": "chute"
+    "parent": "hopper"
    },
    {
     "id": "bowl",
@@ -145,12 +150,63 @@
     ],
     "pos": [
      0,
-     2,
+     -6,
      0
     ],
     "color": "#9c6b3c",
     "finish": "plush",
     "parent": "bowl"
+   },
+   {
+    "id": "button",
+    "shape": "cylinder",
+    "size": [
+     16,
+     6,
+     16
+    ],
+    "pos": [
+     55,
+     38,
+     70
+    ],
+    "color": "#d8362e",
+    "finish": "shiny",
+    "parent": "body"
+   },
+   {
+    "id": "led",
+    "shape": "cylinder",
+    "size": [
+     6,
+     4,
+     6
+    ],
+    "pos": [
+     30,
+     37,
+     70
+    ],
+    "color": "#2b6e3a",
+    "finish": "shiny",
+    "parent": "body"
+   },
+   {
+    "id": "speaker",
+    "shape": "cylinder",
+    "size": [
+     34,
+     3,
+     34
+    ],
+    "pos": [
+     -50,
+     36.5,
+     60
+    ],
+    "color": "#26282c",
+    "finish": "rubber",
+    "parent": "body"
    }
   ],
   "joints": [
@@ -163,7 +219,7 @@
    {
     "id": "gate",
     "part": "gate",
-    "type": "slide",
+    "type": "hinge",
     "axis": "x"
    },
    {
@@ -182,50 +238,53 @@
  },
  "actions": [
   {
+   "at": 0.3,
+   "do": "light",
+   "part": "led",
+   "color": "#46ff6a",
+   "dur": 5.0,
+   "caption": "Meal time: its light comes on."
+  },
+  {
    "at": 0.4,
    "do": "say",
    "text": "Dinner time, kitty!",
    "caption": "It calls your cat (your own recording in the real build)."
   },
   {
-   "at": 2.0,
-   "do": "sound",
-   "call": "beep",
-   "times": 2
-  },
-  {
-   "at": 2.6,
+   "at": 2.4,
    "do": "spin",
    "joint": "agitator",
-   "speed": 1.5,
-   "dur": 2.6,
-   "caption": "The agitator turns and the gate opens."
+   "speed": 1.0,
+   "dur": 2.0,
+   "caption": "The agitator turns and the gate opens for 2 seconds."
+  },
+  {
+   "at": 2.4,
+   "do": "move",
+   "joint": "gate",
+   "to": -80,
+   "dur": 0.3
   },
   {
    "at": 2.7,
    "do": "slide",
-   "joint": "gate",
-   "to": 34,
-   "dur": 0.5
-  },
-  {
-   "at": 3.1,
-   "do": "slide",
    "joint": "food",
-   "to": 11,
-   "dur": 2.0,
+   "to": 18,
+   "dur": 1.6,
+   "quiet": true,
    "caption": "Food drops into the bowl."
   },
   {
-   "at": 5.4,
-   "do": "slide",
+   "at": 4.4,
+   "do": "move",
    "joint": "gate",
    "to": 0,
-   "dur": 0.5,
-   "caption": "The gate closes."
+   "dur": 0.3,
+   "caption": "The gate closes and the light goes off."
   },
   {
-   "at": 6.4,
+   "at": 6.0,
    "do": "move",
    "joint": "lid",
    "to": -70,
@@ -234,7 +293,7 @@
    "quiet": true
   },
   {
-   "at": 7.8,
+   "at": 7.4,
    "do": "move",
    "joint": "lid",
    "to": 0,

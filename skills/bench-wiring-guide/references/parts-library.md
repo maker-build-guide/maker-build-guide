@@ -67,6 +67,33 @@ Pins as written in wires and in the sketch, USB end first. Far row: `5V` `GND` `
 
 Programmed from the Arduino IDE with "esp32 by Espressif Systems", board "XIAO_ESP32C3". Use the D names in the sketch (`const int PUMP_PIN = D10;`). 3.3V pins only. It has Wi-Fi and Bluetooth Low Energy but no classic Bluetooth (the checker refuses `BluetoothSerial`). Power it by USB-C. Other XIAO boards (ESP32S3, ESP32C6, RP2040) are not drawn: their pins differ. Example: `examples/xiao-plant-waterer.json`.
 
+## Nano I/O shield rules (`"board": "nano-shield"`)
+
+An Arduino Nano plugged into a Nano I/O shield (the common XD-212 style, about 57 x 53 mm). Every pin D2 to D13 and A0 to A7 comes out as its own 3-pin row printed G V S: S is the pin itself, V the shield's 5V track and G its ground; a 4-pin power header (5V, GND, 3V3, VIN) sits at one end. Nothing goes on a breadboard: when no part needs one, the page draws none.
+
+- Endpoints: `{"board": "D8"}` (or `"S8"`) is row 8's S pin, `"V8"` and `"G8"` its V and G pins, `"VA0"`/`"GA0"` an analogue row's; a plain `"5V"` or `"GND"` takes the power header first, then a row whose S pin nothing uses. All V pins are one 5V line and all G pins one ground.
+- Servos: their 3-wire plug goes straight onto a row (dark wire on G), with no jumper. Write one step per servo with its three wires. Up to 3 can be `servo` parts; with more, give each as a `device` with `"shape": "servo"`, pins `signal`, `5V`, `GND` (roles signal, power, gnd), `"ma": 350` and `"from"` the battery.
+- Sensors, buzzers and battery leads with header pins take female-to-female jumpers (the checker counts them). A battery lead ending in header pins: put "header" in its label.
+- Power: 4 rechargeable NiMH AA cells (`"source:4.8"`) may feed a V pin, so the servos run from the cells; set `"power_label"` to the battery so the page does not also draw USB power, and say to unplug it before USB is plugged in. 4 alkaline cells (6V and more when new) must go to VIN or the DC jack, never a V pin.
+- The code is an ordinary Nano sketch: board "Arduino Nano" in the Arduino IDE, the D and A numbers as usual.
+- The on-board (deck) guide cannot draw the shield yet. For a published robot whose 3D model holds the shield, the Mechanics tab draws the wires inside the robot.
+
+## LOLIN S2 Mini pin rules (`"board": "lolin-s2-mini"`)
+
+Wemos/LOLIN's ESP32-S2 board (34.3 x 25.4 mm, USB-C, the D1 mini shape). It has four columns of 8 pins; the inner and outer column on each side are only 2.54 mm apart, so it can never go into a breadboard. The guide stands it beside the breadboard with its header pins pointing up, and every wire to it is a female-to-male jumper (the checker counts them). Pins are printed as plain numbers; write them as `IO<n>`.
+
+Pins, antenna end first, component side up and USB-C at the bottom. Left outer: `EN` `IO3` `IO5` `IO7` `IO9` `IO11` `IO12` `3V3`. Left inner: `IO1` `IO2` `IO4` `IO6` `IO8` `IO10` `IO13` `IO14`. Right inner: `IO40` `IO38` `IO36` `IO34` `IO21` `IO17` `GND` `IO15`. Right outer: `IO39` `IO37` `IO35` `IO33` `IO18` `IO16` `GND` `VBUS`.
+
+| Use | Pins |
+|---|---|
+| Digital input or output, PWM, servo signal | any `IO` pin; `IO15` also drives the blue LED (fine for an output) |
+| Analogue input | `IO1` to `IO10` (ADC1, work with Wi-Fi on); `IO11` to `IO20` are ADC2 and stop reading while Wi-Fi is on |
+| I2C | `IO33` (SDA) and `IO35` (SCL), with `Wire.begin(33, 35)` (the board's defaults) |
+| 3.3V for parts | `3V3` (ME6211 regulator, about 500 mA shared with the board) |
+| 5V | `VBUS` (the USB-C 5V). A 5V supply can feed it, but switch it off before plugging into a computer |
+
+Programmed from the Arduino IDE with "esp32 by Espressif Systems", board "LOLIN S2 Mini". The first upload on a new board: hold 0, press and let go of RST, let go of 0, pick the new port, upload, then press RST. Wi-Fi only: no Bluetooth (the checker refuses Bluetooth code). Many servos (the Sesame robot's 8): feed the 5V rail from a 5V 3A buck converter (or a 5V 3A USB-C supply lead), give each servo `"from"` that supply, and wire the rail to `VBUS` so the board runs from it too. Never run two or more servos from the board's own USB 5V. Examples: `examples/s2-mini-plant-waterer.json`, `examples/s2-mini-obstacle-car.json`.
+
 ## ESP32-S3 DevKitC-1 pin rules (`"board": "esp32-s3"`)
 
 The 44-pin ESP32-S3 DevKitC-1 and its common copies (two rows of 22 pins, USB-C). It plugs into the left end of the breadboard, USB end at column 1; start other parts at column 27 or later. Genuine boards and copies differ in width, so **only the far row is ever wired**: its legs go in row b and every pin there has one free hole (row a) on every board. The checker refuses a wire to the near row. One wire per pin: fan out through a rail.
@@ -266,7 +293,7 @@ Say so and offer the alternative.
 | Potentiometers, light sensors and other analogue parts on the Pi | The Pi has no analogue inputs | An ESP32 or Arduino, which read them directly, or a digital sensor module |
 | MAX98357A amplifier or INMP441 microphone on an Arduino | No I2S and too little memory | A DFPlayer Mini for sound clips; an ESP32 or a Pi to record a voice |
 | Two boards together (a Pi with an Arduino helper) | Not designed in this version | One board that covers the build |
-| ESP32 boards other than the DevKit V1 30-pin, ESP32-S3 DevKitC and XIAO ESP32C3; Arduino Mega, Leonardo, Nano Every, Nano ESP32 | Not drawn yet | The closest supported board |
+| ESP32 boards other than the DevKit V1 30-pin, ESP32-S3 DevKitC, XIAO ESP32C3 and LOLIN S2 Mini; Arduino Mega, Leonardo, Nano Every, Nano ESP32 | Not drawn yet | The closest supported board |
 | Plain 12V LED strips (not addressable) | Need a 12V supply and a high-current switch | A 5V addressable WS2812B strip on its own 5V supply |
 | Mains-powered loads, bare lithium cells, home-made battery packs | Safety | A certified ready-made product, an AA holder, or a ready-made pack with built-in protection |
 | Switching a mains lamp, heater or other appliance ("control my mains lamp") | Mains can kill, and the scripts reject it | A certified smart plug the Pi or ESP32 controls over the network with its local API (no wiring to the Pi), or a USB or battery LED lamp switched through the relay module. Keep the rest of the build (voice, button, sensor) as asked |

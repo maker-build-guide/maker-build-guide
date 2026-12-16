@@ -1,0 +1,135 @@
+{
+ "title": "Open the toy: Furby (1998 original)",
+ "toy": "Furby, the 1998 original by Tiger Electronics (no screen eyes)",
+ "known": true,
+ "lead": "Skin the Furby, open its shell, and find and label its one motor, its two position sensors, its speaker and its battery wires. About 1 to 2 hours. This is the hardest of the four toys: there is very little room inside, and the code has to count the motor's turns.",
+ "versions": "This profile is only for the 1998 original and its look-alikes from those years. Published teardowns agree that one motor, through gears and cams, moves the ears, eyes, mouth and rocking, and that the toy knows where the cams are from a pulse sensor on the motor and a switch that closes once per turn. The 2012 and 2023 Furbys are built differently and are not covered: treat one of those as an unknown toy.",
+ "safety": [
+  "Take every battery out of the toy before you undo a single screw, and keep them out until the Wiring tab says to put them back.",
+  "Only open toys that run on batteries. A toy that plugs into the wall (mains power) is never opened with this guide.",
+  "Wait a minute after removing the batteries before touching the circuit board.",
+  "You are changing a toy for good. It will no longer do its original tricks, and the maker's warranty ends.",
+  "Keep the small screws and any springs in a cup: they are choking hazards and easy to lose. Not a job for small children."
+ ],
+ "tools": [
+  "Small cross-head (Phillips) screwdrivers, sizes 0 and 1",
+  "Masking tape and a pen, for labels",
+  "One loose AA battery (1.5V) with two jumper wires, to test what each motor does",
+  "Wire cutters or small scissors",
+  "Lever wire connectors, 2-way (Wago 221 style): one per wire you keep",
+  "Your phone, to photograph every stage before you change it",
+  "A multimeter, if you have one (useful, not required)",
+  "A cable tie cutter or small scissors, for the tie that holds the fur at the base"
+ ],
+ "steps": [
+  {
+   "title": "Photograph the Furby and take the batteries out",
+   "text": "Photograph it from the front, back and underneath. Open the battery door underneath and take out all the batteries. Count the cells and write the number down (cells x 1.5V is the motor voltage).",
+   "check": "The battery box is empty and you have written down the number of cells."
+  },
+  {
+   "title": "Take the fur off",
+   "text": "The fur is held around the base, usually by a cable tie or a stitched cord, and around the face by a few stitches or dabs of adhesive. Cut the tie or cord, cut the stitches (not the fur), and roll the fur up over the head like a sock. Keep the fur safe: it goes back on at the end.",
+   "check": "The plastic body is bare and you can see its screws."
+  },
+  {
+   "title": "Open the shell and photograph everything",
+   "text": "Undo the shell screws and ease the two halves apart slowly. Photograph the circuit board, every wire and every plug from several sides before touching them.",
+   "check": "You can see the motor with its gearbox, the circuit board and the speaker, and your photos are sharp."
+  },
+  {
+   "title": "Find and label the battery and speaker wires",
+   "text": "Follow the wires from the battery box to the board and label them BATT+ (from the + end) and BATT-. Follow the two wires from the speaker and label both SPEAKER.",
+   "check": "BATT+, BATT- and both SPEAKER wires carry labels."
+  },
+  {
+   "title": "Find the motor pair and test it",
+   "text": "Two wires go to the small motor on the gearbox. Unplug them from the board or cut them close to it, and strip 8 mm from each end. Hold the two bare ends of the pair you think is the motor on the two ends of the loose AA battery for one second. The ears, eyes and mouth should start to move in turn as the cams go round. Then swap the ends on the battery and try once more. One and a half volts is gentle: the part moves slowly and nothing can be harmed. Never use the toy's full battery box for this test.",
+   "check": "You saw the face move. The pair is labelled MOTOR."
+  },
+  {
+   "title": "Find the two position sensors",
+   "text": "Beside the motor is a small sensor that sends a pulse as the motor turns: published teardowns report one wire for its 5V supply and one for its signal. On the gearbox is a small spring switch that closes once for each full turn of the cams. Follow both sets of wires to the board and label them PULSE and HOME. Do not cut them yet.",
+   "check": "You have found the pulse sensor's wires and the once-per-turn switch's two wires, and labelled them PULSE and HOME."
+  },
+  {
+   "title": "Check the home switch",
+   "text": "If you have a multimeter, set it to the beep (continuity) setting and hold its probes on the two HOME wires where they meet the board. Turn the motor slowly with the loose AA battery on the MOTOR pair. Without a multimeter, watch the switch itself as the cams turn.",
+   "check": "The switch closes once in every full cycle of the face, and opens again."
+  },
+  {
+   "title": "Free the remaining wires and take the old board out",
+   "text": "Cut or unplug BATT+, BATT-, the SPEAKER pair, the PULSE wires and the HOME pair, stripping 8 mm from each. Leave the other sensors (tummy, back, tilt, light, tongue) on the old board. Bag the old board with its screws.",
+   "check": "Coming from the Furby: MOTOR (2 wires), PULSE (its wires), HOME (2), SPEAKER (2), BATT+ and BATT-, all labelled."
+  },
+  {
+   "title": "Put a lever connector on every wire",
+   "text": "Lift the lever, push one bare wire fully in, snap the lever down and tug. One connector per wire.",
+   "check": "Every labelled wire has its own connector, none touching another's bare metal."
+  },
+  {
+   "title": "Leave the shell open for now",
+   "text": "Stand the open Furby where its wires reach the table. The new board will not fit inside the body: plan for it to sit in a small box under or behind the Furby.",
+   "check": "All labelled wires reach the table, batteries still out."
+  }
+ ],
+ "labels": [
+  {
+   "tag": "MOTOR",
+   "what": "The two wires of the one motor that moves ears, eyes, mouth and rocking.",
+   "how": "On the loose AA battery the face starts to move."
+  },
+  {
+   "tag": "PULSE",
+   "what": "The sensor that sends a pulse as the motor turns, so the code can count how far the cams have gone.",
+   "how": "It sits right beside the motor or its first gear. Its supply wire and signal wire are identified in the wiring step, with a multimeter or from your photo."
+  },
+  {
+   "tag": "HOME",
+   "what": "The switch that closes once per full turn of the cams: the code's starting point.",
+   "how": "A multimeter on its two wires beeps once per face cycle."
+  },
+  {
+   "tag": "SPEAKER",
+   "what": "The two wires of the Furby's own speaker.",
+   "how": "They are soldered to the speaker. Either way round works."
+  },
+  {
+   "tag": "BATT+",
+   "what": "Plus of the battery box. Feeds the motor driver only.",
+   "how": "It comes from the box's + end."
+  },
+  {
+   "tag": "BATT-",
+   "what": "Minus of the battery box. Joins the breadboard's ground rail.",
+   "how": "It comes from the box's - end."
+  }
+ ],
+ "next": "Go on to the wiring: its steps use the same label words (MOTOR, PULSE, HOME, SPEAKER, BATT+ and BATT-).",
+ "sources": [
+  {
+   "title": "Raspberry Pi + Furby = Furlexa voice assistant",
+   "by": "Raspberry Pi news, on Zach Levine's build",
+   "url": "https://www.raspberrypi.com/news/raspberry-pi-furby-furlexa-voice-assistant/",
+   "gave": "one motor with gears and cams drives ears, eyes, mouth and rocker; the cam position is tracked"
+  },
+  {
+   "title": "Furby: hacked, hot wired and channeling Cartman",
+   "by": "amurison718 on Hackster",
+   "url": "https://www.hackster.io/amurison718/furby-hacked-hot-wired-and-channeling-cartman-2de255",
+   "gave": "the motor pulse sensor's supply and signal wires, and the cam home input"
+  },
+  {
+   "title": "Upcycle It: hooking up the Furby",
+   "by": "an element14 community member",
+   "url": "https://community.element14.com/challenges-projects/design-challenges/upcycleit/b/blog/posts/upcycle-it-interactive-race-car-driver---hooking-up-the-furby",
+   "gave": "the cam position switch closes once per revolution"
+  },
+  {
+   "title": "Classic Furby plus Alexa equals Furlexa",
+   "by": "Hackaday",
+   "url": "https://hackaday.com/2017/11/30/classic-furby-plus-alexa-equals-furlexa",
+   "gave": "a Raspberry Pi Zero W inside a 1998 Furby"
+  }
+ ]
+}

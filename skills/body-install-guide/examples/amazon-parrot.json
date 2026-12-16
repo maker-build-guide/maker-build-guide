@@ -26,9 +26,9 @@
   }
  ],
  "linkages": [
-  "Spine: a 6 mm rod comes up from the post through the puppet's hand opening. The three servos are fixed to it with small brackets or cable ties.",
-  "Beak: the servo arm pushes a stiff wire that ends in the lower beak, where a thumb would normally go.",
-  "Wings: each wing servo's arm is extended with a craft stick that slides into the wing, where fingers would normally go."
+  "Spine: an M6 threaded rod comes up from the box through the puppet's hand opening. Each of the three servos sits in a printed rod bracket clamped on it between two nuts.",
+  "Beak: the servo carries a printed arm on its horn (Mechanics tab) that reaches into the lower beak, where a thumb would normally go, and moves it directly.",
+  "Wings: each wing servo carries a printed arm on its horn (Mechanics tab) that slides into the wing, where fingers would normally go."
  ],
  "bench_url": "https://claude.ai/artifact/ERXTiSCCBGbV8V3cQEYKWQ",
  "behaviour": "both",

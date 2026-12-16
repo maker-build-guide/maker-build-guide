@@ -1,0 +1,290 @@
+[
+ {
+  "slug": "inkycal-epaper-dashboard",
+  "name": "Inkycal e-paper calendar/dashboard",
+  "what_it_does": "A Raspberry Pi drives a Waveshare e-paper screen that shows your calendar, weather, news feeds and to-dos, refreshing on a schedule.",
+  "board": "Raspberry Pi Zero 2 W (also Zero W, 3, 4, 5)",
+  "board_id": "pi",
+  "kind": "electronics",
+  "difficulty": "beginner",
+  "difficulty_why": "display HAT plugs on, installer and web setup, about 2 hours",
+  "soldering": "none",
+  "build_time": "2-3 hours",
+  "main_parts": [
+   "Raspberry Pi Zero 2 W",
+   "Waveshare e-paper display + driver HAT (7.5in V2 most common; 4.2/5.83/7.5/9.7/12.48in supported)",
+   "microSD card",
+   "5 V USB supply (or optional PiSugar LiPo battery board)"
+  ],
+  "connections": [
+   "Waveshare HAT plugs straight onto 40-pin header (no wiring)",
+   "Breakout wiring (docs/docs/hardware.md): VCC->3.3V, GND->GND, DIN->GPIO10 (MOSI), CLK->GPIO11 (SCLK), CS->GPIO8 (CE0), DC->GPIO25, RST->GPIO17, BUSY->GPIO24",
+   "SPI must be enabled (raspi-config)"
+  ],
+  "power": "5 V USB into the Pi, or the optional PiSugar LiPo battery board",
+  "page_url": "https://github.com/aceinnolab/Inkycal",
+  "repo_url": "https://github.com/aceinnolab/Inkycal",
+  "files_url": "https://makerworld.com/en/models/622553",
+  "files_on_github": false,
+  "author": "aceinnolab (aceisace)",
+  "licence_code": "GPL-3.0 (LICENSE in repo)",
+  "licence_hardware": "case files (MakerWorld 622553 by aceisace; Thingiverse 4159363, 4256591) are linked from docs/docs/3d-printable-files.md; their licences were not opened: not confirmed",
+  "licence_url": "https://github.com/aceinnolab/Inkycal/blob/main/LICENSE",
+  "proof": "Active project (updated November 2026); user build photos in the docs; official PiSugar frame on MakerWorld",
+  "parts_available": "ok (Waveshare displays and HATs in production)",
+  "notes": "Easiest build: a Waveshare display with its HAT plugged onto the Pi (no wiring); enable SPI. You need a free OpenWeatherMap API key and your calendar iCal URLs; big panels refresh slowly and flash, which is normal. Print files (optional frame): on MakerWorld (free download), or use an IKEA frame. Uses a lithium battery pack: charge it only with its own charger and never leave it charging unattended.",
+  "tags": [
+   "home",
+   "gadget"
+  ],
+  "checked": "2026-12-15",
+  "checked_sources": [
+   "https://github.com/aceinnolab/Inkycal (git: LICENSE, README.md, docs/docs/hardware.md, docs/docs/3d-printable-files.md, inkycal/utils/openweathermap_wrapper.py in file list)"
+  ],
+  "lithium": true,
+  "own_board": false,
+  "research": "Case is optional (IKEA frame or printed frame). Needs Google/iCal calendar URLs and an OpenWeatherMap key. Large panels refresh slowly by design. Easiest build is a Waveshare display WITH its HAT plugged onto the Pi (no wiring). If wiring a bare driver board, check BUSY and RST: clones often swap them. Enable SPI. Weather uses OpenWeatherMap, so you need a free API key, plus your calendar iCal URLs. Big panels refresh slowly and flash - that is normal. Uses a lithium battery pack: charge it with its own charger and follow the safety note on the Start tab."
+ },
+ {
+  "slug": "pico-solar-system",
+  "name": "Pico Solar System desk display",
+  "what_it_does": "A small desk display that draws the current positions of the planets around the Sun, with the time.",
+  "board": "Raspberry Pi Pico W (or Pico + DS3231 RTC)",
+  "board_id": "pico-w",
+  "kind": "electronics",
+  "difficulty": "beginner",
+  "difficulty_why": "display plugs onto the Pico, copy Python files with Thonny, under 1 hour",
+  "soldering": "headers on the Pico (or buy a Pico WH)",
+  "build_time": "1 hour (+ case print)",
+  "main_parts": [
+   "Raspberry Pi Pico W (pre-soldered headers, Pico WH)",
+   "Pimoroni Pico Display Pack (1.14in IPS, plugs on)",
+   "optional (non-W Pico only): Waveshare Pico Precision RTC module (DS3231), which stacks on the Pico"
+  ],
+  "connections": [
+   "Pico Display Pack plugs onto the Pico headers; its SPI and button pins are fixed by the pack (main.py uses PicoGraphics DISPLAY_PICO_DISPLAY)",
+   "DS3231 RTC (non-W variant): I2C0 SDA -> GP20, SCL -> GP21, address 0x68; the code falls back to I2C1 SDA GP6 / SCL GP7 for older Waveshare RTC boards (ds3231.py)",
+   "Pico W variant: no extra wiring; time from Wi-Fi/NTP (copy wifi_config_sample.py to wifi_config.py and add your Wi-Fi)"
+  ],
+  "power": "USB 5 V into the Pico",
+  "page_url": "https://github.com/dr-mod/pico-solar-system",
+  "repo_url": "https://github.com/dr-mod/pico-solar-system",
+  "files_url": "https://www.printables.com/model/237722-raspberry-pi-pico-rtc-display-case",
+  "files_on_github": false,
+  "author": "dr-mod",
+  "licence_code": "GPL-3.0 (LICENSE in repo)",
+  "licence_hardware": "cases on Printables (237722, 261540): licence not confirmed (Printables not reachable here)",
+  "licence_url": "https://github.com/dr-mod/pico-solar-system/blob/master/LICENSE",
+  "proof": "Author's photos in the repo; author's case and a community Pico W case remix; last updated 2023",
+  "parts_available": "Pico Display Pack still sold by Pimoroni (also 2.0in version; that needs code changes)",
+  "notes": "Flash Pimoroni's MicroPython 1.19.7 UF2 (separate files for Pico and Pico W): stock MicroPython has no display driver. Only the 1.14in Display Pack fits the code; the 2.0in one needs code changes. Print files (case): on Printables (free download).",
+  "tags": [
+   "home",
+   "gadget"
+  ],
+  "checked": "2026-12-15",
+  "checked_sources": [
+   "https://github.com/dr-mod/pico-solar-system (git: LICENSE, README.md, ds3231.py, main.py, file list)"
+  ],
+  "lithium": false,
+  "own_board": false,
+  "research": "Must flash Pimoroni's MicroPython 1.19.7 UF2 (different files for Pico and Pico W) since stock MicroPython lacks the display driver. You must flash Pimoroni's MicroPython 1.19.7 UF2 (there are separate files for Pico and Pico W; stock MicroPython has no display driver and newer Pimoroni builds are untested). Easiest path: Pico W + Display Pack, no RTC. Only the 1.14in Display Pack fits the code; the 2.0in version needs code changes. Repo has not been updated since 2023."
+ },
+ {
+  "slug": "animated-pixel-clock",
+  "name": "AnimatedPixelClock (HUB75 retro arcade clock)",
+  "what_it_does": "An ESP32-S3 drives a 128x64 RGB LED matrix that shows the time through Tetris, Asteroids, Dino Runner and weather animations, set up from a web page.",
+  "board": "ESP32-S3-WROOM-1 N16R8 DevKit",
+  "board_id": "esp32-s3",
+  "kind": "electronics",
+  "difficulty": "advanced",
+  "difficulty_why": "14 signal wires, high-current 5 V wiring, protoboard, about 4-6 hours",
+  "soldering": "yes: protoboard with capacitor, power breakout and HUB75 header",
+  "build_time": "4-6 hours (+ case print)",
+  "main_parts": [
+   "ESP32-S3 DevKitC-1 N16R8",
+   "2x Waveshare P2.5 64x64 HUB75E panels (chained)",
+   "2200 uF 25 V capacitor",
+   "USB-C PD/5 V power breakout",
+   "HUB75 ribbon cables"
+  ],
+  "connections": [
+   "from README pin map: R1/G1/B1 -> GPIO1/2/4",
+   "R2/G2/B2 -> GPIO5/6/7",
+   "A/B/C/D/E -> GPIO8/9/10/11/12 (HUB75E pin 8 = E -> GPIO12, not GND)",
+   "CLK -> GPIO13, LAT -> GPIO14, OE -> GPIO38",
+   "HUB75E pins 4 and 16 -> GND (common with power ground)",
+   "panel power from 5 V supply directly, not through the ESP32"
+  ],
+  "power": "5 V supply of several amps (author example: 10 A) wired to each panel; ESP32 from the same 5 V or USB",
+  "page_url": "https://github.com/Keralots/AnimatedPixelClock",
+  "repo_url": "https://github.com/Keralots/AnimatedPixelClock",
+  "files_url": "https://makerworld.com/en/models/3363461",
+  "files_on_github": false,
+  "author": "Keralots",
+  "licence_code": "MIT (LICENSE in repo)",
+  "licence_hardware": "MakerWorld case: licence not checked",
+  "licence_url": "https://github.com/Keralots/AnimatedPixelClock/blob/main/LICENSE",
+  "proof": "Author's video, build photos and wiring diagram; active project (updated November 2026)",
+  "parts_available": "ok (Waveshare 64x64 P2.5 panels sold)",
+  "notes": "Feed each panel its own thick 5 V and GND wires from the supply, never through the ESP32 or ribbon, and join all grounds before switching on. HUB75E pin 8 is the E line (to GPIO12), not ground; add the SN74AHCT125N level shifter only if you see ghosting or your panel needs 5 V logic. Print files: on MakerWorld (free download).",
+  "tags": [
+   "home",
+   "gadget"
+  ],
+  "checked": "2026-12-15",
+  "checked_sources": [
+   "https://github.com/Keralots/AnimatedPixelClock (git: LICENSE, README.md parts and pin map, docs/HUB75_WIRING.md)"
+  ],
+  "lithium": false,
+  "own_board": false,
+  "research": "Panels need a strong 5 V supply; author warns some panels need 5 V logic (level shifter SN74AHCT125N documented in docs/HUB75_WIRING.md). Young repo (2026) though starred. Advanced: high-current 5 V. Feed each panel its own thick 5V/GND wires from the supply (author example: a 10 A supply), never through the ESP32 or ribbon, and join all grounds BEFORE switching on. HUB75E pin 8 is the E line -> GPIO12, not ground. Do not use the HUB75 library's own S3 example pins. Add the SN74AHCT125N level shifter only if you see ghosting or your panel needs 5 V logic. Easier option: the Waveshare ESP32-S3-RGB-Matrix board needs no per-pin wiring (own pin map in README)."
+ },
+ {
+  "slug": "pi-foundation-weather-station",
+  "name": "Build your own weather station (Raspberry Pi Foundation)",
+  "what_it_does": "A Raspberry Pi logs temperature, humidity, pressure, ground temperature, wind speed, wind direction and rainfall from outdoor sensors.",
+  "board": "Raspberry Pi (3/4 with 40-pin header)",
+  "board_id": "pi",
+  "kind": "electronics",
+  "difficulty": "intermediate",
+  "difficulty_why": "several sensors and an ADC chip on a breadboard, about a day",
+  "soldering": "only for the final outdoor stripboard/HAT version",
+  "build_time": "1 day",
+  "main_parts": [
+   "Raspberry Pi",
+   "BME280 breakout",
+   "DS18B20 waterproof probe",
+   "2x 4.7 kohm resistors",
+   "MCP3008 ADC",
+   "anemometer + wind vane + rain gauge set (Argent Data 80422 / SparkFun SEN-15901)",
+   "2x RJ11 breakout boards",
+   "weatherproof junction boxes"
+  ],
+  "connections": [
+   "from en/step_3.md: BME280 Vin -> pin 17 (3V3), GND -> GND, SDA -> pin 3 (GPIO2), SCL -> pin 5 (GPIO3)",
+   "DS18B20 data -> GPIO4 (1-wire, dtoverlay=w1-gpio) with 4.7k pull-up to 3V3",
+   "anemometer: one wire -> GND, other -> GPIO5 (step_6.md, gpiozero Button(5)); on RJ11 cable it is the middle two wires",
+   "rain gauge: one wire -> GND, other -> GPIO6 (step_9.md, Button(6))",
+   "wind vane -> MCP3008 channel 0 in a divider with a 4.7k resistor (step_8.md: MCP3008(channel=0); 4.7k chosen for 3.3 V)",
+   "MCP3008 on SPI: CLK GPIO11, MISO GPIO9, MOSI GPIO10, CS CE0 GPIO8"
+  ],
+  "power": "5 V USB supply to the Pi",
+  "page_url": "https://projects.raspberrypi.org/en/projects/build-your-own-weather-station",
+  "repo_url": "https://github.com/raspberrypilearning/build-your-own-weather-station",
+  "files_url": "https://github.com/raspberrypilearning/build-your-own-weather-station/tree/master/en/resources",
+  "files_on_github": true,
+  "stl_count": 3,
+  "author": "Raspberry Pi Foundation",
+  "licence_code": "CC BY-SA 4.0 (LICENSE.md badge/link by-sa/4.0; link text says 'Attribution 4.0' and the title is still the template 'PROJECT NAME') - treat as BY-SA 4.0",
+  "licence_hardware": "CC BY-SA 4.0 (STLs and Fritzing files in same repo)",
+  "licence_url": "https://github.com/raspberrypilearning/build-your-own-weather-station/blob/master/LICENSE.md",
+  "proof": "Official Raspberry Pi Foundation project, successor to the Oracle Weather Station schools programme; build photos in the repo",
+  "parts_available": "ok; the guide links the Argent Data weather meter set; SparkFun SEN-15901 is the common replacement (check its wind-vane resistor table)",
+  "notes": "Outdoor parts need weatherproof junction boxes. On current Raspberry Pi OS, install RPi.bme280 inside a Python virtual environment (the guide's 'sudo pip3 install' fails). Printed brackets (BYOWS-bracket, BYOWS-grom, bme280holder) are in the repo's resources folder.",
+  "tags": [
+   "home",
+   "gadget"
+  ],
+  "checked": "2026-12-15",
+  "checked_sources": [
+   "https://github.com/raspberrypilearning/build-your-own-weather-station (git: LICENSE.md, en/step_2.md, step_3.md, step_6.md, step_8.md, step_9.md, step_10.md, step_11.md, resources file list incl. 3 STLs)",
+   "projects.raspberrypi.org page NOT opened (JS shell)"
+  ],
+  "lithium": false,
+  "own_board": false,
+  "research": "Outdoor parts need weatherproof boxes. STLs: BYOWS-bracket, BYOWS-grom, bme280holder. Projects site needs JavaScript; read the GitHub repo steps instead. Breadboard version needs no soldering; the final outdoor HAT/stripboard version does. Outdoor parts need weatherproof boxes. The guide's 'sudo pip3 install RPi.bme280' fails on current Raspberry Pi OS (Bookworm and later): install inside a Python virtual environment instead. The guide is long (13 steps, about a day)."
+ },
+ {
+  "slug": "adafruit-pi-eink-weather",
+  "name": "Adafruit Raspberry Pi E-Ink Weather Station",
+  "what_it_does": "A Raspberry Pi shows the current weather for your city on a 2.13in e-ink screen, updating every few minutes.",
+  "board": "Raspberry Pi 4 Model B",
+  "board_id": "pi",
+  "kind": "electronics",
+  "difficulty": "beginner",
+  "difficulty_why": "bonnet plugs on, short Python setup, about 1 hour",
+  "soldering": "none (bonnet)",
+  "build_time": "1 hour",
+  "main_parts": [
+   "Raspberry Pi (4B used in the guide)",
+   "Adafruit 2.13in Monochrome E-Ink Bonnet, product 4687 (SSD1680, now shipping the GDEY0213B74 panel)",
+   "breakout-only version: #4197 breakout + 2x 6 mm buttons + 2x 100k resistors (out of stock)"
+  ],
+  "connections": [
+   "Bonnet: plugs onto 40-pin header, no wiring",
+   "Breakout (code.py): VIN -> 3V, GND -> GND, CLK -> SCLK (GPIO11), MOSI -> MOSI (GPIO10), ECS -> CE0 (GPIO8), D/C -> GPIO22, RST -> GPIO27, BUSY -> GPIO17 (the bonnet uses the same pins internally)",
+   "buttons -> GPIO5 and GPIO6, each with 100k pull-up to 3V and switch to GND (unused by code)"
+  ],
+  "power": "5 V USB supply to the Pi",
+  "page_url": "https://learn.adafruit.com/raspberry-pi-e-ink-weather-station-using-python",
+  "repo_url": "https://github.com/adafruit/Adafruit_Learning_System_Guides/tree/main/EInk_Bonnet_Weather_Station",
+  "files_on_github": true,
+  "author": "Adafruit (Melissa LeBlanc-Williams)",
+  "licence_code": "MIT (Adafruit_Learning_System_Guides LICENSE)",
+  "licence_hardware": "no hardware files",
+  "licence_url": "https://github.com/adafruit/Adafruit_Learning_System_Guides/blob/main/LICENSE",
+  "proof": "Adafruit Learn guide with display photos, kept up to date; code in Adafruit's Learning System repo",
+  "parts_available": "ok: E-Ink Bonnet #4687 in stock at Adafruit ($19.95); breakout #4197 and buttons out of stock",
+  "notes": "Buy the E-Ink Bonnet (#4687): it plugs on with no wiring. Bonnets sold since August 2024 use the GDEY0213B74 panel (the code's default); older bonnets need one of the commented driver lines (SSD1680_Legacy or SSD1680). Put your free OpenWeatherMap API key in code.py.",
+  "tags": [
+   "home",
+   "gadget"
+  ],
+  "checked": "2026-12-15",
+  "checked_sources": [
+   "https://learn.adafruit.com/raspberry-pi-e-ink-weather-station-using-python",
+   "https://www.adafruit.com/product/4687",
+   "https://raw.githubusercontent.com/adafruit/Adafruit_Learning_System_Guides/main/EInk_Bonnet_Weather_Station/code.py",
+   "https://raw.githubusercontent.com/adafruit/Adafruit_Learning_System_Guides/main/LICENSE"
+  ],
+  "lithium": false,
+  "own_board": false,
+  "research": "Needs a free OpenWeatherMap API key. Guide notes different display chipset revisions; pick the matching driver. Buy the E-Ink Bonnet (#4687) - it plugs on, no wiring. Bonnets sold since August 2024 use the GDEY0213B74 panel: code.py defaults to Adafruit_SSD1680B for it; older bonnets need one of the commented lines (SSD1680_Legacy / SSD1680). Needs a free OpenWeatherMap API key in code.py."
+ },
+ {
+  "slug": "rnt-esp32-door-telegram",
+  "name": "ESP32 Door Status Monitor with Telegram",
+  "what_it_does": "A magnetic reed switch on a door tells an ESP32 when the door opens or closes, and it sends you a Telegram message.",
+  "board": "ESP32 DevKit (DOIT DevKit V1)",
+  "board_id": "esp32-devkit",
+  "kind": "electronics",
+  "difficulty": "beginner",
+  "difficulty_why": "2 wires, Arduino IDE, Telegram bot setup, about 1 hour",
+  "soldering": "none",
+  "build_time": "1 hour",
+  "main_parts": [
+   "ESP32 DevKit",
+   "magnetic reed switch (door/window contact)",
+   "10 kohm resistor",
+   "breadboard + jumpers"
+  ],
+  "connections": [
+   "Reed switch -> GPIO 4 (code: const int reedSwitch = 4; pinMode INPUT_PULLUP; attachInterrupt on CHANGE)",
+   "Wiring that matches the author's code: one reed lead -> 3.3V, other reed lead -> GPIO 4, and the 10k resistor from GPIO 4 -> GND (pull-down). With the magnet near (door closed) the pin reads HIGH = 'closed', as the article text says",
+   "The schematic is an image only; this wiring is inferred from the code logic (state 1 = closed) and a reader comment about the external 10k pull-down. The code's INPUT_PULLUP is weak and is overridden by the 10k pull-down, so it still works",
+   "Status LED -> GPIO 2 (on-board LED, optional)"
+  ],
+  "power": "USB 5 V (5 V on VIN alone was unreliable for Wi-Fi)",
+  "page_url": "https://randomnerdtutorials.com/esp32-door-status-telegram/",
+  "files_on_github": false,
+  "author": "Rui Santos & Sara Santos (Random Nerd Tutorials)",
+  "licence_code": "MIT-style permission notice in the code header ('Permission is hereby granted, free of charge...')",
+  "licence_hardware": "no hardware files",
+  "proof": "Random Nerd Tutorials guide with 49 reader comments and reader simulations on Wokwi",
+  "parts_available": "ok",
+  "notes": "Wire the reed switch between 3.3V and GPIO 4, with a 10k resistor from GPIO 4 to GND. You need your Telegram bot token and chat ID. A bouncy switch can make the open/closed messages swap: reset the board if they look reversed.",
+  "tags": [
+   "home",
+   "gadget"
+  ],
+  "checked": "2026-12-15",
+  "checked_sources": [
+   "https://randomnerdtutorials.com/esp32-door-status-telegram/",
+   "https://randomnerdtutorials.com/esp32-door-status-monitor-email/"
+  ],
+  "lithium": false,
+  "own_board": false,
+  "research": "Reed wiring inferred from code + reader comments (schematic image could not be read). Email variant: https://randomnerdtutorials.com/esp32-door-status-monitor-email/ Wire it as: reed switch between 3.3V and GPIO 4, plus a 10k resistor from GPIO 4 to GND. If you instead wire the switch to GND with no resistor, it also works but 'open' and 'closed' messages swap. The code flips the state on each change, so a bouncy switch can get out of step; reset the board if messages look reversed. Needs your Telegram bot token and chat ID. Power from USB."
+ }
+]

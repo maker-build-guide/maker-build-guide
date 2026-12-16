@@ -1,0 +1,63 @@
+<style>
+/* Mechanics pages laid out like the Wiring tab: the 3D view and the step text share one screen, Back / Ask / Next sit in a bar
+   that is always on screen, and the 3D view has a full-screen button. Not used in the finished-preview embed or "moving" mode. */
+.mscreen{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+body:not(.moving):not(.embed):not(.finished) .mscreen{height:max(400px,calc(100dvh - var(--mtop,92px) - 86px - env(safe-area-inset-bottom)))}
+/* "Move the joints": the 3D view stays pinned at the top while the sliders scroll under it (sticky needs the page as its parent) */
+body.moving .mscreen,body.finished .mscreen{display:contents}
+body.moving .navbar{display:none!important}body.moving:not(.embed):not(.finished){padding-bottom:16px}
+body:not(.moving):not(.embed):not(.finished) .mscreen #stage{flex:1 1 auto!important;height:auto!important;min-height:max(180px,32dvh)!important;position:relative!important;top:auto!important}
+.stepcard #names{position:static!important;flex:0 0 auto;display:flex;flex-wrap:wrap;overflow:visible;justify-content:flex-start;gap:6px;padding:0 2px 2px;pointer-events:auto;scrollbar-width:none}
+.stepcard #names::-webkit-scrollbar{display:none}
+.stepcard #names span{white-space:nowrap;flex:0 0 auto}
+.stepcard #names:empty{display:none}
+.mscreen #modes{margin:0!important}
+.mscreen .stepcard{flex:0 1 auto;min-height:0;max-height:48%;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0!important}
+body.moving .mscreen .stepcard,body.embed .mscreen .stepcard,body.finished .mscreen .stepcard{max-height:none}
+.navbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(15,23,42,.08)}
+@supports (backdrop-filter:blur(4px)){.navbar{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}}
+.navbar .in{max-width:900px;margin:0 auto;display:flex;gap:8px;align-items:stretch}
+.navbar .btn{min-height:50px;margin:0;flex:1 1 auto;white-space:nowrap}
+.navbar #prev{flex:0 0 auto;min-width:88px}.navbar #next{flex:2 1 auto}.navbar #askbar{flex:1 1 auto}
+.navbar #askbar[hidden]{display:none}
+body:not(.embed):not(.finished){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body.embed .navbar,body.finished .navbar,body.fsopen .navbar{display:none!important}
+html.mbgbarask #mbgaskbtn{display:none!important}
+.inhub .wrap>h1{display:none}
+body.embed .fsbtn,body.finished .fsbtn,body.moving .fsbtn{display:none!important}
+/* Phone turned sideways, outside full screen: the 3D view fills the left side, the step text and its buttons sit on the right (as on the Wiring tab) */
+@media (orientation:landscape) and (max-height:540px){
+  body:not(.moving):not(.embed):not(.finished) .wrap>h1,body:not(.moving):not(.embed):not(.finished) .wrap>.beta{display:none}
+  body:not(.moving):not(.embed):not(.finished) .wrap{padding-top:6px}
+  body:not(.moving):not(.embed):not(.finished) .mscreen{display:grid;grid-template-columns:60% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px;height:calc(100dvh - 12px);margin:0 0 12px}
+  body:not(.moving):not(.embed):not(.finished) .mscreen #stage{grid-column:1;grid-row:1 / span 2;min-height:0!important}
+  body:not(.moving):not(.embed):not(.finished) .mscreen #modes{grid-column:2;grid-row:1}
+  body:not(.moving):not(.embed):not(.finished) .mscreen .stepcard{grid-column:2;grid-row:2;max-height:none;padding-bottom:66px}
+  body:not(.moving):not(.embed):not(.finished) .navbar{left:calc(60% + 20px);right:8px;bottom:8px;border-radius:14px;border:1px solid var(--line);padding:5px;background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body:not(.moving):not(.embed):not(.finished) .mscreen .stepcard{padding-bottom:72px}
+  .navbar .btn{min-height:42px;font-size:13px;padding:0 8px;white-space:normal;line-height:1.15}.navbar #prev{min-width:60px}
+  body:not(.embed):not(.finished){padding-bottom:0}
+}
+/* the full-screen panel shows the step's parts too */
+.fsov .fspanel .stepcard #names{margin-bottom:4px}
+</style>
+<script>
+(function(){
+  var inHub = false; try{ inHub = window.top !== window.self; }catch(e){ inHub = true; }
+  if(inHub) document.documentElement.classList.add('inhub');
+  // the screen-sized block starts below the title lines: its height leaves exactly room for them and the bar
+  function top(){ var sc = document.querySelector('.mscreen'); if(!sc) return; var y = window.scrollY || 0, t = sc.getBoundingClientRect().top + y;
+    if(t >= 0 && t < 400) document.documentElement.style.setProperty('--mtop', Math.round(t + 8) + 'px'); }
+  top(); window.addEventListener('resize', top); setTimeout(top, 400);
+  var bar = document.getElementById('askbar');
+  // The Ask box's own floating button would sit on top of Next: its button moves into the bar instead
+  function hook(){
+    var fab = document.getElementById('mbgaskbtn');
+    if(!fab || !bar) return false;
+    bar.hidden = false; document.documentElement.classList.add('mbgbarask');
+    bar.onclick = function(){ fab.click(); };
+    return true;
+  }
+  if(!hook()){ var n = 0, t = setInterval(function(){ if(hook() || ++n > 40) clearInterval(t); }, 150); }
+})();
+</script>

@@ -3,6 +3,8 @@
 .fsbtn{position:absolute;right:12px;bottom:12px;z-index:4;width:40px;height:40px;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
   color:#fff;background:rgba(18,22,28,.72);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .fsbtn svg{width:22px;height:22px}
+.fsctl button.dimmed{opacity:.5}
+.fsov #swatch{margin-right:7px;vertical-align:-1px}
 .fsbtn:focus-visible,.fsctl button:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
 .fsov{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg,#f4f6fb);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .fsov #stage{flex:1 1 auto;height:auto!important;min-height:50%!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
@@ -87,7 +89,7 @@ body.fsopen .sheet{z-index:60}
       [['prev','prev'],['next','next'],['play', $('tour') ? 'tour' : 'play']].forEach(([k, id]) => {
         const src = $(id), b = ov.querySelector('[data-fs=' + k + ']'); if(!b) return;
         if(!src || (k === 'play' && stage.contains(src))){ b.hidden = true; return; }   // the 3D view already shows its own Watch button
-        b.hidden = src.hidden; b.disabled = src.disabled; b.textContent = src.textContent.trim() || b.textContent;
+        b.hidden = src.hidden; b.disabled = src.disabled; b.textContent = src.textContent.trim() || b.textContent; b.classList.toggle('dimmed', src.classList.contains('mbgnext'));
       });
     }
     function open(){
@@ -134,8 +136,14 @@ body.fsopen .sheet{z-index:60}
     btn.addEventListener('click', () => ov ? close() : open());
     document.addEventListener('fullscreenchange', () => { if(ov && !document.fullscreenElement) close(); });
     document.addEventListener('webkitfullscreenchange', () => { if(ov && !document.webkitFullscreenElement) close(); });
-    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov && !document.querySelector('.sheet:not([hidden])')) close(); });
+    // Escape closes only the top layer: when the Ask sheet was open, it closes that and full screen stays
+    let escSheet = false;
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') escSheet = !!document.querySelector('.sheet:not([hidden]), #mbgask:not([hidden])'); }, true);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov && !escSheet && !document.querySelector('.sheet:not([hidden]), #mbgask:not([hidden])')) close(); });
     window.addEventListener('resize', () => { if(ov){ updateSwitch(); if(want && orientNow() === want) hint(''); } });
+    // The 3D view can change size without the window changing (a sideways layout settling, the hub showing this tab): measure it again then
+    if(window.ResizeObserver){ let last = '', q = 0; new ResizeObserver(() => { const k = stage.clientWidth + 'x' + stage.clientHeight; if(k === last) return; last = k;
+      if(!q) q = requestAnimationFrame(() => { q = 0; try{ window.dispatchEvent(new Event('resize')); }catch(e){} }); }).observe(stage); }
   }
 }
 </script>

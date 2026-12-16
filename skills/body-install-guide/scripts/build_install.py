@@ -93,18 +93,22 @@ def make_code(servos, behaviour, sound_file, trigger='button'):
          *(['MIC = "plughw:1"      # USB microphone', 'SPK = "plughw:0"      # amplifier', 'CLIP = "/tmp/heard.wav"'] if behaviour != 'sound'
            else ['SPK = "plughw:0"      # amplifier', 'CLIP = %s   # the sound it plays' % pyPath(sound_file)]),
          *(['CALL = %s   # its own sound, played after the recording' % pyPath(sound_file)] if behaviour == 'both' else []), '',
+         'SETUP = True   # True: every servo goes to 90 and holds, for building (Mechanics tab). Set to False when the toy is built.',
+         'DIR = [%s]    # one per servo: change a 1 to -1 if that part moves the wrong way' % ', '.join('1' for _ in names),
+         'TRIM = [%s]   # one per servo: a few degrees, to line up its middle position' % ', '.join('0' for _ in names), '',
+         'def turn(ch, angle):', '    kit.servo[ch].angle = max(0, min(180, 90 + DIR[ch] * (angle - 90) + TRIM[ch]))', '',
          'def rest():']
-    L += ['    kit.servo[%s].angle = 90' % n for n in names]
-    L += ['']
+    L += ['    turn(%s, 90)' % n for n in names]
+    L += ['', 'if SETUP:', '    rest()', '    print("SETUP: every servo is at 90. Build the moving parts, then set SETUP = False.")', '    while True:', '        time.sleep(1)', '']
     if side:
         L += ['def lift():']
-        L += ['    kit.servo[%s].angle = %d' % (n, 60 if r == 'left' else 120) for n, r in side]
+        L += ['    turn(%s, %d)' % (n, 60 if r == 'left' else 120) for n, r in side]
         L += ['    time.sleep(0.4)']
-        L += ['    kit.servo[%s].angle = 90' % n for n, r in side]
+        L += ['    turn(%s, 90)' % n for n, r in side]
         L += ['']
     L += ['def talk(stop):', '    while not stop.is_set():']
     if top:
-        L += ['        kit.servo[%s].angle = 115' % top[0], '        time.sleep(0.15)', '        kit.servo[%s].angle = 90' % top[0], '        time.sleep(0.15)']
+        L += ['        turn(%s, 115)' % top[0], '        time.sleep(0.15)', '        turn(%s, 90)' % top[0], '        time.sleep(0.15)']
     else:
         L += ['        time.sleep(0.1)']
     if behaviour != 'sound':
@@ -253,7 +257,7 @@ def main():
                         + (' ' + ' '.join(suggestions) if suggestions else ''))
 
     bname = body['name']
-    S = [('tray', 'Set out the electronics', 'cable', 'Screw the Pi Zero and the servo driver onto the electronics tray (the printed one, or a piece of stiff card), strap on the power bank, and set the tray in the open box. Keep the power unplugged until the last step of this stage.', 'Pi Zero', 'Servo driver'),
+    S = [('tray', 'Set out the electronics', 'cable', 'Screw the Pi Zero and the servo driver onto the electronics tray (the printed one, or a piece of 3 mm plywood or plastic sheet cut to the same size), strap on the power bank, and set the tray in the open box. Keep the power unplugged until the last step of this stage.', 'Pi Zero', 'Servo driver'),
          ('vcc', 'Servo driver logic power', 'orange', 'Pi pin 1 (3.3V) to the servo driver\'s VCC pin.', 'Pin 1 · 3.3V', 'Driver VCC'),
          ('sda', 'Servo driver data', 'blue', 'Pi pin 3 (GPIO2, SDA) to the servo driver\'s SDA pin.', 'Pin 3 · SDA', 'Driver SDA'),
          ('scl', 'Servo driver clock', 'yellow', 'Pi pin 5 (GPIO3, SCL) to the servo driver\'s SCL pin.', 'Pin 5 · SCL', 'Driver SCL'),
@@ -286,15 +290,20 @@ def main():
               'Motion sensor' if trigger == 'motion' else 'Button', 'Servos'))
     stage1 = len(S)
     where = {'top': 'near the top, with its arm toward the front', 'left': 'on the left side, with its arm pointing out', 'right': 'on the right side, with its arm pointing out'}
-    S.append(('spine', 'Fit the spine rod', 'cable', 'Push the 6 mm rod through both rod flanges and glue it. Screw the flanges to the top of the post.', 'Post top', 'Spine rod'))
+    S.append(('spine', 'Fit the spine rod', 'cable', 'The spine is an M6 threaded rod. Drill a 6.5 mm hole in the middle of the box lid. Spin a nut onto the rod about 20 mm from one end, add a large washer '
+              '(or a printed rod flange), push that end down through the lid, then add a second large washer and a second nut underneath. Tighten the two nuts against the lid with two spanners '
+              'so the rod stands firm and upright. Nothing is glued.', 'Box lid', 'Spine rod'))
     for i, s in enumerate(servos):
         S.append(('mount:%d' % i, 'Mount the ' + low(s['label']), 'cable',
-                  ('Screw the %s into a servo plate. Fix the plate to the spine rod with stiff wire or a printed arm, so the servo\'s arm sits right at the hinge of the part it moves, as shown in the 3D view. Keep its lead plugged in and run it down beside the post.' % low(s['label']))
+                  ('Screw the %s into a rod bracket (the Mechanics tab shows how, screw by screw). Clamp the bracket on the spine rod between two M6 nuts and washers, at the height and angle '
+                   'where the servo\'s shaft sits right at the hinge of the part it moves, as shown in the 3D view, and tighten the nuts against each other. Keep its lead plugged in and run it down beside the rod.' % low(s['label']))
                   if spec.get('model') else
-                  'Screw the %s into a servo plate and tie the plate to the spine rod, %s. Keep its lead plugged in and run it down beside the post.' % (low(s['label']), where[s['role']]),
+                  'Screw the %s into a rod bracket (the Mechanics tab shows how, screw by screw) and clamp the bracket on the spine rod between two M6 nuts and washers, %s. '
+                  'Keep its lead plugged in and run it down beside the rod.' % (low(s['label']), where[s['role']]),
                   'From the table', 'On the spine'))
     if speaker_place == 'body':
-        S.append(('speakerfit', 'Fit the speaker', 'grey', 'Glue the speaker to the speaker ring and tie the ring inside the chest of the body, facing out. Run its wires down beside the post.', 'From the table', 'In the chest'))
+        S.append(('speakerfit', 'Fit the speaker', 'grey', 'Fix the speaker\'s rim to the speaker ring with a ring of strong double-sided mounting tape (nothing on the cone), then fasten the ring inside the chest of the body, '
+                  'facing out, through its four small holes: with small screws into a hard body, or stitched to a soft one. Run its wires down beside the rod.', 'From the table', 'In the chest'))
     S.append(('body', 'Put the body on', 'cable', 'Slide the %s over the spine and servos, easing the fabric past each servo so nothing snags.' % bname, 'Spine', 'Body'))
     moving = [x for x in spec['linkages'] if not x.lower().startswith('spine')]
     S.append(('links', 'Connect the moving parts', 'cable', ' '.join(moving) if moving else 'Connect each servo arm to the part it moves.', 'Servos', 'Moving parts'))
@@ -350,11 +359,14 @@ def main():
                            'Socket to socket (female to female). A pack of 40 is plenty.'),
                       part('box', 'Box about 180 x 120 x 55 mm inside, with a lid', 'Stand', 'Holds the body and hides the electronics.', 'project box 180 x 120 x 55 mm',
                            'At least 180 x 120 x 55 mm inside. A wooden craft box or a plastic project box both work.'),
-                      part('rod', 'Rod, 6 mm, for the post', 'Stand', 'Holds the body above the box.', '6mm wooden dowel rod',
-                           '6 mm across, long enough for the post height in the Fit check tab. Wood or aluminium.'),
-                      {'name': 'Printed parts: %d servo plate%s, 2 rod flanges, %selectronics tray' % (n, '' if n == 1 else 's', 'speaker ring, ' if speaker_place == 'body' else ''), 'where': 'Box and body',
-                       'why': 'Hold everything in place.', 'buy': False,
-                       'note': 'Not bought. You 3D-print these from the 3D parts tab, or cut the same shapes from stiff card or thin plywood.'}]
+                      part('rod', 'M6 threaded rod, for the spine', 'Stand', 'Holds the body above the box. Every servo bracket clamps onto it with nuts.', 'M6 threaded rod 300mm',
+                           'M6 steel threaded rod, long enough for the post height in the Fit check tab plus 30 mm. It must be threaded: the nuts grip it.'),
+                      part('rod_nuts', '%d x M6 nuts and %d x M6 washers (2 of them large)' % (2 * n + 2, 2 * n + 2), 'Spine', 'Two nuts clamp the rod to the box lid and two clamp each servo bracket.', 'M6 nuts and washers assortment',
+                           'M6 hex nuts and flat washers. Two large (penny) washers, about 20 mm across, go either side of the box lid.'),
+                      {'name': 'Printed parts: %d rod bracket%s and servo arm%s, %selectronics tray' % (n, '' if n == 1 else 's', '' if n == 1 else 's', 'speaker ring, ' if speaker_place == 'body' else ''), 'where': 'Box and body',
+                       'why': 'Hold every servo on the spine and carry its movement to the part it moves.', 'buy': False,
+                       'note': 'Not bought. Print them from the files that come with the Mechanics and 3D parts tabs, or send those files to a 3D printing service, a library or a makerspace. '
+                               'No paper, card or glue: these parts carry the load.'}]
                      + list(spec.get('extra_parts') or []))
     for x in spec['parts']:
         if isinstance(x, dict) and 'options' in x:

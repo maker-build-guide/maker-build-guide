@@ -1,0 +1,212 @@
+<!-- mbg-ask-kit: the Ask box of the Mechanics pages. The same chat as the Build guide and Wiring tabs (one conversation per build, kept on
+     this device), with typing, speaking, photos, guide mode and reading aloud. A page starts it with window.mbgAskKit({...}). -->
+<style>
+#mbgaskbtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 22px rgba(79,70,229,.32);cursor:pointer}
+#mbgaskbtn svg,.mbgstepask svg{width:20px;height:20px}
+#mbgaskbtn[hidden],.mbgstepask[hidden],#mbgask[hidden],#mbgask [hidden]{display:none!important}
+.mbgstepask{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+#mbgask{position:fixed;inset:0;z-index:60}
+#mbgask .back{position:absolute;inset:0;background:rgba(10,14,22,.42)}
+#mbgask .panel{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);box-shadow:-10px 0 40px rgba(0,0,0,.25);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#mbgask .head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+#mbgask .head h2{flex:1;margin:0;font-size:1.05rem}
+#mbgask .x{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+#mbgask .body{flex:1;overflow-y:auto;padding:12px 14px}
+#mbgask .small{font-size:12.5px;color:var(--mut);margin:0 0 8px}
+#mbgask .gbar{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+#mbgask .gbar p{flex:1;margin:0}
+#mbgask .pill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;line-height:1;font-family:inherit;cursor:pointer}
+#mbgask .pill.on{background:linear-gradient(135deg,#4f46e5,#0e7490);color:#fff;border-color:transparent}
+#mbgask .gstat{font-size:13.5px;color:var(--accent);margin:0 0 8px}
+#mbgasklog{display:flex;flex-direction:column;gap:6px}
+#mbgasklog .q{align-self:flex-end;max-width:86%;background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 6px 18px;padding:9px 13px;white-space:pre-wrap}
+#mbgasklog .a{align-self:flex-start;max-width:96%;padding:2px 2px 6px;white-space:pre-wrap}
+#mbgasklog img{align-self:flex-end;max-width:46%;border-radius:12px;border:1px solid var(--line)}
+#mbgasklog .slinks{display:flex;flex-wrap:wrap;gap:6px}
+#mbgasklog .slinks a{font-size:13.5px;font-weight:600}
+#mbgasklog .lbl{align-self:center;font-size:12px;color:var(--mut)}
+#mbgask .dock{border-top:1px solid var(--line);background:var(--surface);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#mbgask .prev{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+#mbgask .prev img{max-height:64px;border-radius:8px}
+#mbgask .composer{display:flex;gap:8px;align-items:flex-end}
+#mbgaskin{flex:1;min-height:46px;max-height:140px;resize:none;border:1px solid var(--line);border-radius:22px;padding:12px 15px;font-size:16px;line-height:1.35;font-family:inherit;background:var(--bg);color:var(--ink)}
+#mbgasksend{min-width:64px;min-height:46px;border:0;border-radius:23px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;line-height:1;font-family:inherit;cursor:pointer}
+#mbgasksend:disabled{opacity:.5}
+#mbgask .btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;align-items:center}
+#mbgask .btns label.pill{display:inline-flex;align-items:center}
+#mbgask .btns input[type=file]{display:none}
+#mbgask .view3d{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+#mbgask .off{padding:4px 0 10px}
+@media (max-width:560px){#mbgask .panel{width:100%}#mbgask .back{display:none}}
+body.mbgaskopen{overflow:hidden}
+</style>
+<button id="mbgaskbtn" type="button" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></svg>Ask</button>
+<div id="mbgask" hidden>
+  <div class="back" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mbgasktitle">
+    <div class="head"><h2 id="mbgasktitle">Ask Claude</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></div>
+    <div class="body">
+      <p class="small">Ask anything about these parts and how they go together: by typing, speaking, or a photo of your parts. The 3D view you are looking at is sent with each question, so "this part" and "which way" make sense. To change the build itself, ask in the Claude chat where this page was made.</p>
+      <div class="off" id="mbgaskoff"><span id="mbgaskofftext" class="small">Questions are switched off on this page. In the chat where it was made, ask Claude to "turn on the Ask box for this page", or ask your question there.</span> <button type="button" id="mbgaskretry" class="pill" hidden>Try again</button></div>
+      <div id="mbgaskui" hidden>
+        <div class="gbar"><p class="small" id="mbgguidehelp">Guide mode reads each answer aloud, one short step at a time, while your hands are busy.</p><button id="mbgguidego" class="pill" type="button">Start guide mode</button></div>
+        <p class="gstat" id="mbgguidestat" aria-live="polite" hidden></p>
+        <div id="mbgasklog" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="dock" id="mbgaskdock" hidden>
+      <div class="prev" id="mbgaskprev" hidden><img id="mbgaskimg" alt="Photo that will be sent with your question"><button id="mbgaskrm" class="pill" type="button">Remove photo</button></div>
+      <div class="composer"><label for="mbgaskin" style="position:absolute;left:-9999px">Your question</label><textarea id="mbgaskin" rows="1" placeholder="Ask about this step, or a part"></textarea><button id="mbgasksend" type="button">Ask</button></div>
+      <div class="btns">
+        <label class="pill" id="mbgaskphoto" hidden>Photo<input type="file" id="mbgaskfile" accept="image/*"></label>
+        <button class="pill" id="mbgaskmic" type="button" hidden>Speak</button>
+        <button class="pill" id="mbgaskread" type="button" hidden>Read the last answer aloud</button>
+        <button class="pill" id="mbgaskclear" type="button" hidden>Clear this chat</button>
+        <label class="view3d" id="mbgview3d" hidden><input type="checkbox" id="mbgsendview" checked> Send my 3D view</label>
+      </div>
+      <p class="small" id="mbgaskwarn" style="margin:8px 0 0">Answers come from Claude and can be wrong: check them against the steps.</p>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  function el(id){ return document.getElementById(id); }
+  // Abilities (questions, voice, dictation) come from this page, or from the all-in-one page around it
+  function capHosts(){ var h = []; try{ if(window.claude && typeof window.claude.use === 'function') h.push(window.claude); }catch(e){} try{ if(window.parent !== window && window.parent.claude && typeof window.parent.claude.use === 'function') h.push(window.parent.claude); }catch(e){} return h; }
+  // The outer page only accepts its own objects, so every argument is rebuilt there before the call
+  function realmify(v, P){
+    if(v === null || typeof v !== 'object') return v;
+    try{ if(v instanceof Blob) return new P.Blob([v], {type: v.type}); }catch(e){ return v; }
+    if(Array.isArray(v)){ var a = new P.Array(); for(var i = 0; i < v.length; i++) a.push(realmify(v[i], P)); return a; }
+    var o = new P.Object(); Object.keys(v).forEach(function(k){ o[k] = realmify(v[k], P); }); return o;
+  }
+  function adapt(ns, P){
+    function wrapFn(fn, self){ return function(){ var args = []; for(var i = 0; i < arguments.length; i++) args.push(realmify(arguments[i], P)); return fn.apply(self, args); }; }
+    var out = typeof ns === 'function' ? wrapFn(ns, null) : {};
+    for(var k in ns){ try{ out[k] = typeof ns[k] === 'function' ? wrapFn(ns[k], ns) : ns[k]; }catch(e){} }
+    return out;
+  }
+  function useCap(name, cb){ var hs = capHosts(), i = 0; (function next(){ if(i >= hs.length) return; var h = hs[i++]; try{ h.use(name).then(function(ns){ if(!ns){ next(); return; }
+      var P = null; try{ if(window.parent !== window && h === window.parent.claude) P = window.parent; }catch(e){}
+      cb(P ? adapt(ns, P) : ns); }, next); }catch(e){ next(); } })(); }
+  function dataBlob(url){ try{ var m = /^data:([^;]+);base64,(.*)$/.exec(url || ''); if(!m) return null; var b = atob(m[2]), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], {type: m[1]}); }catch(e){ return null; } }
+
+  window.mbgAskKit = function(o){
+    var embed = false; try{ embed = /embed/.test(String(window.location.hash || '')); }catch(e){}
+    if(embed || window.__mbgAskOn) return;                       // the small player inside the guides has no Ask box
+    window.__mbgAskOn = true;
+    var CAP = {tts: null, sample: null}, box = el('mbgask'), log = el('mbgasklog'), inp = el('mbgaskin'), send = el('mbgasksend');
+    var hist = [], busy = false, last = '', pending = null, imagesOk = false, guiding = false, askFn = null, opener = null;
+    el('mbgaskbtn').hidden = false; if(o.warn) el('mbgaskwarn').textContent = o.warn;
+    function open(q){ opener = document.activeElement; box.hidden = false; document.body.classList.add('mbgaskopen'); setTimeout(function(){ try{ log.parentNode.scrollTop = 1e6; }catch(e){} }, 0);
+      if(typeof q === 'string' && q){ inp.value = q; } try{ inp.focus(); }catch(e){} }
+    function close(){ box.hidden = true; document.body.classList.remove('mbgaskopen'); quiet(); try{ if(opener) opener.focus(); }catch(e){} }
+    el('mbgaskbtn').addEventListener('click', function(){ open(); });
+    box.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', close); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !box.hidden) close(); });
+    // "Ask about this step": opens the box with a question about what is on screen
+    if(o.stepHost){ var host = typeof o.stepHost === 'string' ? document.querySelector(o.stepHost) : o.stepHost;
+      if(host){ var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'mbgstepask'; sb.id = 'mbgstepask';
+        sb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></svg>Ask about this step';
+        sb.addEventListener('click', function(){ open(o.stepQuestion ? o.stepQuestion() : 'Explain this step in more detail.'); }); host.appendChild(sb); } }
+
+    // ---------- One chat per build, shared with the Build guide and Wiring tabs, kept on this device ----------
+    var SAVEK = (function(){ var tt = ''; try{ if(window.parent !== window) tt = window.parent.document.title || ''; }catch(e){} return 'mbg:' + String(tt || o.title || document.title || 'build').slice(0, 80) + ':ask'; })(), SAVED = [];
+    function slinks(list){ if(!list || !list.length) return; var sl = document.createElement('div'); sl.className = 'slinks';
+      list.forEach(function(qq){ var a = document.createElement('a'); a.href = 'https://www.google.com/search?q=' + encodeURIComponent(qq); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Search the web: ' + qq; sl.appendChild(a); });
+      log.appendChild(sl); }
+    function drawSaved(e){ var qd = document.createElement('div'); qd.className = 'q'; qd.textContent = e.q; log.appendChild(qd);
+      var ad = document.createElement('div'); ad.className = 'a'; ad.textContent = e.a; log.appendChild(ad); slinks(e.s); }
+    function writeSaved(){ for(var tries = 0; tries < 30; tries++){ try{ localStorage.setItem(SAVEK, JSON.stringify(SAVED)); return; }
+      catch(err){ var withPics = SAVED.filter(function(e){ return e.th && e.th.length; }); if(withPics.length) withPics[0].th = []; else if(SAVED.length > 1) SAVED.shift(); else return; } } }
+    function redraw(){ log.innerHTML = ''; if(SAVED.length){ var l = document.createElement('p'); l.className = 'lbl'; l.textContent = 'Your earlier questions about this build, from every tab'; log.appendChild(l); }
+      SAVED.forEach(drawSaved); hist = []; SAVED.slice(-6).forEach(function(x){ hist.push({role: 'user', content: x.q}, {role: 'assistant', content: x.raw || x.a}); }); el('mbgaskclear').hidden = !SAVED.length; }
+    function load(v){ var g = []; try{ g = JSON.parse(v || '[]') || []; }catch(e){ g = []; } SAVED = (Array.isArray(g) ? g : []).filter(function(e){ return e && typeof e.q === 'string' && typeof e.a === 'string'; }).slice(-30); }
+    try{ load(localStorage.getItem(SAVEK)); }catch(e){ SAVED = []; }
+    redraw();
+    window.addEventListener('storage', function(e){ if(e.key !== SAVEK || busy) return; load(e.newValue); redraw(); });
+    el('mbgaskclear').addEventListener('click', function(){ SAVED = []; try{ localStorage.removeItem(SAVEK); }catch(e){} redraw(); });
+
+    var GUIDE = 'GUIDE MODE: you are guiding the viewer live, like an experienced builder on a video call while they assemble the parts. Your answer is read aloud. Speak in short, plain sentences, under 70 words, with no lists, symbols or markdown. '
+      + 'Give one step at a time. When there is a new photo, first say what you see and whether it looks right, then the single next thing to do. If you cannot see enough, ask for one specific new photo.';
+    function setStat(t){ var g = el('mbgguidestat'); g.textContent = t; g.hidden = !t; }
+    function ready(){ setStat(imagesOk ? 'Guide mode is on. Take a photo of your parts, or tap Speak.' : 'Guide mode is on. Ask by voice or by typing.'); }
+    function quiet(){ try{ if(CAP.tts) CAP.tts.stop(); }catch(e){} }
+    el('mbgguidego').addEventListener('click', function(){ guiding = !guiding; var b = el('mbgguidego'); b.textContent = guiding ? 'Stop guide mode' : 'Start guide mode'; b.classList.toggle('on', guiding);
+      el('mbgguidehelp').hidden = guiding; if(guiding) ready(); else { setStat(''); quiet(); } });
+    function shrink(file, cb){ var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function(){ try{ var w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, 1568 / Math.max(w, h)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function(b){ cb(b || file); }, 'image/jpeg', 0.85); }catch(e){ cb(file); } };
+      img.onerror = function(){ URL.revokeObjectURL(url); cb(null); }; img.src = url; }
+    function clearPending(){ pending = null; el('mbgaskprev').hidden = true; el('mbgaskfile').value = ''; }
+    el('mbgaskfile').addEventListener('change', function(){ var f = el('mbgaskfile').files && el('mbgaskfile').files[0]; if(!f) return;
+      shrink(f, function(b){ if(!b){ clearPending(); return; } pending = b; el('mbgaskimg').src = URL.createObjectURL(b); el('mbgaskprev').hidden = false; }); });
+    el('mbgaskrm').addEventListener('click', clearPending);
+    useCap('tts', function(ns){ CAP.tts = ns; el('mbgaskread').hidden = false; });
+    el('mbgaskread').addEventListener('click', function(){ if(CAP.tts && last) CAP.tts.speak(last.slice(0, 1900)).catch(function(){}); });
+
+    useCap('sample', function(sample){
+      CAP.sample = sample; el('mbgaskoff').hidden = true; el('mbgaskui').hidden = false; el('mbgaskdock').hidden = false;
+      try{ sample.limits().then(function(l){ if(l && l.images){ imagesOk = true; el('mbgaskphoto').hidden = false; if(o.snap) el('mbgview3d').hidden = false; if(guiding) ready(); } }, function(){}); }catch(e){}
+      function ask(given){
+        var q = (typeof given === 'string' ? given : inp.value).trim(); if(!q && pending) q = 'Please check this photo of my parts.';
+        if(!q || busy) return; busy = true; send.disabled = true; inp.value = '';
+        var qd = document.createElement('div'); qd.className = 'q'; qd.textContent = q; log.appendChild(qd);
+        var images = [], notes = [];
+        if(imagesOk && o.snap && el('mbgsendview').checked){ var b = null; try{ b = dataBlob(o.snap()); }catch(e){ b = null; }
+          if(b){ images.push(b); notes.push('the 3D view of this page exactly as the viewer sees it now (a drawing of the design, not their real build)'); } }
+        if(pending && imagesOk){ images.push(pending); notes.push('a photo of the viewer\'s own parts'); var th = document.createElement('img'); th.alt = 'Photo you sent'; th.src = URL.createObjectURL(pending); log.appendChild(th); }
+        clearPending();
+        var ad = document.createElement('div'); ad.className = 'a'; ad.textContent = 'Thinking...'; log.appendChild(ad); try{ log.parentNode.scrollTop = 1e6; }catch(e){}
+        var input = hist.concat([{role: 'user', content: q}]).filter(function(m){ return m && typeof m.content === 'string' && m.content.trim(); }).map(function(m){ return {role: m.role, content: m.content}; });
+        var ctxStr = o.context() + (window.__mbgCtx ? window.__mbgCtx() : '') + (guiding ? '\n\n' + GUIDE : '');
+        input[0].content = ctxStr + '\n\nQuestion: ' + input[0].content;
+        if(guiding){ quiet(); setStat('Thinking...'); }
+        var opts = {cache: false};
+        if(images.length){ opts.images = images; opts.modelTier = 'complex'; input[input.length - 1].content += '\n\n[Attached, in order: ' + notes.join('; then ') + '.]'; }
+        var searches = [];
+        opts.tools = [{name: 'offer_search', description: 'Show the viewer a button that opens a web search in their browser. Use it for where-to-buy, price and product questions. One call per item.',
+          inputSchema: {type: 'object', properties: {query: {type: 'string', description: 'A short, specific shopping search phrase, for example: M3 x 10 mm self-tapping screws for plastic'}}, required: ['query']},
+          execute: function(a){ var qq = String((a && a.query) || '').slice(0, 120).trim(); if(!qq) throw new Error('query is empty'); if(searches.indexOf(qq) < 0 && searches.length < 6) searches.push(qq); return 'A search button for "' + qq + '" is shown under your answer.'; }}];
+        opts.onText = function(e){ ad.textContent = e.text; };
+        sample(input, opts).catch(function(err){   // one quiet retry: only this question, no history, no search buttons
+          var c = err && err.code; if(c === 'not_granted' || c === 'rate_limited') throw err;
+          var o2 = {cache: false, onText: opts.onText}; if(opts.images){ o2.images = opts.images; o2.modelTier = 'complex'; }
+          var tail = input[input.length - 1].content; return sample([{role: 'user', content: input.length > 1 ? ctxStr + '\n\nQuestion: ' + tail : tail}], o2);
+        }).then(function(r){
+          var shown = String(r && r.text || '').trim(); ad.textContent = shown; last = shown;
+          if(guiding){ if(CAP.tts){ setStat('Speaking...'); CAP.tts.speak(shown.slice(0, 1900)).then(function(){ if(guiding) ready(); }, function(){ if(guiding) ready(); }); } else ready(); }
+          slinks(searches); SAVED.push({q: q, a: shown, raw: shown, s: searches.slice(), th: []}); if(SAVED.length > 30) SAVED = SAVED.slice(-30); writeSaved(); el('mbgaskclear').hidden = false;
+          hist.push({role: 'user', content: q}, {role: 'assistant', content: shown}); if(hist.length > 12) hist = hist.slice(-12);
+          try{ log.parentNode.scrollTop = 1e6; }catch(e){}
+        }, function(err){
+          var c = err && err.code;
+          if(c === 'not_granted'){ el('mbgaskui').hidden = true; el('mbgaskdock').hidden = true; el('mbgaskoff').hidden = false;
+            el('mbgaskofftext').textContent = 'The Ask box needs your OK to send questions to Claude, and it was not allowed. Tap Try again and choose Allow when you are asked.';
+            var rb = el('mbgaskretry'); rb.hidden = false; rb.onclick = function(){ el('mbgaskoff').hidden = true; el('mbgaskui').hidden = false; el('mbgaskdock').hidden = false; rb.hidden = true; ask(q); }; }
+          ad.textContent = c === 'rate_limited' ? 'Too many questions at once. Wait a moment and ask again.' : 'That question could not be answered just now. Please try again in a moment' + (c ? ' (reason: ' + String(c) + ').' : '.');
+          if(guiding) setStat(ad.textContent);
+        }).then(function(){ busy = false; send.disabled = false; });
+      }
+      askFn = ask;
+      send.addEventListener('click', function(){ ask(); });
+      inp.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); ask(); } });
+    });
+    useCap('dictation', function(d){
+      var mic = el('mbgaskmic'), base = '', listening = false; mic.hidden = false;
+      d.onPartial(function(e){ inp.value = base + e.text; });
+      d.onFinal(function(e){ base = base + e.text + ' '; inp.value = base; });
+      d.onState(function(e){ var was = listening; listening = e.state === 'listening'; mic.textContent = listening ? 'Stop and send' : 'Speak'; mic.classList.toggle('on', listening);
+        if(listening && guiding) setStat('Listening...');
+        if(was && !listening){ var q = inp.value.trim(); if(q && askFn && guiding) askFn(q); else if(guiding) ready(); } });
+      mic.addEventListener('click', function(){ if(listening){ d.stop().catch(function(){}); return; } quiet(); base = inp.value ? inp.value.replace(/\s*$/, ' ') : '';
+        d.start().catch(function(err){ if(err && err.code === 'not_granted') mic.hidden = true; }); });
+    });
+    window.__mbgAsk = {open: open, close: close, key: SAVEK, ready: function(){ return !!CAP.sample; }};
+  };
+  if(window.__mbgAskOpts){ var w = window.__mbgAskOpts; window.__mbgAskOpts = null; window.mbgAskKit(w); }      // the page asked before this script was read
+})();
+</script>
+<!-- /mbg-ask-kit -->

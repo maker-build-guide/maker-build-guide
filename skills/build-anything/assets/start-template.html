@@ -24,7 +24,7 @@ h1{font-size:21px;margin:4px 0 4px;letter-spacing:-.01em}
 .head h2{margin:4px 0 2px;font-size:16.5px}.head p{margin:0;color:var(--muted);font-size:14px}
 .time{display:inline-block;margin-left:2px;font-size:12px;font-weight:600;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0 46px}
-button{font:600 14px/1 inherit;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button{font-weight:600;font-size:14px;line-height:1;font-family:inherit;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 button.go{background:linear-gradient(135deg,#4f46e5,#0e7490);border:0;color:#fff}
 button.tick{display:inline-flex;align-items:center;gap:8px}
 button.tick[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
@@ -42,12 +42,18 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:460px){.row,.parts,.note,.first{margin-left:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .head h2 .time::before{content:' · '}
+.proof{margin:0 0 14px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);font-size:.94rem;line-height:1.45}
+.proof b{display:block;margin:0 0 2px}.proof ul{margin:4px 0 0;padding-left:20px}.proof[hidden]{display:none}
+.proof.good{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.proof.exp{border-color:color-mix(in srgb,#d97706 55%,var(--line));background:color-mix(in srgb,#d97706 9%,transparent)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1 id="h1"></h1>
   <p class="lead" id="lead"></p>
+  <div id="proof" class="proof" hidden role="note"></div>
+  <p id="src" hidden style="margin:-4px 0 14px;font-size:.92rem;line-height:1.45;opacity:.9"></p>
   <div class="prog"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div>
   <div id="stops"></div>
 </div>
@@ -69,16 +75,44 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     b: GUIDE ? [['Open the shopping list', () => tab(G, {then: 'parts'}), 1], ['Print the build sheet', () => tab(G, {then: 'print'}), 0]] : [], list: true, first: D.first || []});
   if(has('code') && GUIDE) S.push({id: 'first', t: 'Quick win: get your board talking', time: 'about 10 min', p: D.pi ? 'Set up the Raspberry Pi and connect to it from your computer, before any wiring. If this works, the hardest part is behind you.' : 'Install the free tools and send a tiny test to your ' + (D.board || 'board') + ', before any wiring. When you see it answer, you know the board, the cable and the computer all work.',
     b: [['Open the Code tab', () => tab('code'), 1]], note: GUIDE ? (D.pi ? 'Do the Code tab until you are connected to the Pi, then come back. Stop before it asks you to wire.' : 'Do the Code tab up to its first test upload, then come back. Stop before it asks you to wire.') : ''});
-  if(GUIDE) S.push({id: 'build', t: 'Build it, one step at a time', time: '', p: 'Follow the ' + GN + ': the 3D view shows each wire and part, the step text says exactly where. Each step has a Not working? button, and before anything is switched on there is a short safety check.' + (D.staged && has('code') ? ' Halfway, at the table test, the guide asks for the code: do the “Put the build’s code on” stop then, and come back.' : ''),
+  if(has('toy')) S.push({id: 'toy', t: 'Open the toy and label its wires', time: 'about 30 to 90 min', p: 'The Open the toy tab takes you through unscrewing it, unplugging its old circuit board, and finding each motor, speaker and battery wire. You prove every wire with a single AA battery before it gets its label, so nothing is guessed.',
+    b: [['Open the toy tab (Toy)', () => tab('toy'), 1]], note: 'Take the batteries out first, and keep them out until the wiring says to put them back.'});
+  if(D.inbody && has('mech')) S.push({id: 'build', t: 'Build it, wires and all, one step at a time', time: '', p: 'Follow the Mechanics tab: the author’s own robot, put together in the author’s order, with every wire drawn inside it where it really goes. Each step names the author’s step it follows and links to it. One step asks you to upload the code first, so the servos sit at their middle before the legs go on.',
+    b: [['Open the Mechanics tab (Mech)', () => tab('mech'), 1]]});
+  else if(GUIDE) S.push({id: 'build', t: 'Build it, one step at a time', time: '', p: 'Follow the ' + GN + ': the 3D view shows each wire and part, the step text says exactly where. Each step has a Not working? button, and before anything is switched on there is a short safety check.' + (D.staged && has('code') ? ' Halfway, at the table test, the guide asks for the code: do the “Put the build’s code on” stop then, and come back.' : ''),
     b: [['Open the ' + GN, () => tab(G), 1]]});
   if(has('code')) S.push({id: 'code', t: 'Put the build’s code on', time: 'about 10 min', p: (GUIDE ? 'Back to the Code tab for the rest: ' : 'In the Code tab: ') + 'the build’s own code, the libraries it needs, and how to upload it. Every step has fixes and an Ask box if an error shows up.' + (D.staged && GUIDE ? ' (In a two-stage build you do this at the table test.)' : ''),
     b: [['Open the Code tab', () => tab('code'), 1]]});
-  S.push({id: 'test', t: 'Switch on and try it', time: '', p: [GUIDE ? 'Tick the safety check on the ' + GN + '’s last step, then switch on.' : 'Plug it in the way the Code tab’s last step shows.', has('preview') ? 'The Preview shows what it should do.' : '', GUIDE ? 'Something off? Use Not working? on that step, or the Ask button.' : 'Something off? Use Stuck on this step? in the Code tab.'].filter(Boolean).join(' '),
-    b: [].concat(has('preview') ? [['See what it should do', () => tab('preview'), 0]] : []).concat(GUIDE ? [['Go to the last step', () => tab(G, {then: 'last'}), has('preview') ? 0 : 1]] : has('code') ? [['Open the Code tab', () => tab('code'), 1]] : [])});
+  if(has('mech') && !D.inbody) S.push({id: 'mech', t: 'Build the moving parts', time: '', p: 'The Mechanics tab shows every bracket, joint and screw in 3D, one step at a time, with the list of parts to print or buy ready-made. Do it after the code is on: the servos must be set to their middle before the horns go on.',
+    b: [['Open the Mechanics tab (Mech)', () => tab('mech'), 1]]});
+  S.push({id: 'test', t: 'Switch on and try it', time: '', p: [D.inbody ? 'Plug the battery in the way the Code tab’s last step shows.' : GUIDE ? 'Tick the safety check on the ' + GN + '’s last step, then switch on.' : 'Plug it in the way the Code tab’s last step shows.', has('preview') ? 'The Preview shows what it should do.' : '', GUIDE ? 'Something off? Use Not working? on that step, or the Ask button.' : 'Something off? Use Stuck on this step? in the Code tab.'].filter(Boolean).join(' '),
+    b: [].concat(has('preview') ? [['See what it should do', () => tab('preview'), 0]] : []).concat(GUIDE && !D.inbody ? [['Go to the last step', () => tab(G, {then: 'last'}), has('preview') ? 0 : 1]] : has('code') ? [['Open the Code tab', () => tab('code'), 1]] : [])});
   function render(){
     const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
     $('h1').textContent = D.title ? 'Start here: ' + D.title : 'Start here';
-    $('lead').textContent = ['', 'One stop', 'Two stops', 'Three stops', 'Four stops', 'Five stops'][S.length] + ' from parts to a working build. Tick each one when it is done; this page remembers on this device.';
+    $('lead').textContent = ['', 'One stop', 'Two stops', 'Three stops', 'Four stops', 'Five stops', 'Six stops', 'Seven stops'][S.length] + ' from parts to a working build. Tick each one when it is done; this page remembers on this device.';
+    if(D.proof && !$('proof').firstChild){                            // how proven this build is: set by the build script, never more than it is
+      const P = {
+        author: ['Proven: the author built this' + (D.proof.changed && D.proof.changed.length ? ', with the changes below' : ''), 'The design is ' + (D.source && D.source.author ? D.source.author + '’s' : 'the author’s') + ': they built it and published it. This guide follows it, with every wire it draws checked again here.' + (D.proof.placed ? ' Where each part sits on the body is worked out from its listed size: hold it in place before fixing anything down.' : '')],
+        toy: ['Proven: others have rewired this toy', 'Opening this toy and finding its wires is taken from published teardowns (listed on the Open the toy tab). Every wire and pin of the new brain is checked here.'],
+        kit: ['Proven parts: a bought kit, checked wiring', 'The moving parts come from a kit its maker has proven. Every wire this guide draws is checked here; plugs on a kit’s own board follow the kit’s manual. Where each part sits on the kit is worked out from its listed size: hold it in place before fixing anything down.'],
+        wiring: ['Checked: wiring and code', 'Every wire and pin is checked here against the parts’ data, and the pins in the code match the wiring.' + (D.proof.sim ? ' The Code tab can run the code in a free online simulator before you buy anything.' : '')],
+        experimental: ['Experimental: nobody has built this yet', 'Parts of this build were designed or sized here and checked on screen only. The wiring and pins are checked as usual. Expect to adjust; print the fit test piece first if there is one.']
+      }[D.proof.level];
+      if(P){ const b = $('proof'), h = document.createElement('b'), t = document.createElement('span'); h.textContent = P[0]; t.textContent = P[1]; b.appendChild(h); b.appendChild(t);
+        const changed = D.proof.level !== 'experimental' && D.proof.changed && D.proof.changed.length;
+        if(changed){ const cl = document.createElement('p'); cl.style.margin = '6px 0 0'; cl.textContent = 'Changed from the author’s build:'; b.appendChild(cl);
+          const u = document.createElement('ul'); D.proof.changed.forEach(w => { const li = document.createElement('li'); li.textContent = w.charAt(0).toUpperCase() + w.slice(1) + (/[.!?]$/.test(w) ? '' : '.'); u.appendChild(li); }); b.appendChild(u); }
+        if(D.proof.level === 'experimental' && D.proof.why && D.proof.why.length){ const u = document.createElement('ul'); D.proof.why.forEach(w => { const li = document.createElement('li'); li.textContent = w.charAt(0).toUpperCase() + w.slice(1) + '.'; u.appendChild(li); }); b.appendChild(u); }
+        b.className = 'proof ' + (D.proof.level === 'experimental' ? 'exp' : 'good'); b.hidden = false; }
+    }
+    if(D.source && D.source.url && !$('src').firstChild){            // this build follows someone's published project: credit and link it
+      const p = $('src'), a = document.createElement('a'); a.href = D.source.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = D.source.title || 'the original project';
+      p.appendChild(document.createTextNode('This build follows ')); p.appendChild(a);
+      p.appendChild(document.createTextNode((D.source.author ? ' by ' + D.source.author : '') + (D.source.licence ? ', licence ' : '')));
+      if(D.source.licence){ if(D.source.licence_url){ const l = document.createElement('a'); l.href = D.source.licence_url; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.textContent = D.source.licence; l.id = 'liclink'; p.appendChild(l); } else p.appendChild(document.createTextNode(D.source.licence)); }
+      p.appendChild(document.createTextNode('. The parts and wiring are theirs; the checks, the 3D steps and the wording here are this guide’s own, and anything changed from the original is listed above.' + (D.source.terms || []).map(t => ' ' + t).join('')));
+      p.hidden = false; }
     const box = $('stops'); box.textContent = '';
     const nDone = S.filter(s => ST[s.id]).length, now = S.findIndex(s => !ST[s.id]);
     $('pt').textContent = nDone + ' of ' + S.length + ' done'; $('pb').style.width = Math.round(100 * nDone / S.length) + '%';

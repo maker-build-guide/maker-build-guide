@@ -1,0 +1,140 @@
+{
+ "title": "Open the toy: Big Mouth Billy Bass",
+ "toy": "Big Mouth Billy Bass singing fish (wall plaque, battery powered)",
+ "known": true,
+ "lead": "Open the plaque, unplug the fish's own circuit board, and find and label its motors, speaker and battery wires. About 30 to 45 minutes.",
+ "versions": "Billy Bass was made in several versions. Some have three motors (mouth, head, tail) and some have two (mouth, and one motor that lifts the head one way and flicks the tail the other way). You find out which in step 5; the guide works for both. Wire colours differ between versions, so trust the tests below, not the colours.",
+ "safety": [
+  "Take every battery out of the toy before you undo a single screw, and keep them out until the Wiring tab says to put them back.",
+  "Only open toys that run on batteries. A toy that plugs into the wall (mains power) is never opened with this guide.",
+  "Wait a minute after removing the batteries before touching the circuit board.",
+  "You are changing a toy for good. It will no longer do its original tricks, and the maker's warranty ends.",
+  "Keep the small screws and any springs in a cup: they are choking hazards and easy to lose. Not a job for small children."
+ ],
+ "tools": [
+  "Small cross-head (Phillips) screwdrivers, sizes 0 and 1",
+  "Masking tape and a pen, for labels",
+  "One loose AA battery (1.5V) with two jumper wires, to test what each motor does",
+  "Wire cutters or small scissors",
+  "Lever wire connectors, 2-way (Wago 221 style): one per wire you keep",
+  "Your phone, to photograph every stage before you change it",
+  "A multimeter, if you have one (useful, not required)"
+ ],
+ "steps": [
+  {
+   "title": "Photograph the fish and take the batteries out",
+   "text": "Take one photo of the front and one of the back. Open the battery door on the back and take out all four C batteries. Leave the door off.",
+   "check": "The battery box is empty."
+  },
+  {
+   "title": "Undo the back of the plaque",
+   "text": "Lay the fish face down on a towel. Undo every screw on the back panel, including any inside the battery box and under stickers or rubber feet. Lift the back panel off slowly: wires join it to the fish, so do not pull.",
+   "check": "The back is off and you can see one circuit board with wires going to the fish, the speaker, the button, the sensor and the battery box."
+  },
+  {
+   "title": "Photograph the board before touching it",
+   "text": "Take two sharp photos of the circuit board showing where every wire lands. If anything goes wrong later, these photos are how you (or the Ask box) find out what was where.",
+   "check": "In the photos you can follow each wire from the board to where it goes."
+  },
+  {
+   "title": "Find and label the battery and speaker wires",
+   "text": "Follow the two wires from the battery box to the board: label the red one BATT+ and the black one BATT-. If neither is red, the wire from the box's + end (marked on the plastic) is BATT+. Follow the two wires from the round speaker: label them both SPEAKER.",
+   "check": "Three labels are on: BATT+, BATT-, and SPEAKER on both speaker wires."
+  },
+  {
+   "title": "Free the motor wires from the board",
+   "text": "The other wires that go into the fish's body are motor wires, in pairs. If a pair ends in a plug, pull the plug off the board. If it is soldered, cut each wire close to the board, one at a time, leaving it as long as possible. Strip 8 mm of insulation from each cut end. Do not cut the BATT or SPEAKER wires yet.",
+   "check": "You have two or three loose pairs of wires coming out of the fish, each with bare ends, and you know which two wires belong together (they run side by side to the same motor)."
+  },
+  {
+   "title": "Test each pair: which one is the mouth?",
+   "text": "Hold the two bare ends of the pair you think is the mouth on the two ends of the loose AA battery for one second. The mouth should open, and close by its spring when you let go. Then swap the ends on the battery and try once more. One and a half volts is gentle: the part moves slowly and nothing can be harmed. Never use the toy's full battery box for this test. Label the pair that opens the mouth MOUTH.",
+   "check": "One pair is labelled MOUTH, and you saw the mouth open with your own eyes."
+  },
+  {
+   "title": "Test the other pair or pairs: head and tail",
+   "text": "Hold the two bare ends of the pair you think is the head on the two ends of the loose AA battery for one second. Watch whether the head lifts off the plaque or the tail flicks. Then swap the ends on the battery and try once more. One and a half volts is gentle: the part moves slowly and nothing can be harmed. Never use the toy's full battery box for this test. With a two-motor fish, one pair lifts the head one way round and flicks the tail the other way: label it BODY. With a three-motor fish, label the pair that lifts the head BODY and the pair that only moves the tail TAIL.",
+   "check": "A pair is labelled BODY. If there is a third pair it is labelled TAIL; this first build leaves TAIL unconnected, with its bare ends wrapped in masking tape so they cannot touch anything."
+  },
+  {
+   "title": "Free the battery and speaker wires",
+   "text": "Now cut BATT+, BATT- and the two SPEAKER wires close to the board, or unplug them, and strip 8 mm from each end. The button and motion-sensor wires stay on the old board. Put the old board in a bag with its screws: you may want it back.",
+   "check": "The old board is out. Coming from the fish you have MOUTH (2 wires), BODY (2 wires), SPEAKER (2 wires), BATT+ and BATT-, each labelled."
+  },
+  {
+   "title": "Put a lever connector on every wire",
+   "text": "Lift the lever of a connector, push one bare fish wire fully into one hole, and snap the lever down. Tug the wire: it must not come out. Do this for all eight wires. In the Wiring tab a jumper wire goes into the other hole of each connector.",
+   "check": "Eight connectors, one per wire, none of them touching another wire's bare metal."
+  },
+  {
+   "title": "Leave the back open for now",
+   "text": "Do not screw the plaque shut. Rest the fish face up with the wires and connectors hanging out at the bottom edge, where the breadboard will sit. The new parts go in, or onto the back, once everything works on the table.",
+   "check": "The fish lies flat, all labelled wires reach the table, batteries are still out."
+  }
+ ],
+ "labels": [
+  {
+   "tag": "MOUTH",
+   "what": "The two wires of the motor that opens the mouth.",
+   "how": "On the loose AA battery the mouth opens; a spring shuts it when you let go."
+  },
+  {
+   "tag": "BODY",
+   "what": "The two wires of the motor that lifts the head (and, on two-motor fish, flicks the tail the other way round).",
+   "how": "On the loose AA battery the head lifts, or the tail flicks."
+  },
+  {
+   "tag": "TAIL",
+   "what": "Three-motor fish only: the motor that moves just the tail. Not connected in this first build.",
+   "how": "On the loose AA battery only the tail moves."
+  },
+  {
+   "tag": "SPEAKER",
+   "what": "The two wires of the fish's own speaker.",
+   "how": "They are soldered to the round speaker. Either way round works."
+  },
+  {
+   "tag": "BATT+",
+   "what": "Plus of the fish's battery box: 6V from four C cells. Feeds the motor driver only.",
+   "how": "It comes from the end of the battery box marked +. With batteries in, a multimeter reads about +6V from BATT- to BATT+."
+  },
+  {
+   "tag": "BATT-",
+   "what": "Minus of the battery box. Joins the breadboard's ground rail.",
+   "how": "It comes from the end of the battery box marked -."
+  }
+ ],
+ "next": "Every wire you need carries a label and a lever connector. Go on to the wiring: its steps use the same label words (MOUTH, BODY, SPEAKER, BATT+ and BATT-).",
+ "sources": [
+  {
+   "title": "Rubberfish wiki",
+   "by": "mnr on GitHub",
+   "url": "https://github.com/mnr/rubberfish/wiki",
+   "gave": "some fish have three motors and others two"
+  },
+  {
+   "title": "The Story of Billy Bass, part three",
+   "by": "Soliant Consulting",
+   "url": "https://www.soliantconsulting.com/?p=42491",
+   "gave": "the two-motor type: one motor drives head or tail depending on direction"
+  },
+  {
+   "title": "Billy Bass Can Speak",
+   "by": "an Instructables author",
+   "url": "https://www.instructables.com/Billy-Bass-Can-Speak-Arti-fish-al-Intelligence",
+   "gave": "springs return the parts when the motor's power is removed"
+  },
+  {
+   "title": "Big Mouth Billy Bass Alexa",
+   "by": "Ben Eagan on Hackster",
+   "url": "https://hackster.io/ben-eagan/big-mouth-billy-bass-alexa-820481",
+   "gave": "four C cells; swap a motor's two wires if it moves the wrong way"
+  },
+  {
+   "title": "Big Bot Billy Bass",
+   "by": "an element14 community member",
+   "url": "https://community.element14.com/challenges-projects/project14/spring-clean/b/spring-clean-projects-2026/posts/big-bot-billy-bass",
+   "gave": "which wires reach the board: three motors, button, motion sensor, battery, speaker, switch"
+  }
+ ]
+}

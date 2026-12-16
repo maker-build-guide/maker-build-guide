@@ -1,0 +1,1 @@
+{"title": "Four-legged walker with a gripper: mechanics", "kind": "walker4", "servo": "mg90s", "leg_mm": 64, "payload_g": 150, "gripper": true, "finger_mm": 50, "carry_g": 20, "bed_mm": 180, "clearance_mm": 0.3, "material": "PETG"}
